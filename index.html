@@ -108,6 +108,11 @@ h2{font-size:clamp(23px,6.4vw,27px)}
 .deco.f2{right:-34px;top:-30px;width:170px;transform:scaleX(-1)}
 /* polaroid (bìa + trang cuối) */
 .pol{position:relative;align-self:center;width:min(250px,78%);aspect-ratio:1;background:url(assets/frame.png) center/100% 100% no-repeat;display:grid;place-items:center;margin-top:4px}
+.pol button.ph{border:0;padding:0;cursor:pointer}
+.pol button.ph:focus-visible{outline:3px solid var(--c4);outline-offset:3px}
+.pol .ph.img{width:74%;border-radius:3px;transform:rotate(-9deg);overflow:hidden;background:#f3e6ea;box-shadow:none}
+.pol .ph.img img{width:100%;height:100%;object-fit:cover;display:block}
+.avhint{position:absolute;top:2%;right:-6%;transform:rotate(6deg);font:700 12px Quicksand;color:var(--c4);background:#fff;border:1.5px dashed var(--c2);border-radius:12px;padding:2px 10px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 4px rgba(90,58,64,.12)}
 .pol .ph{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 64px "Baloo 2";color:#fff;transform:rotate(-8deg);box-shadow:0 4px 10px rgba(90,58,64,.2)}
 .pol-tape{align-self:center;margin-top:-34px;background:url(assets/tape.png) center/100% 100% no-repeat;padding:12px 30px 16px;transform:rotate(-3deg);text-align:center}
 .pol-cap{font-size:24px;line-height:1.15;color:var(--c2)}
@@ -130,6 +135,7 @@ h2{font-size:clamp(23px,6.4vw,27px)}
   <div class="stage" id="stage"></div>
   <img class="pencil" src="assets/pencil.png" alt="">
   <p class="sample" id="sample"></p>
+  <input type="file" id="avfile" accept="image/*" hidden>
   <div class="nav"><button class="prev" id="prev">‹ Trang trước</button><button class="next" id="next">Lật trang ›</button></div>
 </div>
 
@@ -143,6 +149,15 @@ const D={name:"LYSIA",first:"19/11/2016",years:10,days:318,top:"1,3",streak:281,
  topK:"Vương quốc Lilith",topSets:"Gấu Nhỏ Ôm Hoa, Âm Nhạc Ban Mai, Tinh Cầu Kẹo Ngọt",ach:248,guild:"Konoha",glv:10,gmem:38,leader:true};
 const SAMPLE="Số minh hoạ – chỉ số này đang chờ dữ liệu";
 let cur=0;
+/* Ảnh đại diện: người chơi tự chọn ảnh, cắt vuông 480px ngay trên trình duyệt, lưu localStorage của máy đó (không gửi lên server). */
+const AVKEY="nikki-recap-2026-avatar";
+let AV=null;try{AV=localStorage.getItem(AVKEY)}catch(e){}
+function photo(edit,fs){
+  const cls=`ph${AV?" img":""}`,st=AV?"":`background:${PINK};${fs?`font-size:${fs}px`:""}`;
+  const inner=AV?`<img src="${AV}" alt="Ảnh đại diện của ${esc(D.name)}">`:esc(D.name[0]);
+  return edit?`<button type="button" class="${cls}" data-av style="${st}" aria-label="${AV?"Đổi":"Chọn"} ảnh đại diện">${inner}</button><span class="avhint">${AV?"Chạm để đổi ảnh":"Chạm để thêm ảnh"}</span>`
+             :`<span class="${cls}" style="${st}">${inner}</span>`;
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const av=(n,c)=>`<span class="av" style="background:${c}">${esc(n[0])}</span>`;
 /* Ảnh bán thân NPC (cắt từ PNG toàn thân, assets/npc). NPC chưa có ảnh thì dùng avatar chữ cái. */
@@ -152,7 +167,7 @@ const say=(who,c,txt,pic=true)=>`<div class="say${pic?"":" nopic"}">${pic?face(w
 const tape=t=>`<span class="tapelbl">${t}</span>`;
 const flowers=`<img class="deco f1" src="assets/flower1.png" alt=""><img class="deco f2" src="assets/flower3.png" alt="">`;
 const pages=[
- ()=>`<div class="pol"><span class="ph" style="background:${PINK}">${esc(D.name[0])}</span></div><div class="pol-tape"><div class="pol-cap">${esc(D.name)}<br>tới chơi với Mumu!</div></div><h1>Dấu ấn hành trình của ${esc(D.name)} tại Lục Địa Ảo Ảnh</h1><p class="hand">Cùng Mumu xem lại một năm vừa qua nhé!</p>${say("Mumu","#e9a23b","Mumu đã giữ lại hết những trang sổ đẹp nhất của bạn rồi nè~")}`,
+ ()=>`<div class="pol">${photo(true)}</div><div class="pol-tape"><div class="pol-cap">${esc(D.name)}<br>tới chơi với Mumu!</div></div><h1>Dấu ấn hành trình của ${esc(D.name)} tại Lục Địa Ảo Ảnh</h1><p class="hand">Cùng Mumu xem lại một năm vừa qua nhé!</p>${say("Mumu","#e9a23b","Mumu đã giữ lại hết những trang sổ đẹp nhất của bạn rồi nè~")}`,
  ()=>`${flowers}<span class="n">Chặng 1</span><h1>Cuộc gặp gỡ đầu tiên trong gió</h1>`,
  ()=>`<p class="hand">Còn nhớ cuộc hành trình này đã bắt đầu thế nào không?</p><img class="npcfull" src="assets/npc/nathalie-full.png" alt="Nữ Vương Nathalie">${say("Nathalie","#b9895a",`${esc(D.name)}, chào mừng đến với Lục Địa Ảo Ảnh.`,false)}${say("Nathalie","#b9895a","Ta là Nữ Vương Nathalie của Vương Quốc Lilith… Ta gọi em đến đây để giúp thay đổi vận mệnh thế giới này.",false)}`,
  ()=>`${tape("Ngày gặp nhau")}<p class="hand">Ai đó từng nói, tất cả những điều quý giá đều bắt đầu từ một ngày rất bình thường. Một ngày bình thường như thế, mình đã đặt chân đến Lục Địa Ảo Ảnh.</p><div class="big" style="font-size:clamp(44px,13vw,58px);line-height:64px">${D.first}</div><span class="badge">♡ ${D.years} năm bên nhau</span>${say("Mumu","#e9a23b","Thời gian trôi nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~")}`,
@@ -167,16 +182,29 @@ const pages=[
  ()=>{const mx=Math.max(...D.kingdoms.map(k=>k[1]));return `${tape("Tủ đồ")}<p>Năm nay ${esc(D.name)} đã sưu tầm trọn</p><div class="big">${D.sets}</div><div class="unit">bộ đồ</div><div class="rows">${D.kingdoms.map(([n,v])=>`<div class="row ${n===D.topK?"me":""}"><span>${esc(n)}</span><div><i style="width:${v/mx*100}%"></i></div><span>${v}</span></div>`).join("")}</div><p class="note">${esc(D.name)} ghé ${esc(D.topK)} nhiều nhất, với “${esc(D.topSets)}”…</p>${say("Bobo","#e0703a","Mình biết chúng ta có duyên mà!")}`},
  ()=>`${tape("Thành tựu")}<p>Năm nay ${esc(D.name)} đã mở khoá</p><div class="big">${D.ach}</div><div class="unit">thành tựu</div>${say("Đối thủ","#3b3340","Nhiều thành tựu như vậy? Ngươi thắng rồi đấy, nhưng ta chưa bao giờ thua")}`,
  ()=>`${tape("Bạn đồng hành")}<p>Năm 2026 ${esc(D.name)} sát cánh cùng hội</p><div class="big" style="font-size:clamp(48px,14vw,62px);line-height:64px">${esc(D.guild)}</div><div class="grid2"><div class="cell"><b>Lv ${D.glv}</b><span>cấp hội</span></div><div class="cell"><b>${D.gmem}</b><span>thành viên</span></div></div>${D.leader?`<span class="badge">♛ ${esc(D.name)} là hội trưởng</span>`:""}${say("Black Rose","#9b2f3f",D.leader?"Là thủ lĩnh mà Black Rose tin tưởng thì có thể là thủ lĩnh ở bất kì hội nhóm nào":"Năm qua đã cùng mọi người chăm chỉ đấu hội lắm nhỉ?")}`,
- ()=>`<div class="pol" style="width:min(200px,62%)"><span class="ph" style="background:${PINK};font-size:52px">${esc(D.name[0])}</span></div><div class="pol-tape"><div class="pol-cap">Recap 2026 của ${esc(D.name)}</div></div><div class="stickers">${["Ngôi sao giờ vàng","Bạn đồng hành mỗi ngày","Chiến thần không ghép mặt BIG","Nhà sưu tầm huyền thoại","Hội trưởng Konoha","10 năm bên nhau"].map((t,i)=>`<span class="stk" style="--r:${[-4,3,-2,4,-3,2][i]}deg">${esc(t)}</span>`).join("")}</div><div class="grid2"><div class="cell"><b>${D.days}</b><span>ngày ghé Lục Địa Ảo Ảnh</span></div><div class="cell"><b>${D.sets}</b><span>bộ đồ sưu tầm</span></div><div class="cell"><b>${D.big}</b><span>bộ BIG</span></div><div class="cell"><b>${D.ach}</b><span>thành tựu</span></div></div>${say("Mumu","#e9a23b","Hẹn gặp lại bạn ở những trang sổ năm 2027 nha~")}`
+ ()=>`<div class="pol" style="width:min(200px,62%)">${photo(false,52)}</div><div class="pol-tape"><div class="pol-cap">Recap 2026 của ${esc(D.name)}</div></div><div class="stickers">${["Ngôi sao giờ vàng","Bạn đồng hành mỗi ngày","Chiến thần không ghép mặt BIG","Nhà sưu tầm huyền thoại","Hội trưởng Konoha","10 năm bên nhau"].map((t,i)=>`<span class="stk" style="--r:${[-4,3,-2,4,-3,2][i]}deg">${esc(t)}</span>`).join("")}</div><div class="grid2"><div class="cell"><b>${D.days}</b><span>ngày ghé Lục Địa Ảo Ảnh</span></div><div class="cell"><b>${D.sets}</b><span>bộ đồ sưu tầm</span></div><div class="cell"><b>${D.big}</b><span>bộ BIG</span></div><div class="cell"><b>${D.ach}</b><span>thành tựu</span></div></div>${say("Mumu","#e9a23b","Hẹn gặp lại bạn ở những trang sổ năm 2027 nha~")}`
 ];
 const pending=new Set([8,9,11,12,13]);
-const stage=document.getElementById("stage"),bars=document.getElementById("bars");
+const stage=document.getElementById("stage"),bars=document.getElementById("bars"),avfile=document.getElementById("avfile");
+avfile.onchange=async()=>{
+  const f=avfile.files[0];avfile.value="";if(!f)return;
+  const url=URL.createObjectURL(f);
+  try{
+    const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+    const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h),c=document.createElement("canvas");
+    c.width=c.height=480;c.getContext("2d").drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,480,480);
+    AV=c.toDataURL("image/jpeg",.85);try{localStorage.setItem(AVKEY,AV)}catch(e){}
+    render();
+  }catch(e){alert("Không đọc được ảnh này, bạn thử ảnh JPG hoặc PNG nhé.")}
+  finally{URL.revokeObjectURL(url)}
+};
 function render(){
   const chap=[1,5,10].includes(cur);
   stage.innerHTML=`<img class="strip" src="assets/papers.png" alt=""><img class="crayon" src="assets/crayon.png" alt=""><article class="page flip-in ${chap?"chapter":""}"><div class="doodle"></div>${pages[cur]()}</article><div class="rings" style="left:8px;top:36px;bottom:36px"></div>`;
   bars.innerHTML=pages.map((_,i)=>`<i class="${i<=cur?"on":""}"></i>`).join("");
   document.getElementById("pno").textContent=`Trang ${cur+1}/${pages.length}`;
   document.getElementById("sample").textContent=pending.has(cur)?SAMPLE:"Dữ liệu mẫu của người chơi LYSIA";
+  stage.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>avfile.click());
   document.getElementById("prev").disabled=cur===0;
   document.getElementById("next").textContent=cur===pages.length-1?"Đọc lại từ đầu ↺":"Lật trang ›";
   snap();
