@@ -136,7 +136,7 @@ h2{font-size:clamp(23px,6.4vw,27px)}
 <script>
 {
 const PINK="#e64a72";
-const D={name:"STAR",first:"19/11/2016",years:10,days:318,top:"1,3",streak:281,sFrom:"01/01",sTo:"08/10",life:1126,slot:"Tối",slotPct:25,
+const D={name:"LYSIA",first:"19/11/2016",years:10,days:318,top:"1,3",streak:281,sFrom:"01/01",sTo:"08/10",life:1126,slot:"Tối",slotPct:25,
  big:33,l2d:5,bigTotal:40,vote:207,best:"6.758",bestTop:4,arena:518,win:12,
  kc:"219.444",kcTop:"0,04",gold:"176.700.708",heart:"94.502",star:"2.703",
  sets:215,kingdoms:[["Liên bang Tây",28],["Vương quốc Lilith",35],["Đế quốc Vân Đoan",24],["Vương quốc Tín Cập",33],["Vương quốc Bắc Địa",7],["Cộng hoà Hoàng Nguyên",12],["Đảo Phế Tích",9]],
@@ -176,7 +176,7 @@ function render(){
   stage.innerHTML=`<img class="strip" src="assets/papers.png" alt=""><img class="crayon" src="assets/crayon.png" alt=""><article class="page flip-in ${chap?"chapter":""}"><div class="doodle"></div>${pages[cur]()}</article><div class="rings" style="left:8px;top:36px;bottom:36px"></div>`;
   bars.innerHTML=pages.map((_,i)=>`<i class="${i<=cur?"on":""}"></i>`).join("");
   document.getElementById("pno").textContent=`Trang ${cur+1}/${pages.length}`;
-  document.getElementById("sample").textContent=pending.has(cur)?SAMPLE:"Dữ liệu mẫu, tên người chơi đã ẩn";
+  document.getElementById("sample").textContent=pending.has(cur)?SAMPLE:"Dữ liệu mẫu của người chơi LYSIA";
   document.getElementById("prev").disabled=cur===0;
   document.getElementById("next").textContent=cur===pages.length-1?"Đọc lại từ đầu ↺":"Lật trang ›";
   snap();
