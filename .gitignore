@@ -1,0 +1,11 @@
+# File thiết kế gốc & ảnh NPC gốc (bản cắt đã nằm trong assets/)
+*.psd
+/*.png
+
+# Tài liệu nội bộ (có host Trino, account ID và số liệu nạp thật) – không đưa lên repo public
+nikki-recap-handoff.md
+NSTT_Recap2026_kich_ban_thoai.xlsx
+
+# Cấu hình local
+.claude/
+~$*
