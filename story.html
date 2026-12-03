@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sách Thời Gian 2026</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+:root{--paper:#fffaf8;--ink:#5a3a40;--soft:#9a7a80;--c1:#f9c6d8;--c2:#e64a72;--c3:#fdeef3;--c4:#c7375c;--ok:#3aa57a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.stage{position:relative;width:min(100vw,440px);height:100vh;height:100dvh;overflow:hidden;background:var(--c3);isolation:isolate}
+@media (min-width:520px){.stage{height:min(calc(100dvh - 32px),920px);border-radius:28px;box-shadow:0 30px 80px #0008}}
+
+/* Nhịp chung của cả landing: chậm, êm, không nảy — như một thước phim */
+:root{--ease:cubic-bezier(.25,.1,.25,1);--soft-out:cubic-bezier(.16,.6,.3,1)}
+
+/* ---------- Nền tĩnh: ảnh mỗi frame (assets/bg/) ---------- */
+.bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#f6dce4}
+/* Ảnh hiện dần như mở cảnh, rồi trôi rất chậm (máy quay tiến nhẹ) */
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;
+  animation:fadein 1.8s var(--ease) forwards,drift 30s 0s ease-in-out infinite alternate}
+@keyframes fadein{to{opacity:1}}
+@keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.1) translateY(-1.5%)}}
+
+/* ---------- Khung chung ---------- */
+.frame{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))}
+.frame[hidden]{display:none}
+.in{opacity:0;animation:rise 1.1s var(--soft-out) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Viền trắng kiểu sticker cho chữ đặt trực tiếp trên ảnh (thay cho lớp sương mờ) */
+.outline{text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff}
+
+/* ---------- Frame 1: nhập ID ---------- */
+.logo{width:132px;align-self:center;filter:drop-shadow(0 4px 10px #e64a7233)}
+.hero{text-align:center;margin:auto 0 0}
+.kicker{font:700 16px/1.2 Quicksand;letter-spacing:.03em;color:var(--c4)}
+.kicker .k{display:inline-block;white-space:pre;opacity:0;animation:kin 1s var(--ease) forwards;animation-delay:calc(.7s + var(--i)*.03s)}
+@keyframes kin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.title{font:400 clamp(44px,13vw,56px)/1.05 "Grape Nuts",cursive;color:var(--c4);-webkit-text-stroke:1.6px currentColor;paint-order:stroke fill;margin:10px 0 0;
+  text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,1.5px 1.5px #fff,-1.5px -1.5px #fff,1.5px -1.5px #fff,-1.5px 1.5px #fff}
+.title span{display:inline-block;opacity:0;animation:kin 1.1s var(--ease) forwards;animation-delay:calc(1.4s + var(--i)*.05s)}
+.year{font:800 clamp(72px,24vw,104px)/.9 "Baloo 2";letter-spacing:-.02em;margin-top:2px;color:var(--c2);
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 8px 18px #c7375c26;
+  opacity:0;animation:yearin 1.6s var(--soft-out) 2.3s forwards}
+@keyframes yearin{from{opacity:0;letter-spacing:.12em}to{opacity:1;letter-spacing:-.02em}}
+
+.card{position:relative;margin:88px 0 auto;background:var(--paper);border-radius:22px;padding:30px 20px 18px;box-shadow:0 14px 34px #c7375c26,0 2px 0 #fff inset}
+.card .tape{position:absolute;top:-16px;left:50%;width:120px;transform:translateX(-50%) rotate(-3deg)}
+.card label{display:block;font:700 14px/1.3 Quicksand;color:var(--soft);text-align:center}
+.idbox{display:block;width:100%;margin:10px 0 6px;padding:12px 10px;border:2px dashed var(--c1);border-radius:14px;background:#fff;
+  font:800 30px/1 "Baloo 2";letter-spacing:.08em;text-align:center;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+.idbox::placeholder{color:#e6d3d8;letter-spacing:.04em}
+.idbox:focus{border-style:solid;border-color:var(--c2);box-shadow:0 0 0 5px #e64a7222}
+.msg{min-height:20px;font:600 13px/1.5 Quicksand;text-align:center;color:var(--soft)}
+.msg.err{color:var(--c4)}
+.go{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;margin-top:8px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#ef6b8f,var(--c2));color:#fff;font:800 19px/1 "Baloo 2";box-shadow:0 6px 0 var(--c4),0 12px 24px #e64a7240;transition:transform .12s,box-shadow .12s,filter .2s}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--c4),0 6px 14px #e64a7240}
+.go:disabled{filter:saturate(.35) brightness(1.08);cursor:default}
+.go .dots{display:none;gap:5px}
+.go.busy .lbl{display:none}.go.busy .dots{display:flex}
+.dots i{width:8px;height:8px;border-radius:50%;background:#fff;animation:hop .9s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{30%{transform:translateY(-7px)}60%{transform:none}}
+.hint{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:14px;font:600 12.5px/1.4 Quicksand;color:var(--soft)}
+.chip{border:1px solid var(--c1);background:var(--c3);color:var(--c4);border-radius:999px;padding:4px 10px;font:700 12.5px Quicksand;cursor:pointer}
+/* Báo lỗi: lắc nhẹ, chậm */
+.shake{animation:shake .7s var(--ease)}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+
+/* Mumu ngó ra từ mép thẻ: trượt lên êm, không nảy */
+.mumu{position:absolute;right:-8px;top:-86px;width:92px;filter:drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);
+  transform-origin:70% 100%;animation:peek 1.2s var(--soft-out) 3.9s both}
+@keyframes peek{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.mumu.nod{animation:nod 1.4s var(--ease)}
+@keyframes nod{40%{transform:translateY(-4px) rotate(-2deg)}}
+.bub{position:absolute;right:84px;top:-66px;max-width:210px;background:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;font:700 13px/1.4 Quicksand;color:var(--ink);
+  box-shadow:0 6px 16px #c7375c22;animation:rise 1s var(--soft-out) 4.4s both}
+.bub.swap{animation:rise .9s var(--soft-out) both}
+
+/* ---------- Chuyển cảnh: mờ dần sang màu giấy rồi mở cảnh mới, như cắt phim ---------- */
+.wipe{position:absolute;inset:0;z-index:5;pointer-events:none;background:#fff;opacity:0;transition:opacity 1.2s var(--ease)}
+.wipe.go-in{opacity:1}
+.wipe.go-out{opacity:0;transition-duration:1.6s}
+
+/* ---------- Cảnh lời chào + clip mở đầu (nền trắng, nối giữa frame 1 và frame 2) ---------- */
+.scene{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center}
+.scene[hidden]{display:none}
+.greet{background:transparent}
+.greet p{margin:0;padding:0 34px;text-align:center;font:600 20px/1.7 Quicksand;color:var(--ink);transition:filter 1.6s var(--ease),opacity 1.6s var(--ease),transform 1.6s var(--ease)}
+.greet .gname{display:block;font:400 42px/1.2 "Grape Nuts",cursive;color:var(--c4);-webkit-text-stroke:1.2px currentColor;paint-order:stroke fill;margin-bottom:10px}
+/* Từng từ hiện dần từ mờ sang rõ, rồi cả câu nhoè đi */
+.greet .w{display:inline-block;white-space:pre;opacity:0;filter:blur(4px);transition:opacity 1s var(--ease),filter 1s var(--ease);transition-delay:calc(var(--i)*.08s)}
+.greet.show .w{opacity:1;filter:none}
+.greet.out p{filter:blur(14px);opacity:0;transform:scale(1.04)}
+.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2.2s var(--ease)}
+.clip video.on{opacity:1}
+.clip video.fade{opacity:0;transition-duration:2.4s}
+/* Nút bỏ qua đặt góc trên: góc dưới của clip đã có nút "Bỏ qua" giả của giao diện game */
+.skip{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));border:0;border-radius:999px;padding:8px 14px;background:#ffffffb3;color:var(--ink);font:700 13px Quicksand;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s var(--ease)}
+.skip.on{opacity:1;pointer-events:auto}
+.appear{animation:appear 1.4s var(--ease) both}
+@keyframes appear{from{opacity:0}}
+
+/* ---------- Frame 2: ngày đầu tiên ---------- */
+.f2{background:#fff;justify-content:center}
+/* Đoạn đánh máy */
+.tw{margin:0;padding:0 14px;text-align:center;font:600 19px/1.85 Quicksand;color:var(--ink);transition:opacity 1.4s var(--ease),filter 1.4s var(--ease)}
+.tw .hl{font:800 20px/1 "Baloo 2";color:var(--c2)}
+.tw .caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--c2);vertical-align:-.15em;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tw.out{opacity:0;filter:blur(8px)}
+/* Ngày bay lên đầu frame và phóng to */
+.f2top{position:absolute;left:0;right:0;top:calc(70px + env(safe-area-inset-top));text-align:center;padding:0 20px}
+.f2head{font:600 17px/1.5 Quicksand;color:var(--soft);text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.f2head.on{opacity:1;transform:none}
+.bigdate{display:inline-block;margin-top:4px;font:800 clamp(54px,17vw,70px)/1.1 "Baloo 2";color:var(--c2);visibility:hidden}
+.flyer{position:absolute;z-index:3;left:0;top:0;margin:0;white-space:nowrap;font:800 20px/1 "Baloo 2";color:var(--c2);transform-origin:0 0;transition:transform 1.8s var(--soft-out)}
+/* NPC góc phải + hộp thoại */
+.npc2{position:absolute;right:-34px;bottom:0;height:min(58%,480px);opacity:0;transform:translateX(36px);
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
+  transition:opacity 1.4s var(--ease),transform 1.8s var(--soft-out)}
+.npc2.on{opacity:1;transform:none}
+.bub2{position:absolute;left:18px;right:46%;bottom:31%;background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 4px 18px;padding:12px 14px;
+  font:600 14.5px/1.6 Quicksand;color:var(--ink);box-shadow:0 8px 22px #c7375c1f;opacity:0;transform:translateY(10px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.bub2.on{opacity:1;transform:none}
+.bub2 .who{display:block;font:800 13px/1 "Baloo 2";color:var(--c4);margin-bottom:6px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="bg" aria-hidden="true">
+    <img src="assets/bg/frame1.jpg" alt="">
+  </div>
+
+  <!-- Frame 1: nhập ID nhân vật. Nhịp (~5s): ảnh nền 0s → logo 0.4s → tên game 0.7s → tiêu đề 1.4s → 2026 2.3s → thẻ 3s → Mumu 3.9s → lời thoại 4.4s -->
+  <section class="frame f1" id="f1">
+    <img class="logo in" src="assets/logo.png" alt="Ngôi Sao Thời Trang" style="--d:.4s">
+    <div class="hero">
+      <div class="kicker outline" id="kicker">Nikki: Ngôi Sao Thời Trang</div>
+      <h1 class="title" id="title">Sách Thời Gian</h1>
+      <div class="year">2026</div>
+    </div>
+    <form class="card in" id="form" style="--d:3s" novalidate>
+      <img class="tape" src="assets/tape.png" alt="">
+      <img class="mumu" id="mumu" src="assets/npc/mumu.png" alt="">
+      <div class="bub" id="bub" role="status"></div>
+      <label class="in" for="rid" style="--d:3.3s">ID nhân vật</label>
+      <input class="idbox in" id="rid" name="roleid" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="VD: 103962464" aria-describedby="msg" style="--d:3.45s">
+      <div class="msg in" id="msg" style="--d:3.6s">Xem ID trong phần thông tin nhân vật ở game</div>
+      <button class="go in" id="go" type="submit" style="--d:3.75s"><span class="lbl">Mở sổ thôi</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      <div class="hint in" style="--d:3.9s">ID mẫu để thử: <button type="button" class="chip" data-demo="103962464">103962464</button></div>
+    </form>
+  </section>
+
+  <!-- Clip mở đầu 13s: phát tiếng ngay khi lời chào hiện, hình hiện dần khi lời chào nhoè đi; cuối clip phai về trắng, nhạc nền lớn dần -->
+  <section class="scene clip" id="clip" hidden>
+    <video id="introv" src="assets/video/intro.mp4" playsinline preload="none"></video>
+  </section>
+
+  <!-- Lời chào: nằm trên clip (nền trong suốt, clip đang ẩn hình nên thấy nền trắng), rồi nhoè đi -->
+  <section class="scene greet" id="greet" hidden aria-live="polite"><p id="greetText"></p></section>
+  <button class="skip" id="skip" type="button">Bỏ qua ›</button>
+  <!-- Nhạc nền: cùng bài với nhạc trong clip mở đầu. data-sync = độ lệch đo được (giây t của clip = giây t+12.804 của bgm),
+       nên khi clip hết (13.39s) bgm nối tiếp ở ~26.19s. Hết bài thì lặp lại từ data-from. -->
+  <audio id="bgm" data-src="assets/audio/bgm.mp3" data-sync="12.804" data-from="26.19" preload="none"></audio>
+
+  <!-- Frame 2: tạm, sẽ cook ở bước sau -->
+  <section class="frame f2" id="f2" hidden>
+    <p class="tw" id="tw" aria-live="polite"></p>
+    <div class="f2top">
+      <div class="f2head" id="f2head"></div>
+      <div class="bigdate" id="bigdate"></div>
+    </div>
+    <img class="npc2" id="npc2" src="assets/npc/bobo-full.png" alt="Bobo">
+    <div class="bub2" id="bub2" aria-live="polite"><span class="who">Bobo</span><span id="bub2t"></span></div>
+  </section>
+
+  <div class="wipe" id="wipe"></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const form=$("#form"),rid=$("#rid"),msg=$("#msg"),go=$("#go"),bub=$("#bub"),mumu=$("#mumu");
+const IDKEY="nikki-recap-2026-roleid";
+let player=null;
+
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Tách chữ tiêu đề và dòng tên game để hiện lần lượt từng chữ
+const t=$("#title");t.innerHTML=[...t.textContent].map((c,i)=>c===" "?" ":`<span style="--i:${i}">${c}</span>`).join("");
+const k=$("#kicker");k.setAttribute("aria-label",k.textContent);
+k.innerHTML=`<span aria-hidden="true">${[...k.textContent].map((c,i)=>`<span class="k" style="--i:${i}">${c}</span>`).join("")}</span>`;
+
+// Lời thoại Mumu hiện kiểu gõ chữ, nhịp chậm. first=true: câu mở đầu, Mumu không gật đầu (đang trượt lên)
+let typing;
+function say(text,first){
+  clearInterval(typing);
+  if(!first){
+    bub.classList.remove("swap");void bub.offsetWidth;bub.classList.add("swap");
+    mumu.classList.remove("nod");void mumu.offsetWidth;mumu.classList.add("nod");
+  }
+  if(REDUCED){bub.textContent=text;return}
+  let n=0;bub.textContent="";typing=setInterval(()=>{bub.textContent=text.slice(0,++n);if(n>=text.length)clearInterval(typing)},32);
+}
+const INTRO=REDUCED?0:4400; // lúc bong bóng thoại đầu tiên hiện ra (khớp với CSS .bub)
+function note(text,err){msg.textContent=text;msg.classList.toggle("err",!!err)}
+function fail(text,line){
+  note(line,true);say(text);
+  form.classList.remove("shake");void form.offsetWidth;form.classList.add("shake");
+  navigator.vibrate&&navigator.vibrate(60);
+}
+
+// Đọc tham số từ link H5 trong game: roleid (bắt buộc), rolename (base64 UTF-8, tuỳ chọn)
+const q=new URLSearchParams(location.search);
+const qid=(q.get("roleid")||"").replace(/\D/g,"");
+let qname="";
+try{const raw=q.get("rolename");if(raw)qname=new TextDecoder().decode(Uint8Array.from(atob(raw),c=>c.charCodeAt(0))).trim().slice(0,24)}catch(e){}
+let saved="";try{saved=localStorage.getItem(IDKEY)||""}catch(e){}
+if(qid){
+  rid.value=qid;
+  setTimeout(()=>say(qname?`Chào ${qname}! Mumu điền sẵn ID rồi, bấm mở sổ nha.`:"Mumu điền sẵn ID rồi, bấm mở sổ nha.",true),INTRO);
+}else if(saved){rid.value=saved}
+if(!qid)setTimeout(()=>say("Cho Mumu xem ID nhân vật nào!",true),INTRO);
+
+rid.addEventListener("input",()=>{
+  const clean=rid.value.replace(/\D/g,"");
+  if(clean!==rid.value){rid.value=clean;note("ID chỉ gồm chữ số thôi nha",true)}
+  else note("Xem ID trong phần thông tin nhân vật ở game");
+});
+document.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{rid.value=b.dataset.demo;note("Đã điền ID mẫu");rid.focus()});
+
+// Tra dữ liệu: file data/r/<3 số cuối>.json chứa các role có cùng đuôi ID
+async function lookup(id){
+  const r=await fetch(`data/r/${id.slice(-3)}.json`,{cache:"no-cache"});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error("net");
+  return (await r.json())[id]||null;
+}
+
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(go.disabled)return;
+  const id=rid.value.trim();
+  if(id.length<5)return fail("Hình như ID còn thiếu số đó…","ID gồm ít nhất 5 chữ số");
+  // Phải gọi ngay trong lúc người chơi bấm, để điện thoại (nhất là iPhone) cho phép phát tiếng về sau
+  Music.unlock();Sfx.unlock();
+  const iv=$("#introv");
+  if(!iv.dataset.primed){iv.dataset.primed=1;iv.muted=false;iv.play().then(()=>{iv.pause();iv.currentTime=0}).catch(()=>{})}
+  go.disabled=true;go.classList.add("busy");note("Mumu đang lật sổ tìm bạn…");rid.blur();
+  try{
+    const [p]=await Promise.all([lookup(id),new Promise(r=>setTimeout(r,900))]);
+    if(!p)return fail("Mumu lật hết sổ mà chưa thấy ID này…","Không tìm thấy nhân vật. Kiểm tra lại ID nhé");
+    player={id,...p};
+    try{localStorage.setItem(IDKEY,id)}catch(e){}
+    say(`Tìm thấy rồi! Chào ${p.name}!`);note("");
+    setTimeout(()=>startJourney(),1400);
+  }catch(err){
+    fail("Mạng đang chập chờn, thử lại giúp Mumu nha","Không tải được dữ liệu, thử lại sau ít giây");
+  }finally{go.disabled=false;go.classList.remove("busy")}
+});
+
+const sleep=ms=>new Promise(r=>setTimeout(r,REDUCED?Math.min(ms,300):ms));
+
+// Nhạc nền qua Web Audio để chỉnh âm lượng mượt trên cả iPhone (iOS không cho chỉnh volume thẻ audio)
+// Nhạc phát từ giây FROM tới hết bài, hết bài thì quay lại FROM.
+const Music={
+  el:$("#bgm"),ctx:null,gain:null,started:false,
+  get from(){return +this.el.dataset.from||0},
+  unlock(){
+    if(this.ctx||!this.el.dataset.src)return;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();
+      this.gain=this.ctx.createGain();this.gain.gain.value=0;
+      this.ctx.createMediaElementSource(this.el).connect(this.gain).connect(this.ctx.destination);
+      this.el.src=this.el.dataset.src;this.el.preload="auto";
+      // Phát rồi dừng ngay trong lúc người chơi bấm, để máy cho phép phát nhạc về sau (iPhone)
+      this.el.play().then(()=>{if(!this.started)this.el.pause()}).catch(()=>{});
+      this.el.addEventListener("ended",()=>{this.el.currentTime=this.from;this.el.play().catch(()=>{})});
+    }catch(e){this.ctx=null}
+  },
+  start(at=this.from,fadeMs=1200){ // phát từ giây `at`, âm lượng lớn dần trong fadeMs
+    if(!this.ctx||this.started)return;this.started=true;
+    if(this.ctx.state==="suspended")this.ctx.resume();
+    this.el.currentTime=at;this.el.play().catch(()=>{});
+    this.gain.gain.value=0;this.to(1,fadeMs);
+  },
+  to(vol,ms){ // tăng/giảm âm lượng tới vol trong ms mili giây
+    if(!this.gain)return;
+    const g=this.gain.gain,t=this.ctx.currentTime;
+    g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(vol,t+ms/1000);
+  }
+};
+
+// Chia câu thành từng từ để hiện lần lượt
+function words(text,start){return text.split(/(\s+)/).map((w,i)=>`<span class="w" style="--i:${start+i/2}">${w}</span>`).join("")}
+
+// Frame 1 → lời chào → clip mở đầu → frame 2
+async function startJourney(){
+  const greet=$("#greet"),clip=$("#clip"),v=$("#introv"),skip=$("#skip"),w=$("#wipe");
+  v.preload="auto";v.load(); // tải clip trong lúc đọc lời chào
+
+  let skipped=false;const skipP=new Promise(r=>skip.onclick=()=>{skipped=true;r()});
+  const wait=ms=>Promise.race([sleep(ms),skipP]);
+
+  // 1. Frame 1 mờ dần sang trắng
+  w.className="wipe";void w.offsetWidth;w.classList.add("go-in");
+  await sleep(1300);
+  $("#f1").hidden=true;clip.hidden=false;greet.hidden=false;w.className="wipe";
+
+  // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
+  let played=true;
+  v.currentTime=0;v.muted=false;v.volume=1;
+  await v.play().catch(()=>{v.muted=true;return v.play()}).catch(()=>{played=false});
+  $("#greetText").innerHTML=`<span class="gname">${words(`Xin chào ${player.name},`.replace(/[<>&]/g,""),0)}</span>${words("bạn còn nhớ cuộc hành trình này đã bắt đầu thế nào không?",4)}`;
+  void greet.offsetWidth;greet.classList.add("show");
+  setTimeout(()=>skip.classList.add("on"),1500);
+  await wait(2400+2200);
+
+  // 3. Lời chào nhoè đi, hình clip hiện dần lên
+  greet.classList.add("out");
+  if(played&&!skipped)v.classList.add("on");
+  await wait(1600);
+  greet.hidden=true;greet.className="scene greet";
+
+  // Nhạc trong clip chính là bgm.mp3 lệch SYNC giây (đo bằng so dạng sóng): giây t của clip = giây t+SYNC của bgm
+  const SYNC=+$("#bgm").dataset.sync||0;
+  // Kiểm tra bằng setTimeout (không dùng requestAnimationFrame vì nó ngừng chạy khi trang bị che/ẩn)
+  const nearEnd=s=>new Promise(r=>{const chk=()=>{if(skipped||v.ended||v.duration-v.currentTime<=s)return r();setTimeout(chk,20)};chk()});
+  if(played){
+    // 4. 2,4 giây cuối: hình clip phai về trắng, tiếng clip giữ nguyên
+    await nearEnd(2.4);
+    skip.classList.remove("on");v.classList.add("fade");
+    if(skipped){
+      // Bỏ qua giữa chừng: bgm nối tiếp đúng đoạn nhạc đang phát, lớn dần
+      Music.start(v.currentTime+SYNC,1200);v.pause();
+      await sleep(2400);
+    }else{
+      // 5. 0,25 giây trước khi clip hết: bgm vào đúng nhịp với nhạc trong clip, nối liền không bị ngắt
+      await nearEnd(.25);
+      Music.start(v.currentTime+SYNC,250);
+      await Promise.race([new Promise(r=>v.addEventListener("ended",r,{once:true})),sleep(800)]);
+    }
+  }else{Music.start()}
+  skip.classList.remove("on");clip.hidden=true;v.className="";
+
+  // 6. Sang frame 2
+  frame2();
+}
+
+// Tiếng gõ chữ: tiếng "píp" tròn, nhỏ, kiểu hộp thoại game (tổng hợp bằng Web Audio, không cần file).
+// Giới hạn tối đa ~16 tiếng/giây để không dồn dập khi gõ nhanh. Có file SFX thật thì thay hàm key().
+// Nếu có file ghi âm tiếng gõ (TYPE_SRC) thì dùng file đó: lặp trong lúc chữ đang hiện, tắt tiếng ở chỗ dừng dấu câu.
+const TYPE_SRC="assets/audio/typing.mp3";
+const Sfx={
+  ctx:null,last:0,loopBuf:null,cur:null,
+  unlock(){
+    if(this.ctx)return;
+    try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();
+      const s=this.ctx.createBufferSource();s.buffer=this.ctx.createBuffer(1,1,22050);s.connect(this.ctx.destination);s.start(0);}catch(e){this.ctx=null;return}
+    fetch(TYPE_SRC).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(buf=>this.loopBuf=buf).catch(()=>{});
+  },
+  startLoop(soft){ // trả về true nếu đang dùng file ghi âm
+    const c=this.ctx;if(!c||!this.loopBuf)return false;if(c.state==="suspended")c.resume();
+    const src=c.createBufferSource(),g=c.createGain();src.buffer=this.loopBuf;src.loop=true;
+    g.gain.value=0;src.connect(g).connect(c.destination);src.start(0,Math.random()*this.loopBuf.duration*.5);
+    this.cur={src,g,vol:soft?.35:.7};this.loopOn(true);return true;
+  },
+  loopOn(on){
+    if(!this.cur)return;const t=this.ctx.currentTime,g=this.cur.g.gain;
+    g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?this.cur.vol:0,t+(on?.04:.08));
+  },
+  stopLoop(){
+    if(!this.cur)return;const {src}=this.cur;this.loopOn(false);src.stop(this.ctx.currentTime+.12);this.cur=null;
+  },
+  key(soft){
+    const c=this.ctx;if(!c)return;if(c.state==="suspended")c.resume();
+    const t=c.currentTime;if(t-this.last<.06)return;this.last=t;
+    const notes=[660,740,784,880],o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();
+    o.type="sine";o.frequency.value=notes[Math.floor(Math.random()*notes.length)]*(soft?1.12:1);
+    lp.type="lowpass";lp.frequency.value=1800;
+    const peak=soft?.035:.05;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+.07);
+    o.connect(lp).connect(g).connect(c.destination);o.start(t);o.stop(t+.08);
+  }
+};
+
+// Đánh máy vào el: parts = [{text, cls?}], ngắt nhịp ở dấu câu. Chạm màn hình để hiện hết ngay.
+function typewrite(el,parts,{speed=23,soft=false}={}){
+  return new Promise(done=>{
+    el.textContent="";
+    const caret=document.createElement("span");caret.className="caret";
+    const chunks=parts.map(p=>{const s=document.createElement("span");if(p.cls)s.className=p.cls;el.append(s);return{s,text:p.text}});
+    el.append(caret);
+    let ci=0,i=0,timer,fast=REDUCED;
+    const looped=!fast&&Sfx.startLoop(soft); // có file ghi âm tiếng gõ thì phát lặp, không thì dùng tiếng "píp"
+    const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.remove();removeEventListener("pointerdown",hurry);done(chunks)};
+    const hurry=()=>{fast=true;clearTimeout(timer);finish()};
+    addEventListener("pointerdown",hurry);
+    const step=()=>{
+      if(fast)return;
+      const c=chunks[ci];if(!c)return finish();
+      const ch=c.text[i++];c.s.textContent=c.text.slice(0,i);
+      const pause=/[.!?~]/.test(ch)?280:/[,:]/.test(ch)?150:0;
+      if(looped)Sfx.loopOn(!pause);else if(ch&&ch.trim())Sfx.key(soft);
+      if(i>=c.text.length){ci++;i=0}
+      timer=setTimeout(step,pause||speed+Math.random()*15);
+    };
+    if(fast)finish();else step();
+  });
+}
+
+// Frame 2: đánh máy câu mở → ngày tạo role bay lên đầu frame, phóng to → NPC + lời thoại
+async function frame2(){
+  const f2=$("#f2"),tw=$("#tw"),head=$("#f2head"),big=$("#bigdate"),npc=$("#npc2"),bub=$("#bub2"),name=player.name,day=player.first||"";
+  f2.hidden=false;f2.classList.remove("appear");void f2.offsetWidth;f2.classList.add("appear");
+  await sleep(900);
+
+  // 1. Đánh máy
+  const chunks=await typewrite(tw,[
+    {text:"Ai đó từng nói, tất cả những điều quý giá đều bắt đầu từ một ngày rất bình thường. Một ngày bình thường như "},
+    {text:day,cls:"hl"},
+    {text:`, ${name} đã đặt chân đến Lục Địa Ảo Ảnh.`}
+  ]);
+  await sleep(1800);
+
+  // 2. Ngày tách khỏi câu, bay lên đầu frame và phóng to; phần chữ còn lại nhoè đi
+  const src=chunks[1].s;
+  head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
+  big.textContent=day;
+  const st=f2.getBoundingClientRect(),a=src.getBoundingClientRect(),b=big.getBoundingClientRect();
+  const fly=document.createElement("div");fly.className="flyer";fly.textContent=day;f2.append(fly);
+  const fs=parseFloat(getComputedStyle(src).fontSize),k=parseFloat(getComputedStyle(big).fontSize)/fs;
+  fly.style.fontSize=fs+"px";fly.style.lineHeight="1.1";
+  fly.style.transform=`translate(${a.left-st.left}px,${a.top-st.top+(a.height-fs*1.1)/2}px)`;
+  src.style.visibility="hidden";tw.classList.add("out");
+  void fly.offsetWidth;
+  fly.style.transform=`translate(${b.left-st.left}px,${b.top-st.top}px) scale(${k})`;
+  await sleep(1000);head.classList.add("on");
+  await sleep(900);
+  big.style.visibility="visible";fly.remove();tw.hidden=true;
+
+  // 3. NPC hiện ở góc phải, hộp thoại đánh máy nhẹ
+  await sleep(500);
+  npc.classList.add("on");
+  await sleep(1000);
+  bub.classList.add("on");
+  await sleep(500);
+  await typewrite($("#bub2t"),[{text:"Thời gian trôi nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~"}],{speed:19,soft:true});
+}
+</script>
+</body>
+</html>

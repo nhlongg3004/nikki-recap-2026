@@ -1,6 +1,8 @@
 # File thiết kế gốc & ảnh NPC gốc (bản cắt đã nằm trong assets/)
 *.psd
 /*.png
+# File gốc designer gửi theo từng frame (bản đã nén/cắt nằm trong assets/)
+/Frame */
 
 # Tài liệu nội bộ (có host Trino, account ID và số liệu nạp thật) – không đưa lên repo public
 nikki-recap-handoff.md
