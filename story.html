@@ -106,19 +106,27 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
 @keyframes appear{from{opacity:0}}
 
 /* ---------- Frame 2: ngày đầu tiên ---------- */
-.f2{background:#fff;justify-content:center}
+.f2{justify-content:center}
+/* Nền frame 2: trắng lúc đánh máy; video "Quyển sách mơ ước" (giây 7–12) hiện dần và chạy khi Bobo xuất hiện, rồi dừng ở khung cuối */
+.f2bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#fff}
+.f2bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s var(--ease)}
+.f2bg video.on{opacity:1}
+.f2 .tw,.f2head{text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff}
 /* Đoạn đánh máy */
 .tw{margin:0;padding:0 14px;text-align:center;font:600 19px/1.85 Quicksand;color:var(--ink);transition:opacity 1.4s var(--ease),filter 1.4s var(--ease)}
 .tw .hl{font:800 20px/1 "Baloo 2";color:var(--c2)}
 .tw .caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--c2);vertical-align:-.15em;animation:blink 1.05s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .tw.out{opacity:0;filter:blur(8px)}
-/* Ngày bay lên đầu frame và phóng to */
+/* Tiêu đề + ngày đầu tiên ở đầu frame, hiện dần sau khi đoạn chữ mờ đi */
 .f2top{position:absolute;left:0;right:0;top:calc(70px + env(safe-area-inset-top));text-align:center;padding:0 20px}
-.f2head{font:600 17px/1.5 Quicksand;color:var(--soft);text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.f2head{font:700 17px/1.5 Quicksand;color:var(--ink);text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
 .f2head.on{opacity:1;transform:none}
-.bigdate{display:inline-block;margin-top:4px;font:800 clamp(54px,17vw,70px)/1.1 "Baloo 2";color:var(--c2);visibility:hidden}
-.flyer{position:absolute;z-index:3;left:0;top:0;margin:0;white-space:nowrap;font:800 20px/1 "Baloo 2";color:var(--c2);transform-origin:0 0;transition:transform 1.8s var(--soft-out)}
+/* Viền trắng dày kiểu sticker + bóng nhẹ (giống "2026" ở frame 1) để ngày không chìm vào tóc hồng của Nikki trong video */
+.bigdate{display:inline-block;margin-top:4px;font:800 clamp(54px,17vw,70px)/1.1 "Baloo 2";color:var(--c4);
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 16px #5a3a4040;
+  opacity:0;transform:translateY(10px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
+.bigdate.on{opacity:1;transform:none}
 /* NPC góc phải + hộp thoại */
 .npc2{position:absolute;right:-34px;bottom:0;height:min(58%,480px);opacity:0;transform:translateX(36px);
   filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
@@ -134,7 +142,7 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
 </head>
 <body>
 <main class="stage" id="stage">
-  <div class="bg" aria-hidden="true">
+  <div class="bg" id="bg1" aria-hidden="true">
     <img src="assets/bg/frame1.jpg" alt="">
   </div>
 
@@ -172,6 +180,9 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
 
   <!-- Frame 2: tạm, sẽ cook ở bước sau -->
   <section class="frame f2" id="f2" hidden>
+    <div class="f2bg" aria-hidden="true">
+      <!-- File được ghi ở nửa tốc độ để giữ đủ 30 khung hình/giây; data-rate="2" phát gấp đôi để về đúng tốc độ gốc (5 giây) -->
+      <video id="dreamv" src="assets/video/dream-book.mp4" data-rate="2" muted playsinline preload="none"></video></div>
     <p class="tw" id="tw" aria-live="polite"></p>
     <div class="f2top">
       <div class="f2head" id="f2head"></div>
@@ -258,8 +269,8 @@ form.addEventListener("submit",async e=>{
     if(!p)return fail("Mumu lật hết sổ mà chưa thấy ID này…","Không tìm thấy nhân vật. Kiểm tra lại ID nhé");
     player={id,...p};
     try{localStorage.setItem(IDKEY,id)}catch(e){}
-    say(`Tìm thấy rồi! Chào ${p.name}!`);note("");
-    setTimeout(()=>startJourney(),1400);
+    note("");
+    startJourney(); // vào thẳng lời chào, không chờ Mumu nói
   }catch(err){
     fail("Mạng đang chập chờn, thử lại giúp Mumu nha","Không tải được dữ liệu, thử lại sau ít giây");
   }finally{go.disabled=false;go.classList.remove("busy")}
@@ -311,7 +322,9 @@ async function startJourney(){
   // 1. Frame 1 mờ dần sang trắng
   w.className="wipe";void w.offsetWidth;w.classList.add("go-in");
   await sleep(1300);
-  $("#f1").hidden=true;clip.hidden=false;greet.hidden=false;w.className="wipe";
+  // Ẩn luôn ảnh nền frame 1, để lúc clip phai về trắng không bị lộ ra
+  $("#f1").hidden=true;$("#bg1").hidden=true;clip.hidden=false;greet.hidden=false;w.className="wipe";
+  const dv=$("#dreamv");dv.preload="auto";dv.load(); // tải sẵn nền frame 2
 
   // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
   let played=true;
@@ -363,12 +376,17 @@ const Sfx={
     if(this.ctx)return;
     try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();
       const s=this.ctx.createBufferSource();s.buffer=this.ctx.createBuffer(1,1,22050);s.connect(this.ctx.destination);s.start(0);}catch(e){this.ctx=null;return}
-    fetch(TYPE_SRC).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(buf=>this.loopBuf=buf).catch(()=>{});
+    fetch(TYPE_SRC).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(buf=>{
+      // Tự dò đoạn có tiếng gõ (file có thể kèm khoảng lặng đầu/cuối), chỉ lặp trong đoạn đó
+      const d=buf.getChannelData(0),th=.02;let a=0,b=d.length-1;
+      while(a<b&&Math.abs(d[a])<th)a++;while(b>a&&Math.abs(d[b])<th)b--;
+      this.loopA=a/buf.sampleRate;this.loopB=b/buf.sampleRate;this.loopBuf=buf;
+    }).catch(()=>{});
   },
   startLoop(soft){ // trả về true nếu đang dùng file ghi âm
     const c=this.ctx;if(!c||!this.loopBuf)return false;if(c.state==="suspended")c.resume();
-    const src=c.createBufferSource(),g=c.createGain();src.buffer=this.loopBuf;src.loop=true;
-    g.gain.value=0;src.connect(g).connect(c.destination);src.start(0,Math.random()*this.loopBuf.duration*.5);
+    const src=c.createBufferSource(),g=c.createGain(),A=this.loopA,B=this.loopB;src.buffer=this.loopBuf;src.loop=true;src.loopStart=A;src.loopEnd=B;
+    g.gain.value=0;src.connect(g).connect(c.destination);src.start(0,A+Math.random()*(B-A)*.5);
     this.cur={src,g,vol:soft?.35:.7};this.loopOn(true);return true;
   },
   loopOn(on){
@@ -391,7 +409,7 @@ const Sfx={
 };
 
 // Đánh máy vào el: parts = [{text, cls?}], ngắt nhịp ở dấu câu. Chạm màn hình để hiện hết ngay.
-function typewrite(el,parts,{speed=23,soft=false}={}){
+function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân toàn bộ nhịp gõ (<1 nhanh hơn)
   return new Promise(done=>{
     el.textContent="";
     const caret=document.createElement("span");caret.className="caret";
@@ -409,43 +427,40 @@ function typewrite(el,parts,{speed=23,soft=false}={}){
       const pause=/[.!?~]/.test(ch)?280:/[,:]/.test(ch)?150:0;
       if(looped)Sfx.loopOn(!pause);else if(ch&&ch.trim())Sfx.key(soft);
       if(i>=c.text.length){ci++;i=0}
-      timer=setTimeout(step,pause||speed+Math.random()*15);
+      timer=setTimeout(step,(pause||speed+Math.random()*15)*scale);
     };
     if(fast)finish();else step();
   });
 }
 
-// Frame 2: đánh máy câu mở → ngày tạo role bay lên đầu frame, phóng to → NPC + lời thoại
+// Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
 async function frame2(){
   const f2=$("#f2"),tw=$("#tw"),head=$("#f2head"),big=$("#bigdate"),npc=$("#npc2"),bub=$("#bub2"),name=player.name,day=player.first||"";
-  f2.hidden=false;f2.classList.remove("appear");void f2.offsetWidth;f2.classList.add("appear");
-  await sleep(900);
+  f2.hidden=false; // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
 
-  // 1. Đánh máy
-  const chunks=await typewrite(tw,[
+  // 1. Đánh máy ngay trên nền trắng, nhịp chậm rãi (scale 1.7 ≈ 40ms/chữ, dừng lâu hơn ở dấu câu)
+  await typewrite(tw,[
     {text:"Ai đó từng nói, tất cả những điều quý giá đều bắt đầu từ một ngày rất bình thường. Một ngày bình thường như "},
     {text:day,cls:"hl"},
     {text:`, ${name} đã đặt chân đến Lục Địa Ảo Ảnh.`}
-  ]);
+  ],{scale:1.7});
   await sleep(1800);
 
-  // 2. Ngày tách khỏi câu, bay lên đầu frame và phóng to; phần chữ còn lại nhoè đi
-  const src=chunks[1].s;
+  // 2. Cả đoạn chữ mờ dần đi; sau đó tiêu đề và ngày hiện ra nhẹ nhàng ở đầu frame
+  tw.classList.add("out");
+  await sleep(1400);
+  tw.hidden=true;
   head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
   big.textContent=day;
-  const st=f2.getBoundingClientRect(),a=src.getBoundingClientRect(),b=big.getBoundingClientRect();
-  const fly=document.createElement("div");fly.className="flyer";fly.textContent=day;f2.append(fly);
-  const fs=parseFloat(getComputedStyle(src).fontSize),k=parseFloat(getComputedStyle(big).fontSize)/fs;
-  fly.style.fontSize=fs+"px";fly.style.lineHeight="1.1";
-  fly.style.transform=`translate(${a.left-st.left}px,${a.top-st.top+(a.height-fs*1.1)/2}px)`;
-  src.style.visibility="hidden";tw.classList.add("out");
-  void fly.offsetWidth;
-  fly.style.transform=`translate(${b.left-st.left}px,${b.top-st.top}px) scale(${k})`;
-  await sleep(1000);head.classList.add("on");
-  await sleep(900);
-  big.style.visibility="visible";fly.remove();tw.hidden=true;
+  head.classList.add("on");
+  await sleep(500);
+  big.classList.add("on");
+  await sleep(1000);
 
-  // 3. NPC hiện ở góc phải, hộp thoại đánh máy nhẹ
+  // 3. Video nền hiện dần và chạy (đúng tốc độ gốc, dừng ở khung cuối); Bobo hiện ở góc phải, hộp thoại đánh máy nhẹ
+  const dv=$("#dreamv"),vr=+dv.dataset.rate||1;
+  dv.defaultPlaybackRate=vr;dv.playbackRate=vr;dv.currentTime=0;
+  dv.play().then(()=>dv.classList.add("on")).catch(()=>{});
   await sleep(500);
   npc.classList.add("on");
   await sleep(1000);
