@@ -11,6 +11,9 @@
 html,body{margin:0;height:100%}
 body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .stage{position:relative;width:min(100vw,440px);height:100vh;height:100dvh;overflow:hidden;background:var(--c3);isolation:isolate}
+/* Chạm/bấm nhiều lần không bôi xanh chữ (trừ ô nhập ID) */
+.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage input{-webkit-user-select:text;user-select:text}
 @media (min-width:520px){.stage{height:min(calc(100dvh - 32px),920px);border-radius:28px;box-shadow:0 30px 80px #0008}}
 
 /* Nhịp chung của cả landing: chậm, êm, không nảy — như một thước phim */
@@ -137,6 +140,160 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
 .bub2.on{opacity:1;transform:none}
 .bub2 .who{display:block;font:800 13px/1 "Baloo 2";color:var(--c4);margin-bottom:6px}
 
+/* ---------- Frame 3: số ngày ghé Lục Địa Ảo Ảnh trong năm ---------- */
+.f3{background:var(--paper);align-items:center;padding-top:calc(min(19vh,160px) + env(safe-area-inset-top))}
+.tw3{margin:0;padding:0 18px;text-align:center;font:600 19px/1.75 Quicksand;color:var(--ink);text-wrap:balance}
+.tw3 .nm{font-weight:800;color:var(--c2)}
+.days{margin-top:18px;display:flex;align-items:baseline;justify-content:center;gap:8px;color:var(--c4);
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 16px #5a3a4030;
+  opacity:0;transform:translateY(10px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
+.days.on{opacity:1;transform:none}
+.days b{font:800 clamp(84px,27vw,112px)/1 "Baloo 2";font-variant-numeric:tabular-nums}
+.days span{font:800 30px/1 "Baloo 2"}
+.top3{margin-top:14px;padding:9px 18px;border-radius:999px;background:#fff;border:1.5px solid var(--c1);box-shadow:0 6px 18px #c7375c14;
+  font:600 15px/1.3 Quicksand;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.top3 b{font:800 17px/1 "Baloo 2";color:var(--c2)}
+.top3.on{opacity:1;transform:none}
+.npc3{position:absolute;left:14px;bottom:calc(40px + env(safe-area-inset-bottom));width:150px;opacity:0;transform:translateY(16px);
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
+  transition:opacity 1.4s var(--ease),transform 1.8s var(--soft-out)}
+.npc3.on{opacity:1;transform:none}
+.bub3{position:absolute;left:150px;right:22px;bottom:calc(150px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 18px 4px;
+  padding:12px 14px;font:600 14.5px/1.6 Quicksand;color:var(--ink);box-shadow:0 8px 22px #c7375c1f;opacity:0;transform:translateY(10px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.bub3.on{opacity:1;transform:none}
+.bub3 .who{display:block;font:800 13px/1 "Baloo 2";color:var(--c4);margin-bottom:6px}
+.f3.out{opacity:0;transition:opacity 1.2s var(--ease)}
+
+/* ---------- Frame 4: đoạn dẫn + khung giờ hay online ---------- */
+.f4{background:var(--paper);justify-content:center;transition:background-color 1.8s var(--ease)}
+/* Nền nhạt dần theo khung giờ (chỉ đổi màu, không hiệu ứng) */
+.f4[data-slot=sang-som]{background:#fdf1ec}
+.f4[data-slot=sang]{background:#fff8e8}
+.f4[data-slot=trua]{background:#fffbea}
+.f4[data-slot=chieu]{background:#fff0e4}
+.f4[data-slot=toi]{background:#f6eef8}
+.f4[data-slot=khuya]{background:#eef0f8}
+.intro4{transition:opacity 1.4s var(--ease),filter 1.4s var(--ease)}
+.intro4.out{opacity:0;filter:blur(8px)}
+.intro4 p{margin:0 0 22px;padding:0 14px;text-align:center;font:600 18px/1.8 Quicksand;color:var(--ink);text-wrap:balance}
+.intro4 .hl{font:800 20px/1 "Baloo 2";color:var(--c2)}
+.f4top{position:absolute;left:0;right:0;top:calc(min(17vh,140px) + env(safe-area-inset-top));text-align:center;padding:0 22px}
+.f4head{font:700 17px/1.5 Quicksand;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.f4head.on,.slot4.on{opacity:1;transform:none}
+.slot4{margin-top:8px;opacity:0;transform:translateY(10px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
+.slot4 b{display:block;font:800 clamp(56px,18vw,74px)/1.1 "Baloo 2";color:var(--c4);
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 16px #5a3a4030}
+.slot4 span{display:inline-block;margin-top:6px;padding:5px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--c1);font:700 15px/1.3 Quicksand;color:var(--soft)}
+.npc4{position:absolute;right:10px;bottom:calc(40px + env(safe-area-inset-bottom));width:150px;opacity:0;transform:translateY(16px);
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
+  transition:opacity 1.4s var(--ease),transform 1.8s var(--soft-out)}
+.npc4.on{opacity:1;transform:none}
+.bub4{position:absolute;left:22px;right:150px;bottom:calc(150px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 4px 18px;
+  padding:12px 14px;font:600 14.5px/1.6 Quicksand;color:var(--ink);box-shadow:0 8px 22px #c7375c1f;opacity:0;transform:translateY(10px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.bub4.on{opacity:1;transform:none}
+.bub4 .who{display:block;font:800 13px/1 "Baloo 2";color:var(--c4);margin-bottom:6px}
+
+/* ---------- Frame 5: tủ đồ ---------- */
+.f5{background:var(--paper);align-items:center;justify-content:center}
+.intro5{margin:0;padding:0 16px;text-align:center;font:600 19px/1.8 Quicksand;color:var(--ink);text-wrap:balance;transition:opacity 1.4s var(--ease),filter 1.4s var(--ease)}
+.intro5 .nm,.f5 .nm{font-weight:800;color:var(--c2)}
+.intro5.out{opacity:0;filter:blur(8px)}
+.ward{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px}
+.ward .up{opacity:0;transform:translateY(10px);transition:opacity 1.3s var(--ease),transform 1.3s var(--ease)}
+.ward .up.on{opacity:1;transform:none}
+.w5head{font:700 17px/1.5 Quicksand;color:var(--ink)}
+.w5big{margin-top:4px;display:flex;align-items:baseline;gap:8px;color:var(--c4);
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 16px #5a3a4030}
+.w5big b{font:800 clamp(58px,18vw,78px)/1.05 "Baloo 2";font-variant-numeric:tabular-nums;white-space:nowrap}
+.w5big span{font:800 24px/1 "Baloo 2";white-space:nowrap;flex-shrink:0}
+.w5suit{margin-top:10px;font:600 17px/1.5 Quicksand;color:var(--ink)}
+.w5suit b{font:800 30px/1 "Baloo 2";color:var(--c2);font-variant-numeric:tabular-nums}
+.w5top{margin-top:26px;padding:10px 18px;border-radius:18px;background:#fff;border:1.5px solid var(--c1);box-shadow:0 6px 18px #c7375c14;
+  font:600 15px/1.5 Quicksand;color:var(--ink);text-wrap:balance}
+.w5top b{font:800 17px/1 "Baloo 2";color:var(--c2)}
+
+/* ---------- Frame 6: trang phục đầu tiên trong năm ---------- */
+.f6{background:var(--paper);align-items:center;justify-content:center;text-align:center}
+.tw6{margin:0;padding:0 18px;font:600 19px/1.75 Quicksand;color:var(--ink);text-wrap:balance}
+.tw6 .nm{font-weight:800;color:var(--c2)}
+/* Danh sách 10 trang phục: thẻ trắng gọn có số thứ tự, hiện lần lượt; chiều cao co theo màn hình để vừa cả máy nhỏ (667px) */
+.suits6{list-style:none;margin:18px 0 0;padding:0 30px;width:100%;display:flex;flex-direction:column;gap:min(7px,1vh)}
+.suits6 li{display:flex;align-items:center;gap:10px;padding:min(7px,.9vh) 14px;border-radius:14px;background:#fff;border:1.5px solid var(--c1);
+  box-shadow:0 4px 12px #c7375c12;text-align:left;opacity:0;transform:translateY(8px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.suits6 li.on{opacity:1;transform:none}
+.suits6 .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font:800 12px/1 "Baloo 2";color:var(--c4)}
+.suits6 .t{flex:1;min-width:0;font:800 16px/1.25 "Baloo 2";color:var(--c4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Quiz: 10 bộ xáo trộn, chọn đúng 3 bộ lấy đầu tiên → chấm điểm → xếp lại đúng thứ tự, top 3 đội vương miện */
+.tw6{transition:opacity .6s var(--ease),filter .6s var(--ease)}
+.tw6.out{opacity:0;filter:blur(6px)}
+.hint6{margin-top:6px;min-height:20px;font:600 13px/1.5 Quicksand;color:var(--soft);transition:opacity .5s}
+.suits6.quiz .n{display:none}
+.suits6.quiz li{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.suits6 li.sel{border-color:var(--c2);background:#fff5f8}
+.suits6 li.shake{animation:shake6 .35s}
+@keyframes shake6{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.suits6 .ck{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--c1);display:grid;place-items:center;font:800 12px/1 Quicksand;color:#fff;transition:background .25s,border-color .25s}
+.suits6 li.sel .ck{background:var(--c2);border-color:var(--c2)}
+.suits6 li.sel .ck::after{content:"✓"}
+.suits6 li.ok .ck{background:#5fbf8f;border-color:#5fbf8f}
+.suits6 li.no .ck{background:#cdb8be;border-color:#cdb8be}
+.suits6 li.no .ck::after{content:"✕"}
+.suits6 li.no{background:#fff;border-color:var(--c1)}
+.suits6:not(.quiz) li:not(.ok):not(.no) .ck{visibility:hidden}
+.suits6 .n.cr{background:none}
+.suits6 .n.cr svg{width:24px;height:24px;margin:-2px;filter:drop-shadow(0 2px 2px #0000001f)}
+.suits6 li.rk1{border-color:#f0cf6b;background:#fffaea}
+.suits6 li.rk2{border-color:#cfd3dc;background:#f8f9fb}
+.suits6 li.rk3{border-color:#e3b48e;background:#fff6ef}
+.suits6 li.on.bye{opacity:0;transform:scale(.96)}
+.suits6 li.miss{border-style:dashed;border-color:var(--c2)}
+.go6{width:auto;height:46px;margin:min(16px,2vh) auto 0;padding:0 30px;font-size:17px;transition:opacity .5s,transform .12s,box-shadow .12s,filter .2s}
+.go6.gone{opacity:0;pointer-events:none}
+
+/* ---------- Frame 7: sự kiện BIG – mỗi BIG một thẻ, tự lướt sang phải ---------- */
+.f7{background:var(--paper);align-items:center;justify-content:center;padding-left:0;padding-right:0}
+.tw7{margin:0;padding:0 24px;text-align:center;font:600 18px/1.7 Quicksand;color:var(--ink);text-wrap:balance;min-height:3.4em}
+.tw7 .nm,.sum7 .nm{font-weight:800;color:var(--c2)}
+.sum7{margin-top:6px;padding:0 30px;text-wrap:balance;text-align:center;font:600 16px/1.4 Quicksand;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.sum7 b{font:800 30px/1 "Baloo 2";color:var(--c4);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum7.on{opacity:1;transform:none}
+.car7{position:relative;width:100%;margin-top:min(3vh,22px);overflow:hidden;opacity:0;transition:opacity 1.2s var(--ease);touch-action:pan-y;cursor:grab}
+.car7:active{cursor:grabbing}
+.car7 img{pointer-events:none;-webkit-user-drag:none}
+.car7.on{opacity:1}
+.track7{display:flex;gap:14px;transition:transform 1.1s var(--ease);will-change:transform}
+.big{flex:none;width:76%;background:#fff;border:1.5px solid var(--c1);border-radius:20px;overflow:hidden;box-shadow:0 8px 22px #c7375c14;
+  transform:scale(.92);opacity:.5;transition:transform 1.1s var(--ease),opacity 1.1s var(--ease)}
+.big.cur{transform:none;opacity:1}
+/* Ảnh BIG: assets/big/big-01.jpg… (tỉ lệ 16:9). Chưa có ảnh thì hiện nền màu + tên BIG */
+.big .art{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;text-align:center;padding:10px}
+.big .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.big .art .ph{font:800 13px/1 "Baloo 2";letter-spacing:.14em;color:#fff;opacity:.9}
+.big .art .ph b{display:block;margin-top:6px;font-size:24px;letter-spacing:0;line-height:1.15;text-wrap:balance}
+.big .tag{position:absolute;left:10px;top:10px;padding:3px 9px;border-radius:999px;background:#ffffffe6;font:700 11px/1.3 Quicksand;color:var(--c4)}
+.big .body{padding:12px 14px 14px}
+.big .nm7{font:800 19px/1.25 "Baloo 2";color:var(--c4)}
+.big .pct{display:flex;align-items:center;gap:10px;margin-top:8px}
+.big .bar{flex:1;height:8px;border-radius:99px;background:var(--c3);overflow:hidden}
+.big .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 1.4s var(--soft-out)}
+.big .pct b{font:800 18px/1 "Baloo 2";color:var(--c2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.big ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.big li{font:600 13px/1.45 Quicksand;color:var(--soft);display:flex;gap:6px;align-items:baseline}
+.big li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--c1);transform:translateY(-1px)}
+.big li.own{color:var(--ink)}
+.big li.own::before{background:var(--c2);border-color:var(--c2)}
+.big li small{font:700 10px/1 Quicksand;color:var(--c4);background:var(--c3);padding:2px 5px;border-radius:6px}
+
+/* ---------- Thanh tiến trình dọc bên phải: mỗi ô = 1 frame ---------- */
+.prog{position:absolute;right:9px;top:24%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;
+  opacity:0;transition:opacity 1.4s var(--ease)}
+.prog.on{opacity:1}
+/* Xám mờ, kín đáo: ô hiện tại chỉ đậm hơn và dài hơn một chút */
+.prog i{display:block;width:3px;height:10px;border-radius:2px;background:#8a8a8a33;
+  transition:height .9s var(--ease),background-color .9s var(--ease)}
+.prog i.done{background:#8a8a8a59}
+.prog i.cur{height:18px;background:#7a7a7a99}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -177,6 +334,8 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
   <!-- Nhạc nền: cùng bài với nhạc trong clip mở đầu. data-sync = độ lệch đo được (giây t của clip = giây t+12.804 của bgm),
        nên khi clip hết (13.39s) bgm nối tiếp ở ~26.19s. Hết bài thì lặp lại từ data-from. -->
   <audio id="bgm" data-src="assets/audio/bgm.mp3" data-sync="12.804" data-from="26.19" preload="none"></audio>
+  <!-- Nhạc thứ 2 ("Chi em beat"): từ đầu frame 4, chuyển nhạc mượt từ bgm sang; hết bài thì lặp lại từ đầu -->
+  <audio id="bgm2" data-src="assets/audio/bgm2.m4a" preload="none"></audio>
 
   <!-- Frame 2: tạm, sẽ cook ở bước sau -->
   <section class="frame f2" id="f2" hidden>
@@ -192,6 +351,55 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
     <div class="bub2" id="bub2" aria-live="polite"><span class="who">Bobo</span><span id="bub2t"></span></div>
   </section>
 
+  <!-- Frame 3: số ngày đã ghé trong năm 2026 + top % người chăm chỉ nhất, Mumu khen -->
+  <section class="frame f3" id="f3" hidden>
+    <p class="tw3" id="tw3" aria-live="polite"></p>
+    <div class="days" id="days"><b id="daysN">0</b><span>ngày</span></div>
+    <div class="top3" id="top3"></div>
+    <img class="npc3" id="npc3" src="assets/npc/mumu.png" alt="Mumu">
+    <div class="bub3" id="bub3" aria-live="polite"><span class="who">Mumu</span><span id="bub3t"></span></div>
+  </section>
+
+  <!-- Frame 4: đoạn dẫn (2 đoạn đánh máy) → khung giờ hay online nhất + NPC theo khung giờ -->
+  <section class="frame f4" id="f4" hidden>
+    <div class="intro4" id="intro4" aria-live="polite"><p id="tw4a"></p><p id="tw4b"></p></div>
+    <div class="f4top">
+      <div class="f4head" id="f4head"></div>
+      <div class="slot4" id="slot4"><b id="slot4n"></b><span id="slot4h"></span></div>
+    </div>
+    <img class="npc4" id="npc4" alt="">
+    <div class="bub4" id="bub4" aria-live="polite"><span class="who" id="who4"></span><span id="bub4t"></span></div>
+  </section>
+
+  <!-- Frame 5: câu dẫn → số món đồ sắm thêm trong năm, số bộ đồ mới, top % sưu tầm -->
+  <section class="frame f5" id="f5" hidden>
+    <p class="intro5" id="tw5" aria-live="polite"></p>
+    <div class="ward" id="ward5" hidden>
+      <div class="w5head up" id="w5head"></div>
+      <div class="w5big up" id="w5big"><b id="w5items">0</b><span>món đồ</span></div>
+      <div class="w5suit up" id="w5suit">cùng <b id="w5suits">0</b> bộ đồ mới</div>
+      <div class="w5top up" id="w5top"></div>
+    </div>
+  </section>
+
+  <!-- Frame 6: 10 trang phục (bộ đồ) đầu tiên sở hữu trong năm 2026 -->
+  <section class="frame f6" id="f6" hidden>
+    <p class="tw6" id="tw6" aria-live="polite"></p>
+    <p class="hint6" id="hint6" aria-live="polite"></p>
+    <ol class="suits6" id="suits6"></ol>
+    <button class="go go6 gone" id="go6" type="button" disabled><span class="lbl">Xem đáp án</span></button>
+  </section>
+
+  <!-- Frame 7: các sự kiện BIG trong năm – mỗi BIG một thẻ (ảnh + % hoàn thành + danh sách bộ), tự lướt sang phải tới hết -->
+  <section class="frame f7" id="f7" hidden>
+    <p class="tw7" id="tw7" aria-live="polite"></p>
+    <div class="sum7" id="sum7"></div>
+    <div class="car7" id="car7"><div class="track7" id="track7"></div></div>
+  </section>
+
+  <!-- Thanh tiến trình: data-total = tổng số frame dự kiến (sửa khi chốt kịch bản) -->
+  <div class="prog" id="prog" data-total="10" role="progressbar" aria-valuemin="1"></div>
+
   <div class="wipe" id="wipe"></div>
 </main>
 
@@ -202,6 +410,22 @@ const IDKEY="nikki-recap-2026-roleid";
 let player=null;
 
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Thanh tiến trình dọc: Progress.set(n) khi bắt đầu frame n
+const Progress={
+  el:document.getElementById("prog"),
+  init(){
+    const t=+this.el.dataset.total||1;this.total=t;this.el.setAttribute("aria-valuemax",t);
+    this.el.innerHTML="<i></i>".repeat(t);
+  },
+  set(n){
+    this.el.querySelectorAll("i").forEach((c,k)=>c.className=k+1<n?"done":k+1===n?"cur":"");
+    this.el.setAttribute("aria-valuenow",n);this.el.setAttribute("aria-label",`Frame ${n} trên ${this.total}`);
+    this.el.classList.add("on");
+  }
+};
+Progress.init();
+setTimeout(()=>Progress.set(1),REDUCED?0:3000); // hiện cùng lúc với thẻ nhập ID
 
 // Tách chữ tiêu đề và dòng tên game để hiện lần lượt từng chữ
 const t=$("#title");t.innerHTML=[...t.textContent].map((c,i)=>c===" "?" ":`<span style="--i:${i}">${c}</span>`).join("");
@@ -293,7 +517,25 @@ const Music={
       // Phát rồi dừng ngay trong lúc người chơi bấm, để máy cho phép phát nhạc về sau (iPhone)
       this.el.play().then(()=>{if(!this.started)this.el.pause()}).catch(()=>{});
       this.el.addEventListener("ended",()=>{this.el.currentTime=this.from;this.el.play().catch(()=>{})});
+      // Nhạc 2: nối vào cùng AudioContext, cũng "mở khoá" ngay trong lúc người chơi bấm
+      const e2=this.el2=$("#bgm2");
+      if(e2&&e2.dataset.src){
+        this.gain2=this.ctx.createGain();this.gain2.gain.value=0;
+        this.ctx.createMediaElementSource(e2).connect(this.gain2).connect(this.ctx.destination);
+        e2.src=e2.dataset.src;e2.preload="metadata";
+        e2.play().then(()=>{if(!this.on2)e2.pause()}).catch(()=>{});
+        e2.addEventListener("ended",()=>{e2.currentTime=0;e2.play().catch(()=>{})});
+      }
     }catch(e){this.ctx=null}
+  },
+  preload2(){if(this.el2)this.el2.preload="auto"},
+  // Chuyển sang nhạc 2: nhạc 1 nhỏ dần rồi dừng, nhạc 2 phát từ đầu và lớn dần
+  next(outMs=1600,inMs=2400){
+    const e2=this.el2;if(!this.ctx||!e2||this.on2)return;this.on2=true;
+    if(this.ctx.state==="suspended")this.ctx.resume();
+    this.to(0,outMs);setTimeout(()=>this.el.pause(),outMs+100);
+    e2.currentTime=0;e2.play().catch(()=>{});
+    this.to(1,inMs,this.gain2);
   },
   start(at=this.from,fadeMs=1200){ // phát từ giây `at`, âm lượng lớn dần trong fadeMs
     if(!this.ctx||this.started)return;this.started=true;
@@ -301,9 +543,9 @@ const Music={
     this.el.currentTime=at;this.el.play().catch(()=>{});
     this.gain.gain.value=0;this.to(1,fadeMs);
   },
-  to(vol,ms){ // tăng/giảm âm lượng tới vol trong ms mili giây
-    if(!this.gain)return;
-    const g=this.gain.gain,t=this.ctx.currentTime;
+  to(vol,ms,gn=this.gain){ // tăng/giảm âm lượng tới vol trong ms mili giây
+    if(!gn)return;
+    const g=gn.gain,t=this.ctx.currentTime;
     g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(vol,t+ms/1000);
   }
 };
@@ -408,26 +650,25 @@ const Sfx={
   }
 };
 
-// Đánh máy vào el: parts = [{text, cls?}], ngắt nhịp ở dấu câu. Chạm màn hình để hiện hết ngay.
+// Đánh máy vào el: parts = [{text, cls?}], ngắt nhịp ở dấu câu.
+// Không cho chạm để hiện hết: chữ và tiếng gõ luôn chạy cùng nhau từ đầu đến cuối.
 function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân toàn bộ nhịp gõ (<1 nhanh hơn)
   return new Promise(done=>{
     el.textContent="";
     const caret=document.createElement("span");caret.className="caret";
     const chunks=parts.map(p=>{const s=document.createElement("span");if(p.cls)s.className=p.cls;el.append(s);return{s,text:p.text}});
     el.append(caret);
-    let ci=0,i=0,timer,fast=REDUCED;
+    let ci=0,i=0;
+    const fast=REDUCED;
     const looped=!fast&&Sfx.startLoop(soft); // có file ghi âm tiếng gõ thì phát lặp, không thì dùng tiếng "píp"
-    const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.remove();removeEventListener("pointerdown",hurry);done(chunks)};
-    const hurry=()=>{fast=true;clearTimeout(timer);finish()};
-    addEventListener("pointerdown",hurry);
+    const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.remove();done(chunks)};
     const step=()=>{
-      if(fast)return;
       const c=chunks[ci];if(!c)return finish();
       const ch=c.text[i++];c.s.textContent=c.text.slice(0,i);
       const pause=/[.!?~]/.test(ch)?280:/[,:]/.test(ch)?150:0;
       if(looped)Sfx.loopOn(!pause);else if(ch&&ch.trim())Sfx.key(soft);
       if(i>=c.text.length){ci++;i=0}
-      timer=setTimeout(step,(pause||speed+Math.random()*15)*scale);
+      setTimeout(step,(pause||speed+Math.random()*15)*scale);
     };
     if(fast)finish();else step();
   });
@@ -436,7 +677,7 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
 // Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
 async function frame2(){
   const f2=$("#f2"),tw=$("#tw"),head=$("#f2head"),big=$("#bigdate"),npc=$("#npc2"),bub=$("#bub2"),name=player.name,day=player.first||"";
-  f2.hidden=false; // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
+  f2.hidden=false;Progress.set(2); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
 
   // 1. Đánh máy ngay trên nền trắng, nhịp chậm rãi (scale 1.7 ≈ 40ms/chữ, dừng lâu hơn ở dấu câu)
   await typewrite(tw,[
@@ -467,6 +708,322 @@ async function frame2(){
   bub.classList.add("on");
   await sleep(500);
   await typewrite($("#bub2t"),[{text:"Thời gian trôi nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~"}],{speed:19,soft:true});
+  await sleep(2600);
+
+  // 4. Mờ về trắng rồi sang frame 3
+  await toWhite();
+  f2.hidden=true;dv.pause();
+  frame3();
+}
+
+// Chuyển cảnh: phủ trắng (trả về sau khi đã trắng hẳn), clearWhite() để mở ra
+async function toWhite(){const w=$("#wipe");w.className="wipe";void w.offsetWidth;w.classList.add("go-in");await sleep(1300)}
+function clearWhite(){const w=$("#wipe");w.className="wipe go-in";void w.offsetWidth;w.className="wipe go-out";setTimeout(()=>w.className="wipe",1700)}
+
+// Đếm số từ 0 lên n, chậm dần về cuối
+function countUp(el,n,ms=1800,fmt=String){
+  return new Promise(done=>{
+    if(REDUCED||!n){el.textContent=fmt(n);return done()}
+    const t0=performance.now(),tick=()=>{
+      const p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.round(n*e));p<1?setTimeout(tick,30):done();
+    };tick();
+  });
+}
+
+// Frame 3: đánh máy câu mở → số ngày đếm lên → top % → Mumu + lời thoại
+async function frame3(){
+  const f3=$("#f3"),name=player.name,days=+player.days||0;
+  f3.hidden=false;Progress.set(3);clearWhite();Music.preload2();loadSuitPool(); // tải sẵn nhạc 2 cho frame 4 và kho tên bộ cho quiz frame 6
+  await sleep(1200);
+
+  await typewrite($("#tw3"),[{text:"Trong năm 2026, "},{text:name,cls:"nm"},{text:" đã ghé Lục Địa Ảo Ảnh cùng Mumu"}],{scale:1.5});
+  await sleep(700);
+
+  $("#days").classList.add("on");
+  await countUp($("#daysN"),days);
+  await sleep(600);
+
+  const t3=$("#top3");
+  const r3=rankText(player.drank,player.dtotal);
+  if(r3){t3.innerHTML=`<b>${r3}</b> người chăm chỉ nhất`;t3.classList.add("on");await sleep(1600)}else t3.hidden=true;
+
+  $("#npc3").classList.add("on");
+  await sleep(1000);
+  $("#bub3").classList.add("on");
+  await sleep(500);
+  await typewrite($("#bub3t"),[{text:"Tuyệt vời, ba chủy nào~"}],{speed:22,soft:true});
+  await sleep(2600);
+
+  await toWhite();
+  f3.hidden=true;
+  frame4();
+}
+
+// Khung giờ online: mã slot trong dữ liệu (player.slot) → tên, giờ, NPC, thoại.
+// NPC + thoại đang là BẢN NHÁP, chờ chốt kịch bản.
+const SLOTS={
+  "sang-som":{name:"Sáng sớm",hours:"05h – 07h",npc:"suri",who:"Suri",line:"Dậy sớm vậy luôn! Cả Lục Địa còn đang ngái ngủ mà bạn đã chọn xong đồ rồi~"},
+  "sang":    {name:"Sáng",    hours:"07h – 11h",npc:"allie",who:"Allie",line:"Buổi sáng tràn năng lượng, phối đồ cũng thấy tươi tắn hơn hẳn đúng không?"},
+  "trua":    {name:"Trưa",    hours:"11h – 13h",npc:"bobo",who:"Bobo",line:"Tranh thủ giờ nghỉ trưa ghé thăm tụi mình, đáng yêu quá đi~"},
+  "chieu":   {name:"Chiều",   hours:"13h – 18h",npc:"mela",who:"Mela",line:"Nắng chiều đẹp thế này, đúng là lúc hợp nhất để thử một bộ đồ mới!"},
+  "toi":     {name:"Tối",     hours:"18h – 22h",npc:"nathalie",who:"Nathalie",line:"Buổi tối là khoảng thời gian của riêng bạn, cảm ơn vì đã dành nó cho Lục Địa Ảo Ảnh~"},
+  "khuya":   {name:"Khuya",   hours:"22h – 05h",npc:"lunar",who:"Lunar",line:"Khuya rồi mà vẫn còn thức cùng nhau... nhớ đi ngủ sớm một chút nha~"}
+};
+
+// Frame 4: đoạn dẫn → khung giờ hay online nhất → NPC theo khung giờ
+async function frame4(){
+  const f4=$("#f4"),intro=$("#intro4"),name=player.name,s=SLOTS[player.slot];
+  const npc=$("#npc4");if(s){npc.src=`assets/npc/${s.npc}.png`;npc.alt=s.who}
+  f4.hidden=false;Progress.set(4);clearWhite();
+  Music.next(); // đổi sang nhạc 2 ngay khi vào frame 4
+  await sleep(1200);
+
+  // 1. Đoạn dẫn: hai đoạn đánh máy nối nhau
+  await typewrite($("#tw4a"),[
+    {text:"Năm 2026 đã khép lại với vô vàn khoảnh khắc khó quên. Bạn có tò mò "},
+    {text:String(+player.days||0),cls:"hl"},
+    {text:" ngày qua ở Lục Địa Ảo Ảnh mình đã có những thành tựu đáng nhớ nào với Ngôi Sao Thời Trang không?"}
+  ],{scale:1.5});
+  await sleep(1200);
+  await typewrite($("#tw4b"),[{text:"Nếu lỡ quên mất cũng chẳng sao, chúng mình đã giữ lại mọi khoảnh khắc đáng nhớ giúp bạn rồi đây~"}],{scale:1.5});
+  await sleep(2000);
+  intro.classList.add("out");
+  await sleep(1400);
+  intro.hidden=true;
+  if(!s)return; // chưa có dữ liệu khung giờ: dừng ở đoạn dẫn
+
+  // 2. Nền chuyển nhẹ sang tông của khung giờ; tiêu đề rồi tên khung giờ hiện ra
+  f4.dataset.slot=player.slot;
+  $("#f4head").textContent=`Khung giờ ${name} thường online nhất là:`;
+  $("#slot4n").textContent=s.name;$("#slot4h").textContent=s.hours;
+  $("#f4head").classList.add("on");
+  await sleep(600);
+  $("#slot4").classList.add("on");
+  await sleep(1400);
+
+  // 3. NPC của khung giờ + lời thoại
+  $("#who4").textContent=s.who;
+  npc.classList.add("on");
+  await sleep(1000);
+  $("#bub4").classList.add("on");
+  await sleep(500);
+  await typewrite($("#bub4t"),[{text:s.line}],{speed:19,soft:true});
+  await sleep(2600);
+
+  await toWhite();
+  f4.hidden=true;
+  frame5();
+}
+
+// Hiển thị số kiểu VN: 3449 → "3.449"
+const fmtN=n=>Math.round(n).toLocaleString("vi-VN");
+// Top %: từ 1% trở lên làm tròn lên số nguyên (1,58 → 2); dưới 1% làm tròn lên 2 chữ số thập phân (0,0132 → 0,02)
+const fmtTop=p=>p>=1?String(Math.ceil(p)):(Math.max(.01,Math.ceil(p*100)/100)).toLocaleString("vi-VN");
+// Rule thứ hạng chung của landing: hạng 1–999 hiện số hạng ("Hạng 55"), từ hạng 1000 hiện % ("Top 2%").
+// rank = số người hơn hẳn + 1 (người bằng điểm cùng hạng), total = tổng số người được xếp hạng.
+function rankText(rank,total){
+  rank=+rank;total=+total;if(!rank||!total)return "";
+  return rank<1000?`Hạng ${rank}`:`Top ${fmtTop(rank/total*100)}%`;
+}
+
+// Frame 5: câu dẫn → số món đồ sắm thêm trong 2026 (đếm lên) → số bộ đồ mới → top % sưu tầm toàn server
+async function frame5(){
+  const f5=$("#f5"),tw=$("#tw5"),ward=$("#ward5"),name=player.name;
+  f5.hidden=false;Progress.set(5);clearWhite();
+  await sleep(1200);
+
+  // 1. Câu dẫn
+  await typewrite(tw,[{text:"Tủ Đồ chắc chắn là thứ "},{text:name,cls:"nm"},{text:" quan tâm nhất, cùng nhìn lại Tủ Đồ "},{text:name,cls:"nm"},{text:" đã giãn cỡ nào nha!"}],{scale:1.5});
+  await sleep(1800);
+  tw.classList.add("out");
+  await sleep(1400);
+  tw.hidden=true;
+
+  // 2. Số liệu tủ đồ, hiện lần lượt
+  ward.hidden=false;
+  $("#w5head").innerHTML=`Năm 2026, <span class="nm"></span> đã sắm thêm`;$("#w5head .nm").textContent=name;
+  $("#w5head").classList.add("on");
+  await sleep(700);
+  $("#w5big").classList.add("on");
+  await countUp($("#w5items"),+player.items||0,2000,fmtN);
+  await sleep(500);
+  $("#w5suit").classList.add("on");
+  await countUp($("#w5suits"),+player.suits||0,1200,fmtN);
+  await sleep(1000);
+  const r5=rankText(player.wrank,player.wtotal);
+  if(r5){
+    $("#w5top").innerHTML=`Với tổng <b>${fmtN(+player.collect||0)}</b> món trong Tủ Đồ, Sưu tầm hiện tại của <span class="nm"></span> đạt <b>${r5.replace(/^H/,"h")}</b> toàn server`;
+    $("#w5top .nm").textContent=name;$("#w5top").classList.add("on");
+  }
+  await sleep(3200);
+
+  await toWhite();
+  f5.hidden=true;
+  frame6();
+}
+
+// Frame 6: quiz – 10 bộ xáo trộn (3 bộ lấy đầu tiên + 7 bộ kế tiếp), user chọn 3 bộ → chấm điểm
+// → các thẻ trượt về đúng thứ tự 1–10, top 3 đội vương miện vàng/bạc/đồng
+const CROWN=c=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${c}" stroke="#00000026" stroke-width=".8" d="M3 8.5l4.6 3.8L12 5l4.4 7.3L21 8.5l-1.9 10H4.9z"/><circle cx="3" cy="8.2" r="1.6" fill="${c}"/><circle cx="12" cy="4.6" r="1.6" fill="${c}"/><circle cx="21" cy="8.2" r="1.6" fill="${c}"/></svg>`;
+const CROWN_C=["#f2c14e","#c3c8d3","#d99a6c"];
+// Kho tên bộ trong game (data/suits.json, lọc từ bảng thành tựu "Nhận đủ bộ…"), tải 1 lần, dùng làm bộ nhiễu cho quiz
+let suitPoolP=null;
+const loadSuitPool=()=>suitPoolP||(suitPoolP=fetch("data/suits.json").then(r=>r.ok?r.json():[]).catch(()=>[]));
+const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
+  "Ơ, quên hết rồi sao~ Không sao, cùng xem lại nhé!",
+  "Đúng 1/3 bộ, cũng không tệ đâu nha~",
+  "Giỏi quá, đúng 2/3 bộ rồi!",
+  "Trí nhớ siêu đỉnh! Đúng cả 3/3 bộ luôn~"];
+async function frame6(){
+  const f6=$("#f6"),name=player.name,list=(player.firstSuits||[]).slice(0,10),ol=$("#suits6"),tw=$("#tw6"),hint=$("#hint6"),btn=$("#go6");
+  const quiz=list.length>=3;
+  hint.textContent="";hint.style.opacity="";
+  // 7 bộ gây nhiễu: lấy ngẫu nhiên trong kho tên bộ của game, bỏ các bộ nằm trong 10 bộ đầu tiên của người chơi
+  const decoyP=loadSuitPool().then(pool=>{
+    const mine=new Set(list),pick=[],cand=pool.filter(n=>!mine.has(n));
+    while(pick.length<7&&cand.length){pick.push(cand.splice(Math.random()*cand.length|0,1)[0])}
+    return pick.length===7?pick:list.slice(3); // không tải được kho → dùng bộ 4–10 làm nhiễu
+  });
+  f6.hidden=false;Progress.set(6);clearWhite();
+  await sleep(1200);
+  await typewrite(tw,quiz
+    ?[{text:"Thử thách trí nhớ nè! "},{text:name,cls:"nm"},{text:" còn nhớ 3 trang phục đầu tiên mình sở hữu trong năm 2026 không?"}]
+    :[{text:"Những trang phục đầu tiên mà "},{text:name,cls:"nm"},{text:" sở hữu trong năm 2026 là:"}],{scale:1.5});
+  await sleep(800);
+  ol.innerHTML="";
+  const mk=(t,i)=>{const li=document.createElement("li");li.dataset.i=i;
+    li.innerHTML=`<span class="n">${i+1}</span><span class="t"></span><span class="ck"></span>`;li.querySelector(".t").textContent=t;return li};
+  const items=list.map(mk);
+
+  if(quiz){
+    // 3 bộ đúng + 7 bộ nhiễu, xáo trộn thứ tự hiển thị (Fisher–Yates)
+    const decoys=(await decoyP).map((t,k)=>mk(t,100+k));
+    const order=[...items.slice(0,3),...decoys];for(let k=order.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[order[k],order[j]]=[order[j],order[k]]}
+    ol.classList.add("quiz");ol.setAttribute("role","group");ol.setAttribute("aria-label","Chọn 3 trang phục");
+    order.forEach(li=>{li.setAttribute("role","checkbox");li.setAttribute("aria-checked","false");li.tabIndex=0;ol.append(li)});
+    hint.textContent="Chọn 3 bộ nhé · 0/3";
+    for(const li of order){li.classList.add("on");await sleep(250)}
+    btn.classList.remove("gone");
+    const picked=new Set();
+    await new Promise(done=>{
+      const toggle=li=>{
+        if(picked.has(li)){picked.delete(li);li.classList.remove("sel")}
+        else if(picked.size<3){picked.add(li);li.classList.add("sel")}
+        else{li.classList.remove("shake");void li.offsetWidth;li.classList.add("shake");return}
+        li.setAttribute("aria-checked",picked.has(li));
+        hint.textContent=`Chọn 3 bộ nhé · ${picked.size}/3`;btn.disabled=picked.size<3;
+      };
+      ol.onclick=e=>{const li=e.target.closest("li");if(li)toggle(li)};
+      ol.onkeydown=e=>{const li=e.target.closest("li");if(li&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(li)}};
+      btn.onclick=()=>{if(picked.size===3)done()};
+    });
+    ol.onclick=ol.onkeydown=btn.onclick=null;btn.disabled=true;btn.classList.add("gone");hint.style.opacity=0;
+    // Chấm điểm
+    let score=0;
+    picked.forEach(li=>{const ok=+li.dataset.i<3;score+=ok;li.classList.add(ok?"ok":"no");if(!ok)li.classList.remove("sel")});
+    order.forEach(li=>{li.removeAttribute("role");li.removeAttribute("aria-checked");li.removeAttribute("tabindex")});
+    ol.removeAttribute("role");ol.removeAttribute("aria-label");
+    // 3 bộ đúng mà user không chọn: viền nét đứt để lộ đáp án
+    items.slice(0,3).forEach(li=>{if(!picked.has(li))li.classList.add("miss")});
+    tw.classList.add("out");await sleep(650);
+    tw.innerHTML=`<span class="nm"></span> ${QUIZ6_RESULT[score]}<br>Đây là 10 trang phục đầu tiên của năm 2026:`;tw.querySelector(".nm").textContent=name;
+    tw.classList.remove("out");
+    await sleep(1800);
+    // Bộ nhiễu mờ đi → 3 bộ đúng trượt lên đầu (FLIP) → bộ 4–10 hiện lần lượt bên dưới
+    decoys.forEach(li=>li.classList.add("bye"));
+    await sleep(700);
+    const top3=items.slice(0,3),first=new Map(top3.map(li=>[li,li.getBoundingClientRect().top]));
+    decoys.forEach(li=>li.remove());
+    ol.classList.remove("quiz");items.forEach(li=>ol.append(li));
+    top3.forEach(li=>{const d=first.get(li)-li.getBoundingClientRect().top;li.style.transition="none";li.style.transform=`translateY(${d}px)`});
+    void ol.offsetWidth;
+    top3.forEach(li=>{li.style.transition="";li.style.transform=""});
+    await sleep(1100);
+    for(const li of items.slice(3)){li.classList.add("on");await sleep(300)}
+  }else{
+    items.forEach(li=>ol.append(li));
+    for(const li of items){li.classList.add("on");await sleep(400)}
+  }
+  // Top 3 đội vương miện
+  for(let k=0;k<Math.min(3,items.length);k++){
+    const li=items[k],n=li.querySelector(".n");n.classList.add("cr");n.innerHTML=CROWN(CROWN_C[k]);n.setAttribute("aria-label",`Hạng ${k+1}`);
+    li.classList.add("rk"+(k+1));await sleep(350);
+  }
+  await sleep(quiz?4500:3200);
+
+  await toWhite();
+  f6.hidden=true;
+  frame7();
+}
+
+// Các đợt BIG năm 2026 theo timeline vận hành (nguồn: ref/big_2026.csv). l2d = bộ Live2D của đợt.
+// Dữ liệu mỗi người chơi chỉ lưu chuỗi đã/chưa sở hữu theo đúng thứ tự bộ ở đây: player.big = ["11111","11111",...]
+const BIGS=[
+  {name:"Vòng Xoáy Hỗn Loạn",type:"new",suits:[{n:"Dạ Yến Phù Hoa"},{n:"Ân Phúc Sơn Hải"},{n:"Mơ Giấc Ngàn Sao"},{n:"Hoa Trong Biển Lửa"},{n:"Gương Hoa Thời Gian",l2d:1}]},
+  {name:"Ánh Sáng Ngưng Tụ",type:"comeback",suits:[{n:"Dạ Tiệc Nồng Cháy"},{n:"Tuyên Ngôn Nhiệt Huyết"},{n:"Sơn Hà Vấn Kiếm"},{n:"Tinh Tú Dạo Chơi"},{n:"Cánh Kiêu Sa",l2d:1}]},
+  {name:"Ánh Sáng Kỳ Tích",type:"new",suits:[{n:"Khúc Ca Mây Trời"},{n:"Âm Vang Tầng Trời"},{n:"Lạc Vào Biển Mộng"},{n:"Hồi Ức Tường Vi Ban Trưa"},{n:"Khoảnh Khắc Kỳ Tích",l2d:1}]},
+  {name:"Cảnh Vòng Xoáy",type:"comeback",suits:[{n:"Đầm Nước Thiêng"},{n:"Hồ Nước Trong Xanh"},{n:"Đèn Dẫn Sóng Biển"},{n:"Long Cẩm Dao Châu"}]},
+  {name:"Quyển Sách Mơ Ước",type:"comeback",suits:[{n:"Kỷ Niên Rực Rỡ"},{n:"Giấc Mộng Lang Hoàn"},{n:"Trong Xanh Thi Vị"},{n:"Sao Trời Đêm"}]},
+  {name:"Theo Dấu Bóng Hình",type:"new",suits:[{n:"Giai Điệu Giấc Mơ"},{n:"Tình Ca Mộng Mơ"},{n:"Chương Thơ Xanh Ngát"},{n:"Cánh Bướm Vương Hương",l2d:1}]},
+  {name:"Tâm Trí Rối Bời",type:"comeback",suits:[{n:"Yến Tiệc Cực Lạc"},{n:"Đom Đóm Rừng Đêm"},{n:"Ánh Sáng Ước Nguyện"},{n:"Phán Quyết Ánh Trăng"},{n:"Vũ Điệu Hoa Gió",l2d:1}]},
+  {name:"Vùng Đất Lành",type:"comeback",suits:[{n:"Ánh Mắt Khát Vọng"},{n:"Nhảy Múa Lắc Lư"},{n:"Vườn Hoa Ngào Ngạt"}]},
+  {name:"Mộng Ảnh Ngát Hương",type:"new",suits:[{n:"Vũ Khúc Kỳ Ảo"},{n:"Giấc Mộng Bên Hồ"},{n:"Nhã Hứng Gửi Trao"}]},
+  {name:"Tàn Tích Thời Gian",type:"comeback",suits:[{n:"Vinh Quang Thần Thánh"},{n:"Nữ Thần Không Gian"},{n:"Trục Sao Đuổi Gió"},{n:"Lời Thề Tàn Tích",l2d:1}]}
+];
+// Màu nền tạm cho thẻ chưa có ảnh (xoay vòng)
+const BIG_TINTS=[["#f7b6c9","#e889a8"],["#c9b6f2","#a48bd8"],["#f5c7a9","#e99b84"],["#a9d3e8","#7fb0d6"],["#f3b8d9","#d68ab6"],["#b9dcc4","#86bf9c"]];
+
+// Frame 7: câu dẫn → tổng số bộ BIG đã sưu tầm → từng thẻ BIG lần lượt lướt sang phải tới thẻ cuối
+async function frame7(){
+  const f7=$("#f7"),name=player.name,car=$("#car7"),track=$("#track7"),own=player.big||[];
+  const pad=n=>String(n).padStart(2,"0");
+  // Hiện đủ tất cả các đợt BIG trong năm (kể cả đợt chưa có bộ nào)
+  const list=BIGS.map((b,i)=>({...b,i,o:b.suits.map((_,j)=>(own[i]||"")[j]==="1")}));
+  const got=list.reduce((s,b)=>s+b.o.filter(Boolean).length,0),all=list.reduce((s,b)=>s+b.suits.length,0);
+  const nNew=BIGS.filter(b=>b.type==="new").length,nBack=BIGS.length-nNew;
+  f7.hidden=false;Progress.set(7);clearWhite();
+  await sleep(1200);
+
+  await typewrite($("#tw7"),[{text:`Năm 2026, Ngôi Sao Thời Trang có ${nNew} Big Event mới và ${nBack} Big Event mở lại.`}],{scale:1.5});
+  await sleep(600);
+  const sum=$("#sum7");
+  sum.innerHTML=`Cho đến hiện tại, <span class="nm"></span> đã sở hữu <b><span>0</span>/${all}</b> bộ trong tất cả ${BIGS.length} Big Event!`;
+  sum.querySelector(".nm").textContent=name;
+  sum.classList.add("on");
+  await countUp(sum.querySelector("b span"),got,1400);
+  await sleep(600);
+
+  // Dựng thẻ
+  track.innerHTML="";
+  const cards=list.map((b,k)=>{
+    const got=b.o.filter(Boolean).length,pct=Math.round(got/b.suits.length*100),[a1,a2]=BIG_TINTS[b.i%BIG_TINTS.length];
+    const el=document.createElement("article");el.className="big";el.style.cssText=`--a1:${a1};--a2:${a2}`;
+    el.innerHTML=`<div class="art"><div class="ph">BIG ${pad(b.i+1)}<b></b></div><img alt="" src="assets/big/big-${pad(b.i+1)}.jpg"><span class="tag">${b.type==="new"?"Mới":"Tái xuất"}</span></div>
+      <div class="body"><div class="nm7"></div><div class="pct"><div class="bar"><i></i></div><b><span>0</span>/${b.suits.length} bộ</b></div><ul></ul></div>`;
+    el.querySelector(".ph b").textContent=b.name;el.querySelector(".nm7").textContent=b.name;
+    el.querySelector("img").onerror=e=>e.target.remove(); // chưa có ảnh thì giữ nền màu
+    const ul=el.querySelector("ul");
+    b.suits.forEach((s,j)=>{const li=document.createElement("li");if(b.o[j])li.className="own";li.textContent=s.n;if(s.l2d)li.insertAdjacentHTML("beforeend"," <small>Live2D</small>");ul.append(li)});
+    el.pct=pct;el.got=got;track.append(el);return el;
+  });
+  let cur=0,auto=true;
+  const offset=k=>{const w=cards[0].offsetWidth;return (car.offsetWidth-w)/2-k*(w+14)};
+  const go=k=>{
+    cur=k=Math.max(0,Math.min(cards.length-1,k));const c=cards[k];
+    track.style.transition="";track.style.transform=`translateX(${offset(k)}px)`;
+    cards.forEach((x,j)=>x.classList.toggle("cur",j===k));
+    if(!c.seen){c.seen=true;c.querySelector(".bar i").style.width=c.pct+"%";countUp(c.querySelector(".pct b span"),c.got,1000)}
+  };
+
+  // Kéo/vuốt ngang để xem lại các thẻ; chạm vào là dừng tự lướt, người chơi tự điều khiển
+  let x0=null,dx=0;
+  car.onpointerdown=e=>{auto=false;x0=e.clientX;dx=0;track.style.transition="none";car.setPointerCapture(e.pointerId)};
+  car.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;track.style.transform=`translateX(${offset(cur)+dx}px)`};
+  car.onpointerup=car.onpointercancel=()=>{if(x0===null)return;x0=null;go(dx<-40?cur+1:dx>40?cur-1:cur)};
+
+  go(0);car.classList.add("on");
+  for(let k=1;k<cards.length&&auto;k++){await sleep(2800);if(auto)go(k)}
 }
 </script>
 </body>
