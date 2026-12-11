@@ -1815,7 +1815,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&Share.sheet.classList.contai
 // Bảng bên phải màn hình: tải ID bất kỳ, xem danh sách mọi frame (frame người này không có dữ liệu vẫn bấm vào xem được),
 // nhảy thẳng tới frame, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
 if(q.has("dev")){
-  const DEV=[["frame2","Ngày đầu tiên"],["frame3","Số ngày ghé"],["frame4","Khung giờ online"],["frame5","Tủ đồ 2026"],["frame6","10 trang phục đầu tiên"],
+  const DEV=[["frameHome","Trang chủ (nhập ID)"],["frame2","Ngày đầu tiên"],["frame3","Số ngày ghé"],["frame4","Khung giờ online"],["frame5","Tủ đồ 2026"],["frame6","10 trang phục đầu tiên"],
     ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"]];
   const has=n=>{const f=FLOW.find(f=>f[0]===n);return !f||f[1]()};
   const box=document.createElement("aside");box.className="dev";
@@ -1845,7 +1845,10 @@ if(q.has("dev")){
     ["#f1","#bg1","#clip","#greet"].forEach(s=>$(s).hidden=true);
     render();return true;
   };
-  const open=n=>{if(player){Nav.go(n);render()}};
+  const open=n=>{if(!player&&n!=="frameHome")return;if(n!=="frameHome")["#f1","#bg1"].forEach(s=>$(s).hidden=true);Nav.go(n);render()};
+  // Trang chủ: hiện lại màn nhập ID (frame 1); bấm Mở sổ sẽ chạy đúng luồng thật (lời chào, clip mở đầu, frame 2…)
+  window.frameHome=()=>{Nav.cur="frameHome";["#clip","#greet"].forEach(s=>$(s).hidden=true);$("#f1").hidden=false;$("#bg1").hidden=false;
+    Progress.el.classList.remove("on");$("#bk").classList.remove("on");rid.value=player?player.id:inp.value;render()};
   const step=d=>{if(!player)return;const i=DEV.findIndex(f=>f[0]===Nav.cur);
     for(let j=i+d;j>=0&&j<DEV.length;j+=d)if(has(DEV[j][0]))return open(DEV[j][0])};
   const at=Nav.at.bind(Nav);Nav.at=n=>{at(n);render()};
@@ -1861,7 +1864,7 @@ if(q.has("dev")){
   });
   const sp=q.get("speed");if(sp&&[...sel.options].some(o=>o.value===sp)){sel.value=sp;Speed=+sp}
   inp.value=qid||saved||"103962464";render();
-  load(inp.value).then(ok=>{if(ok)open(DEV.some(f=>f[0]===q.get("f"))?q.get("f"):"frame2")});
+  load(inp.value).then(ok=>{if(ok)open(DEV.some(f=>f[0]===q.get("f"))?q.get("f"):"frameHome")});
 }
 $("#shNative").onclick=()=>Share.native();$("#shSave").onclick=()=>Share.save();$("#shCopy").onclick=()=>Share.copy();$("#shFb").onclick=()=>Share.fb();
 </script>
