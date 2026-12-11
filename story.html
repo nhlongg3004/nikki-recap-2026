@@ -361,6 +361,23 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
 .nt .ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font-size:19px}
 .nt b{font:800 17px/1 "Baloo 2";color:var(--c4);white-space:nowrap}
 .nt .gn{font-weight:800;color:var(--c2)}
+/* Nút ẩn từng dòng (con mắt) – dòng ẩn bị làm mờ và không đưa vào ảnh chia sẻ */
+.nt .tx{flex:1;min-width:0;transition:filter .3s,opacity .3s}
+.nt .eye{flex:none;width:32px;height:32px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;color:#c4aab0;-webkit-tap-highlight-color:transparent}
+.nt .eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nt .eye:hover,.nt .eye:focus-visible{color:var(--c2);background:var(--c3);outline:none}
+.nt.off{background:#fbf6f7;border-style:dashed}
+.nt.off .tx{filter:blur(5px);opacity:.55;user-select:none}
+.nt.off .ic{opacity:.4}
+.nt.off .eye{color:var(--c2)}
+.hint10{margin:12px 0 0;font:600 12px/1.4 Quicksand;color:var(--soft);opacity:0;transition:opacity .8s var(--ease)}
+.hint10.on{opacity:1}
+/* Lớp phủ cào */
+.nt .scr{position:absolute;inset:0;width:100%;height:100%;border-radius:13px;z-index:2;touch-action:none;cursor:grab;transition:opacity .5s var(--ease)}
+.nt .scr:active{cursor:grabbing}
+.nt .scr:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.nt .scr.gone{opacity:0;pointer-events:none}
+.nt::before{z-index:3}
 
 /* ---------- Frame 8: trang vinh danh Top 200 (chỉ người có ≥1 khung) – nền giấy hồng như các frame khác, khung đã có viền vàng ---------- */
 .f8{--gold:#d9a441;--gold2:#f2c14e;background:var(--paper);align-items:center;justify-content:center;text-align:center}
@@ -396,6 +413,52 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
 .prog{position:absolute;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:4;display:flex;gap:4px;pointer-events:none;
   opacity:0;transition:opacity 1s var(--ease)}
 .prog.on{opacity:1}
+/* Bảng dev (?dev=1) – nằm ngoài khung điện thoại, góc phải màn hình */
+.dev{position:fixed;right:12px;top:12px;z-index:100;width:236px;max-height:calc(100vh - 24px);overflow:auto;padding:10px;border-radius:14px;
+  background:#fffffff2;border:1px solid #f3cfda;box-shadow:0 10px 30px #5a3a4029;font:600 12px/1.4 Quicksand,sans-serif;color:#5a3a40}
+.dev button,.dev input,.dev select{font:inherit;color:inherit}
+.dvh{display:flex;align-items:center;gap:8px}
+.dvh b{font:800 12px/1 "Baloo 2";letter-spacing:.12em;color:#fff;background:#e64a72;padding:4px 7px;border-radius:6px}
+.dvp{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9a7a80}
+.dvm{width:24px;height:24px;border:0;border-radius:6px;background:#fdeef3;cursor:pointer}
+.dev.min{width:auto}.dev.min>:not(.dvh){display:none}.dev.min .dvp{display:none}
+.dvid{display:flex;gap:6px;margin-top:8px}
+.dvid input{flex:1;min-width:0;height:30px;padding:0 8px;border:1px solid #f3cfda;border-radius:8px;background:#fff}
+.dvid button,.dvn button{height:30px;padding:0 10px;border:0;border-radius:8px;background:#e64a72;color:#fff;cursor:pointer}
+.dvl{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dvl button{width:100%;display:flex;align-items:center;gap:8px;padding:5px 6px;border:0;border-radius:7px;background:none;text-align:left;cursor:pointer}
+.dvl button:hover{background:#fdeef3}
+.dvl i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 "Baloo 2";font-style:normal;background:#fdeef3;color:#c7375c}
+.dvl span{flex:1}
+.dvl small{font-size:10px;color:#b98f99}
+.dvl .cur button{background:#e64a72;color:#fff}.dvl .cur i{background:#fff}.dvl .cur small{color:#ffe1ea}
+.dvl .dvx span{opacity:.55}
+.dvn{display:flex;gap:6px;margin-top:8px}.dvn button{flex:1;padding:0}.dvn [data-a=again]{flex:none;width:34px;background:#fdeef3;color:#c7375c}
+.dvs{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.dvs select{height:28px;border:1px solid #f3cfda;border-radius:8px;background:#fff;padding:0 6px}
+.dvk{margin:8px 0 0;font-size:11px;color:#9a7a80}
+/* Nút quay lại: góc trên bên trái, dưới thanh tiến độ */
+.bk{position:absolute;left:10px;top:calc(20px + env(safe-area-inset-top));z-index:4;width:34px;height:34px;border:0;border-radius:50%;padding:0;
+  display:grid;place-items:center;background:#ffffffb3;color:var(--c4);box-shadow:0 2px 8px #c7375c1f;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .5s var(--ease);-webkit-tap-highlight-color:transparent}
+.bk.on{opacity:1;pointer-events:auto}
+.bk svg{width:18px;height:18px}
+.bk:active{transform:scale(.92)}
+/* Frame kết */
+.fe{background:var(--paper);align-items:center;text-align:center;padding-top:calc(min(calc(14*var(--vh)),120px) + env(safe-area-inset-top))}
+.kicke{font:800 13px/1 "Baloo 2";letter-spacing:.16em;color:var(--c2)}
+.twe{margin:14px 0 0;padding:0 22px;font:600 19px/1.75 Quicksand;color:var(--ink);text-wrap:balance;min-height:5.2em}
+.twe .nm{font-weight:800;color:var(--c2)}
+.npce{position:absolute;left:14px;bottom:calc(150px + env(safe-area-inset-bottom));width:140px;opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease),transform .9s var(--soft-out)}
+.npce.on{opacity:1;transform:none}
+.bube{position:absolute;left:146px;right:20px;bottom:calc(236px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 18px 4px;
+  padding:12px 14px;text-align:left;font:600 14px/1.55 Quicksand;color:var(--ink);box-shadow:0 6px 16px #c7375c14;opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease),transform .7s var(--soft-out)}
+.bube.on{opacity:1;transform:none}
+.bube .who{display:block;font:800 13px/1 "Baloo 2";color:var(--c4);margin-bottom:6px}
+.goe{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));width:auto;padding:0 28px;margin:0;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .6s var(--ease)}
+.goe.on{opacity:1;pointer-events:auto}
+.goe svg{width:20px;height:20px}
+.goe:active{transform:translateX(-50%) translateY(4px)}
 .prog i{position:relative;flex:1;height:3px;border-radius:2px;background:#5a3a4022;overflow:hidden}
 .prog b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:#e64a72cc}
 
@@ -559,6 +622,7 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
   <section class="frame f10" id="f10" hidden>
     <p class="tw10" id="tw10" aria-live="polite"></p>
     <div class="notes10" id="notes10"></div>
+    <p class="hint10" id="hint10">Chạm vào con mắt để ẩn dòng bạn không muốn chia sẻ</p>
   </section>
 
   <!-- Frame 8 (chỉ người có ≥1 khung Top 200): trang vinh danh – 4 khung của 4 đợt Big 2026, khung đã sở hữu sáng vàng kèm ngày nhận -->
@@ -570,8 +634,19 @@ body{background:#3a2228;font-family:Quicksand,sans-serif;color:var(--ink);displa
     <p class="end8" id="end8"></p>
   </section>
 
+  <!-- Frame kết (ai cũng xem, luôn là trang cuối): khép lại hành trình, 1 NPC ngẫu nhiên gửi lời chúc, nút Xem lại từ đầu -->
+  <section class="frame fe" id="fe" hidden>
+    <div class="kicke">SÁCH THỜI GIAN 2026</div>
+    <p class="twe" id="twe" aria-live="polite"></p>
+    <img class="npce" id="npce" alt="">
+    <div class="bube" id="bube" aria-live="polite"><span class="who" id="whoe"></span><span id="bubet"></span></div>
+    <button class="go goe" id="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Xem lại từ đầu</span></button>
+  </section>
+
   <!-- Thanh tiến trình: data-total = tổng số frame dự kiến (sửa khi chốt kịch bản) -->
-  <div class="prog" id="prog" data-total="11" role="progressbar" aria-valuemin="1"></div>
+  <div class="prog" id="prog" data-total="12" role="progressbar" aria-valuemin="1"></div>
+  <!-- Quay lại frame trước (hoặc chạm nửa trái màn hình) -->
+  <button class="bk" id="bk" type="button" aria-label="Quay lại trang trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
   <!-- Chia sẻ: nút hiện khi frame đã hiện xong số liệu; bảng chia sẻ có ảnh 9:16 vẽ riêng cho frame đó -->
   <div class="dock">
@@ -618,7 +693,7 @@ const Progress={
     const k=this.k=n-2,bars=[...this.el.children];
     bars.forEach((c,j)=>{const b=c.firstChild;b.style.transition="none";b.style.width=j<k?"100%":"0%"});
     const b=bars[k]&&bars[k].firstChild;
-    if(b){void b.offsetWidth;b.style.transition=`width ${REDUCED?300:ms}ms linear`;b.style.width="94%"}
+    if(b){void b.offsetWidth;b.style.transition=`width ${REDUCED?300:ms/Speed}ms linear`;b.style.width="94%"}
     this.el.setAttribute("aria-valuenow",k+1);this.el.setAttribute("aria-label",`Trang ${k+1} trên ${this.total}`);
     this.el.classList.add("on");
   },
@@ -705,12 +780,14 @@ form.addEventListener("submit",async e=>{
 });
 
 // Đợi ms mili giây; thời gian đứng yên khi đang mở bảng chia sẻ (Paused) để frame không tự trôi sang trang khác
-let Paused=false;
-const sleep=ms=>new Promise(r=>{
-  let left=REDUCED?Math.min(ms,300):ms,t=performance.now();
-  const tick=()=>{const n=performance.now();if(!Paused)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(left,100))};
+// Gen: tăng mỗi lần chuyển frame bằng nút Quay lại / Xem lại từ đầu (Nav.go). Các hàm chờ (sleep, typewrite, countUp, hold)
+// của frame cũ sẽ không bao giờ trả về nữa → frame cũ dừng hẳn, không đụng vào frame mới.
+let Paused=false,Gen=0,Speed=1; // Speed: chế độ dev cho chạy nhanh hơn (sleep, gõ chữ, đếm số, thanh tiến độ)
+const sleep=ms=>{const g=Gen;return new Promise(r=>{
+  let left=REDUCED?Math.min(ms,300):ms/Speed,t=performance.now();
+  const tick=()=>{if(g!==Gen)return;const n=performance.now();if(!Paused)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(left,100))};
   setTimeout(tick,Math.min(left,100));
-});
+})};
 
 // Màn hình to (≥520px): phóng cả khung 430px cho vừa màn hình, giữ bố cục điện thoại.
 // Fit.s = hệ số phóng; code đo vị trí bằng getBoundingClientRect/clientX phải chia cho Fit.s.
@@ -870,6 +947,7 @@ const Sfx={
 // Đánh máy vào el: parts = [{text, cls?}], ngắt nhịp ở dấu câu.
 // Không cho chạm để hiện hết: chữ và tiếng gõ luôn chạy cùng nhau từ đầu đến cuối.
 function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân toàn bộ nhịp gõ (<1 nhanh hơn)
+  const g=Gen;
   return new Promise(done=>{
     el.textContent="";
     const caret=document.createElement("span");caret.className="caret";
@@ -880,19 +958,20 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
     const looped=!fast&&Sfx.startLoop(soft); // có file ghi âm tiếng gõ thì phát lặp, không thì dùng tiếng "píp"
     const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.remove();done(chunks)};
     const step=()=>{
+      if(g!==Gen)return; // đã chuyển frame: dừng gõ, không trả về
       const c=chunks[ci];if(!c)return finish();
       const ch=c.text[i++];c.s.textContent=c.text.slice(0,i);
       const pause=/[.!?~]/.test(ch)?280:/[,:]/.test(ch)?150:0;
       if(looped)Sfx.loopOn(!pause);else if(ch&&ch.trim())Sfx.key(soft);
       if(i>=c.text.length){ci++;i=0}
-      setTimeout(step,(pause||speed+Math.random()*15)*scale);
+      setTimeout(step,(pause||speed+Math.random()*15)*scale/Speed);
     };
     if(fast)finish();else step();
   });
 }
 
 // Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
-async function frame2(){
+async function frame2(){Nav.at("frame2");
   const f2=$("#f2"),tw=$("#tw"),head=$("#f2head"),big=$("#bigdate"),npc=$("#npc2"),bub=$("#bub2"),name=player.name,day=player.first||"";
   f2.hidden=false;Progress.set(2,22000); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
 
@@ -938,35 +1017,60 @@ async function frame2(){
 // Điểm dừng cuối mỗi frame: vạch tiến độ đầy, hiện nút Chia sẻ (key = ảnh chia sẻ của frame; null = không có ảnh)
 // và nút Tiếp tục nếu còn frame sau. Bấm Tiếp tục hoặc chạm bất cứ chỗ nào trên màn hình (trừ các nút, bảng chia sẻ,
 // khung thẻ BIG đang vuốt được) để chạy tiếp → trả về true. Frame cuối (more=false) chỉ hiện Chia sẻ, trả về false.
+// Chạm nửa phải màn hình = Tiếp tục (chỉ ở điểm dừng); nửa trái = quay lại frame trước (lúc nào cũng được, xem Nav).
 function hold(key,more=true){
   Progress.fill();if(key)Share.show(key);
   if(!more)return Promise.resolve(false);
   const nx=$("#nxt"),st=$("#stage");
   nx.classList.add("show");void nx.offsetWidth;nx.classList.add("on");
   return new Promise(done=>{
-    const onTap=e=>{if(!e.target.closest("button,a,input,.sheet,.car7"))end()};
-    const end=()=>{st.removeEventListener("click",onTap);nx.onclick=null;nx.classList.remove("on","show");done(true)};
-    nx.onclick=end;
-    setTimeout(()=>st.addEventListener("click",onTap),250); // tránh nhận nhầm cú chạm ngay trước lúc dừng
+    const onTap=e=>{if(!e.target.closest(NO_TAP)&&!leftHalf(e))end()};
+    const off=()=>{clearTimeout(tm);st.removeEventListener("click",onTap);nx.onclick=null;nx.classList.remove("on","show");Hold.off=null};
+    const end=()=>{off();done(true)};
+    nx.onclick=end;Hold.off=off; // Nav.go gọi Hold.off() để gỡ điểm dừng cũ (promise cũ bỏ đó, không trả về)
+    const tm=setTimeout(()=>st.addEventListener("click",onTap),250); // tránh nhận nhầm cú chạm ngay trước lúc dừng
   });
 }
+const Hold={off:null};
+// Các chỗ chạm không tính là chạm màn hình (nút, bảng chia sẻ, thẻ BIG đang vuốt, danh sách quiz frame 6, các ô cào frame 10)
+const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10";
+const leftHalf=e=>{const r=$("#stage").getBoundingClientRect();return e.clientX-r.left<r.width/2};
+
+// Điều hướng giữa các frame: Quay lại (nút ‹ hoặc chạm nửa trái) và Xem lại từ đầu.
+// Mỗi frame lưu sẵn HTML gốc; vào lại frame nào thì trả frame đó về HTML gốc rồi chạy lại hàm frame từ đầu.
+const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frame10:"f10",frameEnd:"fe"};
+const SNAP={};Object.values(FRAME_ID).forEach(id=>SNAP[id]=document.getElementById(id).innerHTML);
+const Nav={cur:null,
+  order(){return ["frame2","frame3","frame4","frame5","frame6",...FLOW.filter(f=>f[1]()).map(f=>f[0])]},
+  at(name){this.cur=name;$("#bk").classList.toggle("on",name!=="frame2")},
+  go(name){
+    Gen++;if(Share.sheet.classList.contains("on"))Share.close();Share.hide();if(Hold.off)Hold.off();Sfx.stopLoop();
+    Object.values(FRAME_ID).forEach(id=>{const s=document.getElementById(id);s.querySelectorAll("video").forEach(v=>v.pause());s.hidden=true;s.innerHTML=SNAP[id];s.className=s.className.replace(/\bout\b/g,"").trim()});
+    clearWhite();window[name]();
+  },
+  back(){const o=this.order(),i=o.indexOf(this.cur);if(i>0)this.go(o[i-1])}
+};
+$("#bk").onclick=()=>Nav.back();
+$("#stage").addEventListener("click",e=>{if(Nav.cur&&!Paused&&!e.target.closest(NO_TAP)&&leftHalf(e))Nav.back()});
 
 async function toWhite(){Share.hide();$("#nxt").classList.remove("on","show");const w=$("#wipe");w.className="wipe";void w.offsetWidth;w.classList.add("go-in");await sleep(1300)}
 function clearWhite(){const w=$("#wipe");w.className="wipe go-in";void w.offsetWidth;w.className="wipe go-out";setTimeout(()=>w.className="wipe",1700)}
 
 // Đếm số từ 0 lên n, chậm dần về cuối
 function countUp(el,n,ms=1800,fmt=String){
+  const g=Gen;
   return new Promise(done=>{
     if(REDUCED||!n){el.textContent=fmt(n);return done()}
     const t0=performance.now(),tick=()=>{
-      const p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3);
+      if(g!==Gen)return;
+      const p=Math.min(1,(performance.now()-t0)*Speed/ms),e=1-Math.pow(1-p,3);
       el.textContent=fmt(Math.round(n*e));p<1?setTimeout(tick,30):done();
     };tick();
   });
 }
 
 // Frame 3: đánh máy câu mở → số ngày đếm lên → top % → Mumu + lời thoại
-async function frame3(){
+async function frame3(){Nav.at("frame3");
   const f3=$("#f3"),name=player.name,days=+player.days||0;
   f3.hidden=false;Progress.set(3,12500);clearWhite();Music.preload2();loadSuitPool(); // tải sẵn nhạc 2 cho frame 4 và kho tên bộ cho quiz frame 6
   await sleep(1200);
@@ -1007,7 +1111,7 @@ const SLOTS={
 };
 
 // Frame 4: đoạn dẫn → khung giờ hay online nhất → NPC theo khung giờ
-async function frame4(){
+async function frame4(){Nav.at("frame4");
   const f4=$("#f4"),intro=$("#intro4"),name=player.name,s=SLOTS[player.slot];
   const npc=$("#npc4");if(s){npc.src=`assets/npc/${s.npc}.png`;npc.alt=s.who}
   f4.hidden=false;Progress.set(4,player.slot?27500:15000);clearWhite();
@@ -1065,7 +1169,7 @@ function rankText(rank,total){
 }
 
 // Frame 5: câu dẫn → số món đồ sắm thêm trong 2026 (đếm lên) → số bộ đồ mới → top % sưu tầm toàn server
-async function frame5(){
+async function frame5(){Nav.at("frame5");
   const f5=$("#f5"),tw=$("#tw5"),ward=$("#ward5"),name=player.name;
   f5.hidden=false;Progress.set(5,16500);clearWhite();
   await sleep(1200);
@@ -1114,7 +1218,7 @@ const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
   "Đúng 1/3 bộ, cũng không tệ đâu nha~",
   "Giỏi quá, đúng 2/3 bộ rồi!",
   "Trí nhớ siêu đỉnh! Đúng cả 3/3 bộ luôn~"];
-async function frame6(){
+async function frame6(){Nav.at("frame6");
   const f6=$("#f6"),name=player.name,list=(player.firstSuits||[]).slice(0,10),ol=$("#suits6"),tw=$("#tw6"),hint=$("#hint6"),btn=$("#go6");
   const quiz=list.length>=3;
   hint.textContent="";hint.style.opacity="";
@@ -1215,7 +1319,7 @@ const BIGS=[
 const BIG_TINTS=[["#f7b6c9","#e889a8"],["#c9b6f2","#a48bd8"],["#f5c7a9","#e99b84"],["#a9d3e8","#7fb0d6"],["#f3b8d9","#d68ab6"],["#b9dcc4","#86bf9c"]];
 
 // Frame 7: câu dẫn → tổng số bộ BIG đã sưu tầm → từng thẻ BIG lần lượt lướt sang phải tới thẻ cuối
-async function frame7(){
+async function frame7(){Nav.at("frame7");
   const f7=$("#f7"),name=player.name,car=$("#car7"),track=$("#track7"),own=player.big||[];
   const pad=n=>String(n).padStart(2,"0");
   // Hiện đủ tất cả các đợt BIG trong năm (kể cả đợt chưa có bộ nào)
@@ -1274,13 +1378,15 @@ async function frame7(){
   await toWhite();f7.hidden=true;goNext("frame7");
 }
 
-// Thứ tự các frame sau frame 7, mỗi frame kèm điều kiện có dữ liệu để hiện (không có thì bỏ qua, sang frame kế)
+// Thứ tự các frame từ frame 7, mỗi frame kèm điều kiện có dữ liệu để hiện (không có thì bỏ qua, sang frame kế).
+// Trang vinh danh Top 200 (frame8) đi ngay sau số bộ BIG; frame kết (frameEnd) luôn là trang cuối.
 const FLOW=[
   ["frame7",()=>true],
+  ["frame8",()=>ownFrames().length>0],
   ["frameGu",()=>Object.values(player.genres||{}).some(v=>v>0)],
   ["frame9",()=>Object.values(player.spent||{}).some(v=>v>0)],
   ["frame10",()=>funNotes().length>0],
-  ["frame8",()=>ownFrames().length>0]
+  ["frameEnd",()=>true]
 ];
 const nextOf=after=>FLOW.slice(FLOW.findIndex(f=>f[0]===after)+1).find(f=>f[1]());
 const hasNext=after=>!!nextOf(after);
@@ -1296,7 +1402,7 @@ const GENRE={7:"Ngày Lễ",8:"Đoàn Kịch December",9:"Bốn Mùa",10:"Biển
 const KINGDOMS=[11,12,13,14,15,16,17],FAIRY=19;
 
 // Frame Gu: câu dẫn → 7 vương quốc (thanh) → Bộ Cổ Tích + bộ sưu tập khác → ghép đôi với người chơi ăn ý nhất
-async function frameGu(){
+async function frameGu(){Nav.at("frameGu");
   const fg=$("#fg"),name=player.name,{g,n,total,ft,others,otTot}=guStats();
   const kdTot=KINGDOMS.reduce((a,k)=>a+n(k),0);
   ["#kdg","#ctg","#otg","#mt"].forEach(s=>$(s).classList.remove("on"));
@@ -1353,7 +1459,7 @@ const RES_ICON={
 const RES=[{k:"kc",name:"Kim Cương"},{k:"tim",name:"Tim"},{k:"vang",name:"Vàng"},{k:"sao",name:"Thẻ Sao"}];
 
 // Frame 9: câu dẫn → 4 loại tài nguyên đã tiêu trong năm, đếm số lần lượt
-async function frame9(){
+async function frame9(){Nav.at("frame9");
   const f9=$("#f9"),name=player.name,sp=player.spent||{},box=$("#res9"),end=$("#end9");
   box.innerHTML="";end.classList.remove("on");end.textContent="";$("#tw9").textContent="";
   f9.hidden=false;Progress.set(stepOf("frame9"),12000);clearWhite();
@@ -1376,36 +1482,74 @@ async function frame9(){
   await toWhite();f9.hidden=true;goNext("frame9");
 }
 
-// Frame 10: những điều thú vị. player.fun = {kcDay,kcMax, arena:{wins,longest,broken}, vote:{n,box}, guild}
+// Frame 10: những điều thú vị. player.fun = {kcDay,kcMax, arena:{wins,longest,broken}, vote:{n,box}, renames, guild}
+//  - renames: số lần đổi tên trong 2026 (snapshot, mỗi ngày tính tối đa 1 lần); chỉ có khi > 0
+//  - Mỗi dòng có nút con mắt để ẩn: dòng đã ẩn bị làm mờ trên màn hình và không đưa vào ảnh chia sẻ
 //  - vote: Khu Bình Chọn (moneyflow reason 17, điểm money_type 37): n = số lượt bình chọn (+1 điểm), box = số lần đập hộp (−10 điểm)
 //  - arena: Khu Thi Đấu (roundflow battle_type 1, result 0 = thắng); broken = số lần chuỗi thắng ≥2 trận bị ngắt bởi một trận thua
 //  - guild: tên hội nếu từ 12/2025 tới nay chỉ ở đúng một hội (không đổi hội cả năm), không thì null
 function funNotes(){
   const fun=player.fun||{},a=fun.arena,v=fun.vote,notes=[];
-  if(fun.kcDay)notes.push({ic:"💎",html:`Ngày <b>${fun.kcDay.slice(0,5)}</b> là ngày bạn tiêu nhiều Kim Cương nhất năm: <b>${fmtN(fun.kcMax)}</b> Kim Cương`});
-  if(a&&a.wins)notes.push({ic:"🏆",html:`Năm 2026 bạn đã thắng <b>${fmtN(a.wins)}</b> trận Khu Thi Đấu, chuỗi thắng dài nhất <b>${fmtN(a.longest)}</b> trận`});
-  if(a&&a.broken)notes.push({ic:"💔",html:`Nhưng cũng có <b>${fmtN(a.broken)}</b> lần lỡ mất chuỗi thắng ở Khu Thi Đấu~`});
-  if(v&&v.n)notes.push({ic:"💗",html:`Trong năm 2026 bạn đã bình chọn <b>${fmtN(v.n)}</b> lượt`});
-  if(v&&v.box)notes.push({ic:"🎁",html:`Trong năm 2026 bạn đã đập hộp Khu Bình Chọn <b>${fmtN(v.box)}</b> lần`});
-  if(fun.guild)notes.push({ic:"🏡",html:`Đồng hành cùng hội <span class="gn"></span> trọn <b>365</b> ngày năm 2026`,guild:fun.guild});
+  if(fun.kcDay)notes.push({k:"kc",ic:"💎",html:`Ngày <b>${fun.kcDay.slice(0,5)}</b> là ngày bạn tiêu nhiều Kim Cương nhất năm: <b>${fmtN(fun.kcMax)}</b> Kim Cương`});
+  if(a&&a.wins)notes.push({k:"arena",ic:"🏆",html:`Năm 2026 bạn đã thắng <b>${fmtN(a.wins)}</b> trận Khu Thi Đấu, chuỗi thắng dài nhất <b>${fmtN(a.longest)}</b> trận`});
+  if(a&&a.broken)notes.push({k:"broken",ic:"💔",html:`Nhưng cũng có <b>${fmtN(a.broken)}</b> lần lỡ mất chuỗi thắng ở Khu Thi Đấu~`});
+  if(v&&v.n)notes.push({k:"vote",ic:"💗",html:`Trong năm 2026 bạn đã bình chọn <b>${fmtN(v.n)}</b> lượt`});
+  if(v&&v.box)notes.push({k:"box",ic:"🎁",html:`Trong năm 2026 bạn đã đập hộp Khu Bình Chọn <b>${fmtN(v.box)}</b> lần`});
+  if(fun.renames)notes.push({k:"rename",ic:"📝",html:`Năm 2026 bạn đã đổi tên <b>${fmtN(fun.renames)}</b> lần`});
+  if(fun.guild)notes.push({k:"guild",ic:"🏡",html:`Đồng hành cùng hội <span class="gn"></span> trọn <b>365</b> ngày năm 2026`,guild:fun.guild});
   return notes;
 }
-async function frame10(){
-  const f10=$("#f10"),box=$("#notes10"),notes=funNotes();
+const NoteHidden=new Set();
+const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+// Lớp phủ để cào: mỗi dòng bị phủ, người chơi vuốt (chuột/ngón tay) để lộ ra; cào được ~45% thì tự mở hẳn.
+// Dòng đã mở lưu ở NoteOpen (quay lại frame này vẫn mở). Ảnh chia sẻ chỉ lấy dòng đã mở và không bị ẩn.
+const NoteOpen=new Set();
+function scratch(el,onOpen){
+  const cv=document.createElement("canvas");cv.className="scr";cv.tabIndex=0;cv.setAttribute("role","button");
+  cv.setAttribute("aria-label","Cào để mở điều thú vị (Enter để mở ngay)");el.append(cv);
+  const w=el.offsetWidth,h=el.offsetHeight,dpr=Math.min(2,devicePixelRatio||1)*Fit.s;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const c=cv.getContext("2d");c.scale(dpr,dpr);
+  const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#f4bfcf");g.addColorStop(.5,"#fbe1e9");g.addColorStop(1,"#eeb0c3");
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle="#ffffffb0";for(let i=0;i<30;i++){c.beginPath();c.arc(Math.random()*w,Math.random()*h,Math.random()*1.6+.4,0,7);c.fill()}
+  c.font='800 15px "Baloo 2",Quicksand,sans-serif';c.fillStyle="#c7375c";c.textAlign="center";c.textBaseline="middle";
+  c.fillText("✦  Cào nhẹ để mở  ✦",w/2,h/2+1);
+  c.globalCompositeOperation="destination-out";c.lineCap=c.lineJoin="round";c.lineWidth=32;
+  let last=null,n=0,done=false;
+  const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*w,(e.clientY-r.top)/r.height*h]};
+  const cleared=()=>{const d=c.getImageData(0,0,cv.width,cv.height).data;let z=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)z++}return z/t};
+  const open=()=>{if(done)return;done=true;cv.classList.add("gone");setTimeout(()=>cv.remove(),600);onOpen()};
+  cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}last=pt(e);c.beginPath();c.arc(last[0],last[1],16,0,7);c.fill()};
+  cv.onpointermove=e=>{if(!last)return;const p=pt(e);c.beginPath();c.moveTo(last[0],last[1]);c.lineTo(p[0],p[1]);c.stroke();last=p;
+    if(++n%4===0)Sfx.key(true);if(n%6===0&&cleared()>.45)open()};
+  cv.onpointerup=cv.onpointercancel=()=>{last=null;if(cleared()>.45)open()};
+  cv.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
+}
+async function frame10(){Nav.at("frame10");
+  const f10=$("#f10"),box=$("#notes10"),notes=funNotes(),hint=$("#hint10");hint.classList.remove("on");
   box.innerHTML="";$("#tw10").textContent="";
-  f10.hidden=false;Progress.set(stepOf("frame10"),4400+1500*notes.length);clearWhite();
+  // Còn dòng chưa cào → nhắc cào; mở hết → nhắc nút ẩn
+  const setHint=()=>{hint.textContent=notes.every(n=>NoteOpen.has(n.k))?"Chạm vào con mắt để ẩn dòng bạn không muốn chia sẻ":"Lấy tay cào từng ô để mở điều thú vị nhé ✦"};
+  f10.hidden=false;Progress.set(stepOf("frame10"),4000+400*notes.length);clearWhite();
   await sleep(1200);
   await typewrite($("#tw10"),[{text:"Một số điều thú vị mà Sách Thời Gian đã ghi lại được:"}],{scale:1.3});
   await sleep(600);
   for(const n of notes){
     const el=document.createElement("div");el.className="nt";
-    el.innerHTML=`<span class="ic" aria-hidden="true">${n.ic}</span><span>${n.html}</span>`;
+    el.innerHTML=`<span class="ic" aria-hidden="true">${n.ic}</span><span class="tx">${n.html}</span><button type="button" class="eye"></button>`;
+    const eb=el.querySelector(".eye"),paint=()=>{const off=NoteHidden.has(n.k);el.classList.toggle("off",off);eb.innerHTML=off?EYE_OFF:EYE;
+      eb.setAttribute("aria-pressed",off);eb.setAttribute("aria-label",off?"Hiện lại dòng này":"Ẩn dòng này khi chia sẻ")};
+    eb.onclick=()=>{NoteHidden.has(n.k)?NoteHidden.delete(n.k):NoteHidden.add(n.k);paint()};paint();
     if(n.guild)el.querySelector(".gn").textContent=n.guild;
-    box.append(el);void el.offsetWidth;el.classList.add("on");
-    await sleep(1500);
+    box.append(el);
+    if(!NoteOpen.has(n.k))scratch(el,()=>{NoteOpen.add(n.k);setHint()});
+    void el.offsetWidth;el.classList.add("on");
+    await sleep(400);
   }
 
-  // Người có khung Top 200 → sang trang vinh danh
+  setHint();hint.classList.add("on");
   if(!await hold("f10",hasNext("frame10")))return;
   await toWhite();f10.hidden=true;goNext("frame10");
 }
@@ -1427,7 +1571,7 @@ const END8=["",
   "Trọn bộ 4/4 khung của năm 2026. Sân khấu này, năm nay, thuộc về bạn."];
 
 // Frame 8: câu dẫn → số khung đã có → 4 khung hiện lần lượt, khung đã sở hữu sáng vàng → câu kết
-async function frame8(){
+async function frame8(){Nav.at("frame8");
   const f8=$("#f8"),name=player.name,own=ownFrames(),grid=$("#grid8"),sum=$("#sum8"),end=$("#end8");
   [$("#kick8"),sum,end].forEach(e=>e.classList.remove("on"));$("#tw8").textContent="";end.textContent="";
   f8.hidden=false;Progress.set(stepOf("frame8"),14500);clearWhite();
@@ -1457,7 +1601,40 @@ async function frame8(){
   for(const c of cards.filter(c=>c.classList.contains("own"))){c.classList.add("lit");await sleep(300)}
   await sleep(900);
   end.textContent=END8[Math.min(own.length,4)];end.classList.add("on");
-  await sleep(800);hold("f8",false);
+  await sleep(800);
+  if(!await hold("f8",hasNext("frame8")))return;
+  await toWhite();f8.hidden=true;goNext("frame8");
+}
+
+// Frame kết: khép lại hành trình → 1 NPC ngẫu nhiên gửi lời chúc → nút Xem lại từ đầu (về frame 2)
+// Lời chúc là BẢN NHÁP, chờ chốt lời. Ảnh NPC: assets/npc/<npc>.png
+const WISHES=[
+  {npc:"mumu",who:"Mumu",line:"Năm sau Mumu vẫn sẽ ở đây giữ sổ cho bạn nha. Nhớ ghé thăm Mumu thường xuyên đó~"},
+  {npc:"bobo",who:"Bobo",line:"Chúc bạn năm mới tủ đồ đầy ắp, bộ nào cũng hợp, lần quay nào cũng ra đồ đẹp!"},
+  {npc:"allie",who:"Allie",line:"Một năm thật rực rỡ! Năm tới mình cùng nhau phối thêm thật nhiều bộ đồ đẹp nữa nhé."},
+  {npc:"suri",who:"Suri",line:"Cảm ơn bạn đã luôn đồng hành. Chúc bạn năm mới thật nhiều niềm vui và bình an~"},
+  {npc:"mela",who:"Mela",line:"Phong cách của bạn năm nay đỉnh lắm đó! Năm sau tiếp tục toả sáng nha."},
+  {npc:"nathalie",who:"Nathalie",line:"Mỗi bộ đồ là một câu chuyện. Mong năm tới bạn sẽ viết thêm thật nhiều câu chuyện đẹp."},
+  {npc:"lunar",who:"Lunar",line:"Dù là ngày hay đêm, Lục Địa Ảo Ảnh vẫn luôn chờ bạn quay về. Hẹn gặp lại nhé~"},
+  {npc:"royce",who:"Royce",line:"Một năm đáng nhớ! Chúc bạn năm mới mạnh mẽ, tự tin và luôn là chính mình."},
+  {npc:"lansa",who:"Lansa",line:"Cảm ơn vì đã cùng nhau đi hết năm 2026. Năm sau mình lại cùng nhau khám phá tiếp nha!"},
+  {npc:"deobby",who:"Deobby",line:"Năm mới chúc bạn thắng thật nhiều trận, sưu tầm thật nhiều bộ và cười thật nhiều~"}
+];
+async function frameEnd(){Nav.at("frameEnd");
+  const fe=$("#fe"),name=player.name,w=WISHES[Math.random()*WISHES.length|0],npc=$("#npce"),bub=$("#bube"),rp=$("#replay");
+  npc.src=`assets/npc/${w.npc}.png`;npc.alt=w.who;$("#whoe").textContent=w.who;
+  fe.hidden=false;Progress.set(stepOf("frameEnd"),11000);clearWhite();
+  await sleep(1200);
+  await typewrite($("#twe"),[{text:"Vậy là Sách Thời Gian 2026 của "},{text:name,cls:"nm"},{text:" đã lật đến trang cuối. Cảm ơn bạn đã cùng Lục Địa Ảo Ảnh đi qua một năm thật đẹp!"}],{scale:1.4});
+  await sleep(700);
+  npc.classList.add("on");
+  await sleep(900);
+  bub.classList.add("on");
+  await sleep(400);
+  await typewrite($("#bubet"),[{text:w.line}],{speed:19,soft:true});
+  await sleep(500);
+  rp.onclick=()=>Nav.go("frame2");rp.classList.add("on");
+  hold(null,false);
 }
 
 // ================= Chia sẻ =================
@@ -1493,7 +1670,7 @@ function cardOf(key){
       return {kick:"Tài nguyên 2026",head:`Để sở hữu ngần ấy trang phục, ${nm} đã bỏ ra`,
         rows:RES.map(r=>({ic:RES_ICON[r.k],l:r.name,r:fmtN(sp[r.k]||0),sub:rk[r.k]?`${rankText(rk[r.k][0],rk[r.k][1])} toàn server`:""}))}}
     case "f10":return {kick:"Những điều thú vị",head:`Sách Thời Gian đã ghi lại về ${nm}`,
-      notes:funNotes().map(n=>({ic:n.ic,t:n.html.replace('<span class="gn"></span>',n.guild||"").replace(/<[^>]+>/g,"")}))};
+      notes:(l=>l.length?l:[{ic:"🤫",t:"Những điều thú vị năm nay là bí mật nho nhỏ~"}])(funNotes().filter(n=>NoteOpen.has(n.k)&&!NoteHidden.has(n.k)).map(n=>({ic:n.ic,t:n.html.replace('<span class="gn"></span>',n.guild||"").replace(/<[^>]+>/g,"")})))};
     case "f8":{const own=ownFrames().length;
       return {kick:"Trang vinh danh · Top 200",head:`Năm 2026, ${nm} đã giữ được`,big:`${own}/${TOP_FRAMES.length}`,unit:"khung vinh danh",gold:true,
         rows:TOP_FRAMES.map(f=>{const t=p.frames&&p.frames[f.id];return {l:f.name,r:t?`Nhận ${t.slice(0,5)}`:"Chưa có",dim:!t,star:!!t}})}}
@@ -1633,6 +1810,59 @@ Share.btn.onclick=()=>Share.open();
 $("#shx").onclick=()=>Share.close();
 Share.sheet.onclick=e=>{if(e.target===Share.sheet)Share.close()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&Share.sheet.classList.contains("on"))Share.close()});
+
+// ---------- Chế độ dev: story.html?dev=1 (tuỳ chọn &roleid=<ID> &f=<tên frame> &speed=<1|2|4|10>) ----------
+// Bảng bên phải màn hình: tải ID bất kỳ, xem danh sách mọi frame (frame người này không có dữ liệu vẫn bấm vào xem được),
+// nhảy thẳng tới frame, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
+if(q.has("dev")){
+  const DEV=[["frame2","Ngày đầu tiên"],["frame3","Số ngày ghé"],["frame4","Khung giờ online"],["frame5","Tủ đồ 2026"],["frame6","10 trang phục đầu tiên"],
+    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"]];
+  const has=n=>{const f=FLOW.find(f=>f[0]===n);return !f||f[1]()};
+  const box=document.createElement("aside");box.className="dev";
+  box.innerHTML=`<div class="dvh"><b>DEV</b><span class="dvp"></span><button type="button" class="dvm" title="Thu gọn (D)">–</button></div>
+    <form class="dvid"><input inputmode="numeric" placeholder="ID nhân vật" aria-label="ID nhân vật"><button>Tải</button></form>
+    <ol class="dvl"></ol>
+    <div class="dvn"><button type="button" data-a="prev">‹ Trước</button><button type="button" data-a="again" title="Chạy lại frame này">↻</button><button type="button" data-a="next">Sau ›</button></div>
+    <label class="dvs">Tốc độ <select><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option></select></label>
+    <p class="dvk">← → chuyển frame · 1–9, 0 chọn frame · D thu gọn</p>`;
+  document.body.append(box);
+  const inp=box.querySelector("input"),list=box.querySelector(".dvl"),info=box.querySelector(".dvp"),sel=box.querySelector("select");
+  const render=()=>{
+    list.innerHTML="";
+    DEV.forEach(([n,label],i)=>{const li=document.createElement("li"),ok=!player||has(n);
+      li.className=(Nav.cur===n?"cur ":"")+(ok?"":"dvx");
+      li.innerHTML=`<button type="button"><i>${i+1}</i><span></span>${ok?"":"<small>không có dữ liệu</small>"}</button>`;
+      li.querySelector("span").textContent=label;li.querySelector("button").onclick=()=>open(n);list.append(li)});
+    info.textContent=player?`${player.name} · ${Nav.order().length}/${DEV.length} frame`:"chưa tải ID";
+  };
+  const load=async id=>{
+    id=String(id).replace(/\D/g,"");if(id.length<5){info.textContent="ID chưa đúng";return false}
+    info.textContent="đang tải…";
+    const [p,fr]=await Promise.all([lookup(id),fetch("data/frames.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    if(!p){info.textContent="không thấy ID "+id;return false}
+    player={id,...p,frames:fr[id]||null};NoteOpen.clear();NoteHidden.clear();
+    Progress.el.dataset.total=stepOf(null);Progress.init();
+    ["#f1","#bg1","#clip","#greet"].forEach(s=>$(s).hidden=true);
+    render();return true;
+  };
+  const open=n=>{if(player){Nav.go(n);render()}};
+  const step=d=>{if(!player)return;const i=DEV.findIndex(f=>f[0]===Nav.cur);
+    for(let j=i+d;j>=0&&j<DEV.length;j+=d)if(has(DEV[j][0]))return open(DEV[j][0])};
+  const at=Nav.at.bind(Nav);Nav.at=n=>{at(n);render()};
+  box.querySelector(".dvid").onsubmit=async e=>{e.preventDefault();if(await load(inp.value))open(Nav.cur||"frame2")};
+  box.querySelector(".dvm").onclick=()=>box.classList.toggle("min");
+  box.querySelector(".dvn").onclick=e=>{const a=e.target.dataset.a;if(a==="prev")step(-1);else if(a==="next")step(1);else if(a==="again"&&Nav.cur)open(Nav.cur)};
+  sel.onchange=()=>{Speed=+sel.value};
+  addEventListener("keydown",e=>{
+    if(e.target.closest("input,select,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1);
+    else if(/^[0-9]$/.test(e.key)){const i=e.key==="0"?9:+e.key-1;if(DEV[i])open(DEV[i][0])}
+    else if(e.key==="d"||e.key==="D")box.classList.toggle("min");
+  });
+  const sp=q.get("speed");if(sp&&[...sel.options].some(o=>o.value===sp)){sel.value=sp;Speed=+sp}
+  inp.value=qid||saved||"103962464";render();
+  load(inp.value).then(ok=>{if(ok)open(DEV.some(f=>f[0]===q.get("f"))?q.get("f"):"frame2")});
+}
 $("#shNative").onclick=()=>Share.native();$("#shSave").onclick=()=>Share.save();$("#shCopy").onclick=()=>Share.copy();$("#shFb").onclick=()=>Share.fb();
 </script>
 </body>
