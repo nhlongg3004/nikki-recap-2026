@@ -146,7 +146,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .greet.out p{filter:blur(14px);opacity:0;transform:scale(1.04)}
 .clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2.2s var(--ease)}
 .clip video.on{opacity:1}
-.clip video.fade{opacity:0;transition-duration:2.4s}
+.clip video.fade{opacity:0;transition-duration:1.2s}
 /* Nút bỏ qua đặt góc trên: góc dưới của clip đã có nút "Bỏ qua" giả của giao diện game */
 .skip{position:absolute;right:54px;top:calc(18px + env(safe-area-inset-top));border:0;border-radius:999px;padding:8px 14px;background:#ffffffb3;color:var(--ink);font:700 13px var(--f-txt);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s var(--ease)}
 .skip.on{opacity:1;pointer-events:auto}
@@ -161,11 +161,11 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f2bg video.on{opacity:1}
 .f2 .tw,.f2head{text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff}
 /* Đoạn đánh máy */
-.tw{margin:0;padding:0 14px;text-align:center;font:600 19px/1.85 var(--f-txt);color:var(--ink);transition:opacity .7s var(--ease),filter .7s var(--ease)}
+.tw{margin:0;padding:0 14px;text-align:center;font:600 19px/1.85 var(--f-txt);color:var(--ink);transition:opacity .45s var(--ease),transform .45s var(--ease);will-change:opacity}
 .tw .hl{font:800 20px/1 var(--f-ttl);color:var(--c2)}
 .tw .caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--c2);vertical-align:-.15em;animation:blink 1.05s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.tw.out{opacity:0;filter:blur(8px)}
+.tw.out{opacity:0;transform:translateY(-6px)}
 /* Tiêu đề + ngày đầu tiên ở đầu frame, hiện dần sau khi đoạn chữ mờ đi */
 .f2top{position:absolute;left:0;right:0;top:calc(70px + env(safe-area-inset-top));text-align:center;padding:0 20px}
 .f2head{font:700 17px/1.5 var(--f-txt);color:var(--ink);text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
@@ -176,7 +176,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   opacity:0;transform:translateY(10px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
 .bigdate.on{opacity:1;transform:none}
 /* NPC góc phải + hộp thoại */
-.npc2{position:absolute;right:-34px;bottom:0;height:min(58%,480px);opacity:0;transform:translateX(36px);
+.npc2{position:absolute;right:2px;bottom:0;height:min(58%,480px);opacity:0;transform:translateX(36px);
   filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
   transition:opacity 1.4s var(--ease),transform 1.8s var(--soft-out)}
 .npc2.on{opacity:1;transform:none}
@@ -856,38 +856,46 @@ Progress.init();
 const setTitle=x=>{const t=$("#title");t.textContent=x.trim();t.dataset.t=t.textContent};
 setTitle($("#title").textContent);
 
-// Lá rơi chậm, lượn ngang và lật nhẹ trên ảnh nền frame 1; chỉ chạy khi frame 1 đang hiện.
-// Màu lấy từ tán lá trong ảnh nền; vài lá to nhoè ở gần + lá nhỏ nét ở xa cho có chiều sâu (giống lớp cánh hoa rơi trong Hỏi đáp.psd)
+// Bướm + cánh hoa trên ảnh nền frame 1 (sprite cắt từ KV 10 năm, assets/fx); chỉ chạy khi frame 1 đang hiện.
+// Cánh hoa rơi chậm, lượn ngang, lật nhẹ; vài cánh to nhoè ở gần cho có chiều sâu. Bướm bay lượn tự do, vỗ cánh.
 (()=>{
-  const cv=$("#petals"),bg=$("#bg1"),ctx=cv.getContext("2d");if(!ctx)return;
-  const N=REDUCED?0:16,P=[];let W=0,H=0,raf=0,last=0;
+  const cv=$("#petals"),bg=$("#bg1"),ctx=cv.getContext("2d");if(!ctx||REDUCED)return;
+  const NP=14,P=[],B=[];let W=0,H=0,raf=0,last=0;
   const fit=()=>{const r=bg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
-  const COL=[["#d6ecb0","#86b866","#4f8a45"],["#e6f2b4","#a3c25a","#6c9438"],["#cfe6c0","#7cae74","#477e52"],["#eef0b0","#b7bf55","#7f8f34"]];
-  // Vẽ sẵn từng kiểu lá ra canvas nhỏ (có/không nhoè) rồi chỉ việc xoay + lật khi rơi → nhẹ máy
-  const sprite=(c,L,blur)=>{const pad=blur*3+4,w=L*.62+pad*2,h=L+pad*2,o=document.createElement("canvas"),d=2;o.width=w*d;o.height=h*d;
-    const g=o.getContext("2d");g.scale(d,d);g.translate(w/2,h/2);if(blur)g.filter=`blur(${blur}px)`;
-    const gr=g.createLinearGradient(-L*.3,-L/2,L*.3,L/2);gr.addColorStop(0,c[0]);gr.addColorStop(.55,c[1]);gr.addColorStop(1,c[2]);
-    g.fillStyle=gr;g.beginPath();g.moveTo(0,-L/2);g.bezierCurveTo(L*.36,-L*.28,L*.34,L*.22,0,L/2);g.bezierCurveTo(-L*.34,L*.22,-L*.36,-L*.28,0,-L/2);g.fill();
-    if(!blur){g.strokeStyle="#fffbe0aa";g.lineWidth=Math.max(.8,L/26);g.lineCap="round";g.beginPath();g.moveTo(0,L*.5);g.quadraticCurveTo(L*.04,0,0,-L*.42);g.stroke();
-      g.lineWidth=Math.max(.5,L/40);for(const k of[-.18,.02,.2]){g.beginPath();g.moveTo(L*.01,L*k);g.lineTo(L*.2,L*(k-.14));g.moveTo(L*.01,L*k);g.lineTo(-L*.2,L*(k-.14));g.stroke()}
-      g.strokeStyle=c[2];g.lineWidth=Math.max(.8,L/30);g.beginPath();g.moveTo(0,L*.5);g.lineTo(L*.03,L*.5+L*.1);g.stroke()}
-    return o};
-  const spawn=(p,top)=>{const near=Math.random()<.18,L=near?44+Math.random()*16:18+Math.random()*12;
-    p.img=sprite(COL[Math.random()*COL.length|0],L,near?3.5:0);p.L=L;
-    p.x=Math.random()*W;p.y=top?-40-Math.random()*H*.3:Math.random()*H;p.vy=(near?34:16)+Math.random()*18;
-    p.sw=22+Math.random()*34;p.f=.35+Math.random()*.7;p.ph=Math.random()*6.28;p.r=Math.random()*6.28;p.vr=(Math.random()-.5)*1.6;
-    p.fl=Math.random()*6.28;p.vf=1+Math.random()*1.6;p.a=near?.7:.85+Math.random()*.15;return p};
+  const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+  // bản nhoè dựng sẵn cho cánh hoa ở gần
+  const blurred=(img,bl)=>{const pad=bl*3,o=document.createElement("canvas");o.width=img.width+pad*2;o.height=img.height+pad*2;
+    const g=o.getContext("2d");g.filter=`blur(${bl}px)`;g.drawImage(img,pad,pad);return o};
+  const R=Math.random;
+  const spawnP=(p,top)=>{const near=R()<.2;p.img=near?p.imgs[1]:p.imgs[0];p.w=near?38+R()*10:14+R()*14;
+    p.x=R()*W;p.y=top?-30-R()*H*.3:R()*H;p.vy=(near?40:18)+R()*18;p.sw=20+R()*34;p.f=.35+R()*.7;p.ph=R()*6.28;
+    p.r=R()*6.28;p.vr=(R()-.5)*1.8;p.fl=R()*6.28;p.vf=1+R()*1.8;p.a=near?.75:.9;return p};
+  const spawnB=(b,img,cx,i)=>{Object.assign(b,{img,cx,w:46+R()*14,x:W*(.15+.7*R()),y:H*(.12+.5*R()),hd:R()*6.28,v:22+R()*14,
+    t:R()*100,fp:R()*6.28,fs:9+R()*3,side:i===3});return b};
   const tick=t=>{raf=requestAnimationFrame(tick);if(bg.hidden||!W)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;
     ctx.clearRect(0,0,W,H);
     for(const p of P){p.ph+=p.f*dt;p.y+=p.vy*dt;p.x+=Math.sin(p.ph)*p.sw*dt+10*dt;p.r+=p.vr*dt+Math.cos(p.ph)*.4*dt;p.fl+=p.vf*dt;
-      if(p.y>H+50||p.x>W+50)spawn(p,true);
-      const w=p.img.width/2,h=p.img.height/2;
-      ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(Math.max(.18,Math.abs(Math.cos(p.fl))),1);ctx.drawImage(p.img,-w/2,-h/2,w,h);ctx.restore()}};
-  if(!N)return;
-  fit();for(let i=0;i<N;i++)P.push(spawn({},false));
-  addEventListener("resize",()=>{fit()});
-  new MutationObserver(()=>{if(bg.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){last=0;fit();raf=requestAnimationFrame(tick)}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
-  if(!bg.hidden)raf=requestAnimationFrame(tick);
+      if(p.y>H+40||p.x>W+40)spawnP(p,true);
+      const w=p.w,h=w*p.img.height/p.img.width;
+      ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(Math.max(.2,Math.abs(Math.cos(p.fl))),1);ctx.drawImage(p.img,-w/2,-h/2,w,h);ctx.restore()}
+    for(const b of B){b.t+=dt;b.fp+=b.fs*dt;
+      // hướng bay đổi chậm, kéo nhẹ về giữa khung để không bay mất
+      b.hd+=(Math.sin(b.t*.7)*.9+Math.sin(b.t*1.9+1)*.5)*dt;
+      const dx=W*.5-b.x,dy=H*.35-b.y,pull=Math.atan2(dy,dx);if(Math.hypot(dx,dy)>Math.min(W,H)*.45)b.hd+=Math.sin(pull-b.hd)*1.2*dt;
+      b.x+=Math.cos(b.hd)*b.v*dt;b.y+=Math.sin(b.hd)*b.v*dt+Math.sin(b.fp*.25)*6*dt;
+      const flap=b.side?.75+.25*Math.cos(b.fp):.35+.65*Math.abs(Math.cos(b.fp*.5)),w=b.w,h=w*b.img.height/b.img.width;
+      ctx.save();ctx.globalAlpha=.95;ctx.shadowColor="#b0406a66";ctx.shadowBlur=6;ctx.translate(b.x,b.y+Math.sin(b.fp)*1.2);ctx.rotate(Math.sin(b.t*.8)*.25);
+      if(Math.cos(b.hd)<0)ctx.scale(-1,1); // quay đầu theo hướng bay
+      ctx.scale(flap,1);ctx.drawImage(b.img,-w*b.cx,-h/2,w,h);ctx.restore()}};
+  Promise.all(["bf1","bf2","bf3","bf4","petal"].map(n=>load(`assets/fx/${n}.webp`))).then(([b1,b2,b3,b4,pt])=>{
+    fit();const imgs=[pt,blurred(pt,3)];
+    for(let i=0;i<NP;i++)P.push(spawnP({imgs},false));
+    // 3 con bướm: 1 con phát sáng, 1 chính diện, 1 nghiêng (vỗ cánh nhẹ hơn)
+    [[b1,.6,0],[b2,.5,1],[b4,.55,3]].forEach(([im,cx,i])=>B.push(spawnB({},im,cx,i)));
+    addEventListener("resize",fit);
+    new MutationObserver(()=>{if(bg.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){last=0;fit();raf=requestAnimationFrame(tick)}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
+    if(!bg.hidden)raf=requestAnimationFrame(tick);
+  }).catch(()=>{});
 })();
 
 // Lời thoại Mumu hiện kiểu gõ chữ, nhịp chậm. first=true: câu mở đầu, Mumu không gật đầu (đang trượt lên)
@@ -1116,13 +1124,13 @@ async function startJourney(){
   // Kiểm tra bằng setTimeout (không dùng requestAnimationFrame vì nó ngừng chạy khi trang bị che/ẩn)
   const nearEnd=s=>new Promise(r=>{const chk=()=>{if(skipped||v.ended||v.duration-v.currentTime<=s)return r();setTimeout(chk,20)};chk()});
   if(played){
-    // 4. 2,4 giây cuối: hình clip phai về trắng, tiếng clip giữ nguyên
-    await nearEnd(2.4);
+    // 4. 1,2 giây cuối: hình clip phai về trắng, tiếng clip giữ nguyên
+    await nearEnd(1.2);
     skip.classList.remove("on");v.classList.add("fade");
     if(skipped){
       // Bỏ qua giữa chừng: bgm nối tiếp đúng đoạn nhạc đang phát, lớn dần
       Music.start(v.currentTime+SYNC,1200);v.pause();
-      await sleep(2400);
+      await sleep(1200);
     }else{
       // 5. 0,25 giây trước khi clip hết: bgm vào đúng nhịp với nhạc trong clip, nối liền không bị ngắt
       await nearEnd(.25);
@@ -1190,7 +1198,7 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
     let ci=0,i=0;
     const fast=REDUCED;
     const looped=!fast&&Sfx.startLoop(soft); // có file ghi âm tiếng gõ thì phát lặp, không thì dùng tiếng "píp"
-    const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.remove();done(chunks)};
+    const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.style.animation="none";caret.style.visibility="hidden";done(chunks)}; // giữ chỗ con trỏ (ẩn đi) để chữ không nhảy dòng khi gõ xong
     const step=()=>{
       if(g!==Gen)return; // đã chuyển frame: dừng gõ, không trả về
       const c=chunks[ci];if(!c)return finish();
@@ -1204,15 +1212,15 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
   });
 }
 
-// "Đã X năm Y tháng Z ngày" tính từ ngày đầu (dd/mm/yyyy) tới hôm nay; phần nào bằng 0 thì bỏ (chơi chưa tới 1 năm thì không ghi năm)
+// "X năm Y tháng Z ngày" tính từ ngày đầu (dd/mm/yyyy) tới hôm nay; phần nào bằng 0 thì bỏ (chơi chưa tới 1 năm thì không ghi năm). Trả "" nếu không tính được / là hôm nay
 function sinceText(dmy){
-  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy||"");if(!m)return "Đã lâu lắm";
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy||"");if(!m)return "";
   const a=new Date(+m[3],m[2]-1,+m[1]),b=new Date();b.setHours(0,0,0,0);
   let y=b.getFullYear()-a.getFullYear(),mo=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
   if(d<0){mo--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()} // mượn số ngày của tháng trước
   if(mo<0){y--;mo+=12}
   const p=[[y,"năm"],[mo,"tháng"],[d,"ngày"]].filter(([n])=>n>0).map(([n,u])=>`${n} ${u}`);
-  return p.length?`Đã ${p.join(" ")}`:"Mới hôm nay thôi";
+  return p.join(" ");
 }
 
 // Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
@@ -1226,15 +1234,16 @@ async function frame2(){Nav.at("frame2");
     {text:day,cls:"hl"},
     {text:`, ${name} đã đặt chân đến Lục Địa Ảo Ảnh!`}
   ],{scale:1.7});
-  await sleep(1800);
+  await sleep(1000);
 
-  // 2. Cả đoạn chữ mờ đi nhanh (0.7s); sau đó tiêu đề, ngày, video nền, Bobo và lời thoại hiện ra cùng lúc
+  // 2. Cả đoạn chữ mờ đi nhanh (0.45s); sau đó tiêu đề, ngày, video nền, Bobo và lời thoại hiện ra cùng lúc
   tw.classList.add("out");
-  await sleep(700);
+  await sleep(450);
   tw.hidden=true;
   head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
   big.textContent=day;
-  $("#bub2t").textContent=`${sinceText(day)}, thời gian trôi qua nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~`;
+  const ago=sinceText(day);
+  $("#bub2t").textContent=`Thời gian trôi qua nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau ${ago?`đã là ${ago} trước`:"đã lâu lắm rồi"}. Hứa là chặng đường sắp tới vẫn sẽ đi chung đó nha~`;
   const dv=$("#dreamv"),vr=+dv.dataset.rate||1;
   dv.defaultPlaybackRate=vr;dv.playbackRate=vr;dv.currentTime=0;
   dv.play().then(()=>dv.classList.add("on")).catch(()=>{});
