@@ -2005,6 +2005,73 @@ async function drawCard(s){
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 
+// Chụp nguyên màn hình đang hiển thị thành ảnh (dùng cho ảnh chia sẻ frame 2): sao chép khung #stage, gắn cứng style đang tính
+// (kể cả lớp ::before/::after, trạng thái animation lúc chụp), đổi ảnh/video/font thành dữ liệu nhúng, rồi để trình duyệt tự vẽ
+// qua SVG foreignObject → ảnh giống hệt màn hình. Bỏ các nút, thanh tiến độ, bảng chia sẻ.
+const Snap={
+  SKIP:".prog,.bk,.snd,.dock,.sheet,.toast,.wipe,.skip,.dev,.dvi,[hidden]",
+  cache:new Map(),
+  async dataURL(u){
+    const abs=new URL(u,location.href).href;if(abs.startsWith("data:"))return abs;
+    if(!this.cache.has(abs))this.cache.set(abs,fetch(abs).then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)})).catch(()=>""));
+    return this.cache.get(abs);
+  },
+  async css(cs,skipAnim){ // chép toàn bộ style đã tính; url(...) đổi thành dữ liệu nhúng
+    let t="";for(let i=0;i<cs.length;i++){const k=cs[i];if(skipAnim&&/^(animation|transition)/.test(k))continue;t+=`${k}:${cs.getPropertyValue(k)};`}
+    const urls=[...t.matchAll(/url\("?([^")]+)"?\)/g)].map(m=>m[1]);
+    for(const u of new Set(urls)){const d=await this.dataURL(u);t=t.split(u).join(d)}
+    return t+"animation:none;transition:none;";
+  },
+  async node(src,fams){
+    if(src.nodeType===3)return document.createTextNode(src.data);
+    if(src.nodeType!==1||src.matches(this.SKIP))return null;
+    const cs=getComputedStyle(src);if(cs.display==="none")return null;
+    fams.add(cs.fontFamily);
+    let el;
+    if(src.tagName==="VIDEO"||src.tagName==="CANVAS"){ // khung hình đang hiện của video / canvas → ảnh
+      el=document.createElement("img");const c=document.createElement("canvas");
+      const w=src.videoWidth||src.width,h=src.videoHeight||src.height;c.width=w;c.height=h;
+      try{c.getContext("2d").drawImage(src,0,0,w,h);el.src=c.toDataURL("image/jpeg",.92)}catch(e){}
+    }else if(src.tagName==="IMG"){el=document.createElement("img");el.src=await this.dataURL(src.currentSrc||src.src)}
+    else{el=document.createElement(/^(svg|path|circle|line|rect|polyline|g)$/i.test(src.tagName)?"span":src.tagName.toLowerCase());
+      if(src instanceof SVGElement){el=src.cloneNode(true)}}
+    el.setAttribute("style",await this.css(cs,true));
+    if(src instanceof SVGElement)return el;
+    if(src.tagName!=="IMG"&&src.tagName!=="VIDEO"&&src.tagName!=="CANVAS")
+      for(const ch of src.childNodes){const c=await this.node(ch,fams);if(c)el.append(c)}
+    for(const pe of["::before","::after"]){const p=getComputedStyle(src,pe),ct=p.content;if(!ct||ct==="none"||ct==="normal")continue;
+      const sp=document.createElement("span");sp.setAttribute("style",await this.css(p,true));
+      const m=ct.match(/^attr\(([\w-]+)\)$/);
+      sp.textContent=/^url\(/.test(ct)?"":m?(src.getAttribute(m[1])||""):ct.replace(/^["']|["']$/g,"").replace(/\\a ?/g,"\n");
+      pe==="::before"?el.prepend(sp):el.append(sp);fams.add(p.fontFamily)}
+    return el;
+  },
+  async fonts(fams){ // nhúng các font đang dùng (chỉ những họ font xuất hiện trong khung chụp)
+    const used=[...fams].join(",");let out="";
+    for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch(e){continue}
+      for(const r of rules){if(!(r instanceof CSSFontFaceRule))continue;const fam=r.style.getPropertyValue("font-family").replace(/["']/g,"").trim();
+        if(!used.includes(fam))continue;let t=r.cssText;
+        for(const m of t.matchAll(/url\("?([^")]+)"?\)/g)){const d=await this.dataURL(new URL(m[1],sh.href||location.href).href);t=t.split(m[1]).join(d)}
+        out+=t+"\n"}}
+    return out;
+  },
+  async stage(scale=3){
+    const st=$("#stage"),w=st.offsetWidth,h=st.offsetHeight,fams=new Set();
+    const root=await this.node(st,fams);root.style.transform="none";root.style.margin="0";root.style.position="relative";root.style.left="0";root.style.top="0";
+    const css=await this.fonts(fams);
+    const xml=new XMLSerializer().serializeToString(root);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px"><style>${css.replace(/</g,"\\3c ")}</style>${xml}</div></foreignObject></svg>`;
+    const img=new Image();img.decoding="sync";
+    const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); // data: (không dùng blob:) để canvas không bị khoá xuất ảnh
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+    const c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;const g=c.getContext("2d");
+    g.drawImage(img,0,0,c.width,c.height);await new Promise(r=>setTimeout(r,120));g.clearRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height); // Safari: vẽ lần 2 sau khi ảnh/font bên trong đã giải mã
+    return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("toBlob")),"image/jpeg",.92)); // JPEG: ảnh nền là video nên nhẹ hơn PNG ~5 lần
+  }
+};
+// Frame nào chia sẻ bằng ảnh chụp nguyên màn hình (thay cho thẻ vẽ riêng)
+const SNAP_KEYS=new Set(["f2"]);
+
 const Share={
   btn:$("#shr"),sheet:$("#sheet"),key:null,file:null,url:null,at:0,
   show(key){this.key=key;this.btn.classList.add("show");void this.btn.offsetWidth;this.btn.classList.add("on")},
@@ -2012,13 +2079,16 @@ const Share={
   toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(this.tt);this.tt=setTimeout(()=>el.classList.remove("on"),2000)},
   async open(){
     if(!this.key||!player)return;const key=this.key;
-    Paused=true;this.sheet.classList.add("on");
+    Paused=true;
+    const snap=SNAP_KEYS.has(key)?Snap.stage():null; // chụp ngay lúc bấm, trước khi bảng chia sẻ che lên
+    this.sheet.classList.add("on");
     const pv=$("#shpv"),ld=$("#shld");pv.removeAttribute("src");pv.style.opacity=0;ld.hidden=false;this.file=null;
     $("#shNative").hidden=true;
     try{
-      const blob=await drawCard(cardOf(key));
+      const blob=snap?await snap.catch(()=>drawCard(cardOf(key))):await drawCard(cardOf(key));
       if(this.url)URL.revokeObjectURL(this.url);this.url=URL.createObjectURL(blob);
-      this.file=new File([blob],`sach-thoi-gian-2026-${key}.png`,{type:"image/png"});
+      const ext=blob.type==="image/jpeg"?"jpg":"png";
+      this.file=new File([blob],`sach-thoi-gian-2026-${key}.${ext}`,{type:blob.type||"image/png"});
       pv.src=this.url;pv.style.opacity=1;ld.hidden=true;
       $("#shNative").hidden=!(navigator.canShare&&navigator.canShare({files:[this.file]}));
     }catch(e){ld.textContent="Chưa vẽ được ảnh, thử lại giúp Mumu nha"}
