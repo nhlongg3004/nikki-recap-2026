@@ -507,6 +507,17 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .dvb .tools button,.dvb .tools select{height:26px;padding:0 8px;border:1px solid #f3cfda;border-radius:7px;background:#fff;cursor:pointer}
 .dvb pre{white-space:pre-wrap;word-break:break-all;font:11px/1.45 ui-monospace,Consolas,monospace;background:#fbf6f7;border-radius:8px;padding:8px;margin:0}
 .dv-hl{outline:2px dashed #7a5cc7!important;outline-offset:2px}
+.dvi [data-a=fold]{display:none}
+/* Điện thoại: Inspector thành tấm trượt ở nửa dưới màn hình, có nút thu gọn; bảng DEV thu nhỏ sẵn */
+@media (max-width:600px){
+  .dvi{left:6px;right:6px;top:auto;bottom:6px;width:auto;height:48vh;border-radius:14px 14px 12px 12px;font-size:12.5px}
+  .dvi.fold{height:auto}.dvi.fold>:not(header){display:none}
+  .dvi [data-a=fold]{display:block}
+  .dvi header{padding:8px 8px 6px}
+  .dvi nav{overflow-x:auto;padding:0 8px 8px}.dvi nav button{flex:none;padding:0 10px}
+  .dvb textarea{font-size:16px}
+  .dev{right:6px;top:6px;max-height:60vh}
+}
 /* Nút quay lại: góc trên bên trái, dưới thanh tiến độ */
 .bk{position:absolute;left:10px;top:calc(20px + env(safe-area-inset-top));z-index:4;width:34px;height:34px;border:0;border-radius:50%;padding:0;
   display:grid;place-items:center;background:#ffffffb3;color:var(--c4);box-shadow:0 2px 8px #c7375c1f;cursor:pointer;
@@ -2059,7 +2070,7 @@ if(q.has("dev")){
   // ---- Giao diện Inspector ----
   const I={open:false,tab:"text"};
   const pane=document.createElement("aside");pane.className="dvi";pane.hidden=true;
-  pane.innerHTML=`<header><b>INSPECTOR</b><span></span><button type="button" data-a="exp" title="Xuất các thay đổi để đưa vào code">Xuất</button><button type="button" data-a="x" title="Đóng (I)">✕</button></header>
+  pane.innerHTML=`<header><b>INSPECTOR</b><span></span><button type="button" data-a="exp" title="Xuất các thay đổi để đưa vào code">Xuất</button><button type="button" data-a="fold" title="Thu gọn / mở rộng">▾</button><button type="button" data-a="x" title="Đóng (I)">✕</button></header>
     <nav><button data-t="text">Chữ</button><button data-t="img">Hình</button><button data-t="snd">Âm thanh</button><button data-t="anim">Animation</button><button data-t="time">Timeline</button></nav><div class="dvb"></div>`;
   document.body.append(pane);
   const body=pane.querySelector(".dvb"),hdr=pane.querySelector("header span");
@@ -2159,7 +2170,7 @@ if(q.has("dev")){
     hdr.textContent=`${DEV.find(f=>f[0]===Nav.cur)?.[1]||Nav.cur||""} · #${sec().id}`;views[I.tab]();if(I.tab!=="time")body.scrollTop=st};
   I.toggle=on=>{I.open=on??!I.open;pane.hidden=!I.open;I.draw()};
   pane.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){I.tab=b.dataset.t;body.scrollTop=0;I.draw()}};
-  pane.querySelector("header").onclick=e=>{const a=e.target.dataset.a;if(a==="x")I.toggle(false);if(a==="exp"){I.tab="exp";I.draw()}};
+  pane.querySelector("header").onclick=e=>{const a=e.target.dataset.a;if(a==="x")I.toggle(false);if(a==="fold"){const f=pane.classList.toggle("fold");e.target.textContent=f?"▴":"▾"}if(a==="exp"){I.tab="exp";I.draw()}};
   // Tự làm mới tab Hình / Âm thanh (dữ liệu thay đổi liên tục) trừ khi đang gõ vào ô
   setInterval(()=>{if(I.open&&I.tab!=="time"&&I.tab!=="exp"&&!pane.matches(":hover")&&!pane.contains(document.activeElement))I.draw()},900);
   const rnd=render;render=()=>{rnd();if(I.open&&!pane.contains(document.activeElement))setTimeout(I.draw,60)};
@@ -2167,6 +2178,7 @@ if(q.has("dev")){
   box.querySelector("[data-i]").onclick=()=>I.toggle();
   addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="i"||e.key==="I")I.toggle()});
   const fh=window.frameHome;window.frameHome=()=>{reset("frameHome");fh()};
+  if(matchMedia("(max-width:600px)").matches)box.classList.add("min"); // điện thoại: bảng DEV thu nhỏ sẵn, bấm – để mở danh sách frame
   if(q.has("insp"))I.toggle(true);
   load(inp.value).then(ok=>{if(ok)open(DEV.some(f=>f[0]===q.get("f"))?q.get("f"):"frameHome")});
 }
