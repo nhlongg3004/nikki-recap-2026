@@ -161,7 +161,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f2bg video.on{opacity:1}
 .f2 .tw,.f2head{text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff}
 /* Đoạn đánh máy */
-.tw{margin:0;padding:0 14px;text-align:center;font:600 19px/1.85 var(--f-txt);color:var(--ink);transition:opacity 1.4s var(--ease),filter 1.4s var(--ease)}
+.tw{margin:0;padding:0 14px;text-align:center;font:600 19px/1.85 var(--f-txt);color:var(--ink);transition:opacity .7s var(--ease),filter .7s var(--ease)}
 .tw .hl{font:800 20px/1 var(--f-ttl);color:var(--c2)}
 .tw .caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--c2);vertical-align:-.15em;animation:blink 1.05s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -1202,10 +1202,21 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
   });
 }
 
+// "Đã X năm Y tháng Z ngày rồi" tính từ ngày đầu (dd/mm/yyyy) tới hôm nay; phần nào bằng 0 thì bỏ (chơi chưa tới 1 năm thì không ghi năm)
+function sinceText(dmy){
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy||"");if(!m)return "Đã lâu lắm rồi";
+  const a=new Date(+m[3],m[2]-1,+m[1]),b=new Date();b.setHours(0,0,0,0);
+  let y=b.getFullYear()-a.getFullYear(),mo=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
+  if(d<0){mo--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()} // mượn số ngày của tháng trước
+  if(mo<0){y--;mo+=12}
+  const p=[[y,"năm"],[mo,"tháng"],[d,"ngày"]].filter(([n])=>n>0).map(([n,u])=>`${n} ${u}`);
+  return p.length?`Đã ${p.join(" ")} rồi`:"Mới hôm nay thôi";
+}
+
 // Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
 async function frame2(){Nav.at("frame2");
   const f2=$("#f2"),tw=$("#tw"),head=$("#f2head"),big=$("#bigdate"),npc=$("#npc2"),bub=$("#bub2"),name=player.name,day=player.first||"";
-  f2.hidden=false;Progress.set(2,22000); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
+  f2.hidden=false;Progress.set(2,9000); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
 
   // 1. Đánh máy ngay trên nền trắng, nhịp chậm rãi (scale 1.7 ≈ 40ms/chữ, dừng lâu hơn ở dấu câu)
   await typewrite(tw,[
@@ -1215,28 +1226,18 @@ async function frame2(){Nav.at("frame2");
   ],{scale:1.7});
   await sleep(1800);
 
-  // 2. Cả đoạn chữ mờ dần đi; sau đó tiêu đề và ngày hiện ra nhẹ nhàng ở đầu frame
+  // 2. Cả đoạn chữ mờ đi nhanh (0.7s); sau đó tiêu đề, ngày, video nền, Bobo và lời thoại hiện ra cùng lúc
   tw.classList.add("out");
-  await sleep(1400);
+  await sleep(700);
   tw.hidden=true;
   head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
   big.textContent=day;
-  head.classList.add("on");
-  await sleep(500);
-  big.classList.add("on");
-  await sleep(1000);
-
-  // 3. Video nền hiện dần và chạy (đúng tốc độ gốc, dừng ở khung cuối); Bobo hiện ở góc phải, hộp thoại đánh máy nhẹ
+  $("#bub2t").textContent=`${sinceText(day)}, thời gian trôi nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~`;
   const dv=$("#dreamv"),vr=+dv.dataset.rate||1;
   dv.defaultPlaybackRate=vr;dv.playbackRate=vr;dv.currentTime=0;
   dv.play().then(()=>dv.classList.add("on")).catch(()=>{});
-  await sleep(500);
-  npc.classList.add("on");
-  await sleep(1000);
-  bub.classList.add("on");
-  await sleep(500);
-  await typewrite($("#bub2t"),[{text:"Thời gian trôi nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~"}],{speed:19,soft:true});
-  await sleep(500);
+  [head,big,npc,bub].forEach(e=>e.classList.add("on"));
+  await sleep(1500);
   await hold("f2");
 
   // 4. Mờ về trắng rồi sang frame 3
