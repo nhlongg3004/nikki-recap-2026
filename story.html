@@ -70,14 +70,17 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .kicker{display:inline-block;white-space:nowrap;font:400 19px/1.2 var(--f-txt);letter-spacing:.02em;color:var(--pk2)}
 .kicker .k{display:inline-block;white-space:pre;opacity:0;animation:kin 1s var(--ease) forwards;animation-delay:calc(.7s + var(--i)*.03s)}
 @keyframes kin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.title{font:400 clamp(32px,calc(9.6*var(--vw)),46px)/1.1 var(--f-ttl);text-transform:uppercase;color:var(--pk);margin:0;white-space:nowrap}
-.year{display:inline-block;font:400 clamp(44px,calc(13*var(--vw)),58px)/1 var(--f-ttl);letter-spacing:.02em;margin:0;color:#ffc53d;
+.title{font:400 clamp(38px,calc(11.6*var(--vw)),56px)/1.1 var(--f-ttl);text-transform:uppercase;color:var(--pk);margin:0;white-space:nowrap}
+.year{display:inline-block;font:400 clamp(50px,calc(15*var(--vw)),68px)/1 var(--f-ttl);letter-spacing:.02em;margin:0;color:#ffc53d;
   background:linear-gradient(#ffd967,#ffb21f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 6px 10px #c2416a33)}
 /* background-clip:text không ăn text-shadow → viền 3 lớp vẽ bằng lớp chữ nằm dưới */
 .year{position:relative}
 .year::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-fill-color:#ffc53d;color:#ffc53d;text-shadow:var(--ring-lg)}
 @keyframes yearin{from{opacity:0;letter-spacing:.14em}to{opacity:1;letter-spacing:.02em}}
+
+/* Cánh hoa rơi trên ảnh nền frame 1 (vẽ bằng canvas, không cần ảnh) */
+.petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* Popup: vali giấy (back_1200dage.psd), nội dung nằm trong tờ giấy kẹp dây */
 .card{position:relative;align-self:center;width:min(calc(100% + 16px),420px);aspect-ratio:750/691;margin:0 -8px 0;
@@ -634,6 +637,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 <main class="stage" id="stage">
   <div class="bg" id="bg1" aria-hidden="true">
     <img src="assets/home_bg.jpg" alt="" style="object-position:50% 28%">
+    <canvas class="petals" id="petals"></canvas>
   </div>
 
   <!-- Frame 1: nhập ID nhân vật. Logo giữa trên cùng, tiêu đề + 2026 ngay trên thẻ nhập ID; tất cả hiện cùng lúc -->
@@ -833,6 +837,33 @@ Progress.init();
 // Tiêu đề 1 dòng; lớp viền ::before đọc từ data-t
 const setTitle=x=>{const t=$("#title");t.textContent=x.trim();t.dataset.t=t.textContent};
 setTitle($("#title").textContent);
+
+// Cánh hoa anh đào rơi chậm, lượn ngang và lật nhẹ trên ảnh nền frame 1; chỉ chạy khi frame 1 đang hiện
+(()=>{
+  const cv=$("#petals"),bg=$("#bg1"),ctx=cv.getContext("2d");if(!ctx)return;
+  const N=REDUCED?0:24,P=[];let W=0,H=0,raf=0,last=0;
+  const fit=()=>{const r=bg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
+  const COL=[["#ffc2d6","#ff7fa6"],["#ffd9e5","#ff9dbb"],["#fff0f5","#ffb3c9"],["#ffb8cf","#ff6996"]];
+  const spawn=(p,top)=>{p.x=Math.random()*W;p.y=top?-20-Math.random()*H*.3:Math.random()*H;p.s=8+Math.random()*8;p.vy=18+Math.random()*22;
+    p.sw=20+Math.random()*30;p.f=.4+Math.random()*.8;p.ph=Math.random()*6.28;p.r=Math.random()*6.28;p.vr=(Math.random()-.5)*1.4;
+    p.fl=Math.random()*6.28;p.vf=1.2+Math.random()*1.8;p.c=COL[Math.random()*COL.length|0];p.a=.75+Math.random()*.25;return p};
+  // Cánh anh đào: hình giọt nước có vết khuyết ở đầu
+  const petal=(p)=>{const s=p.s,g=ctx.createLinearGradient(0,-s,0,s);g.addColorStop(0,p.c[0]);g.addColorStop(1,p.c[1]);
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,s);
+    ctx.bezierCurveTo(s*.95,s*.35,s*.75,-s*.75,s*.22,-s);ctx.lineTo(0,-s*.72);ctx.lineTo(-s*.22,-s);
+    ctx.bezierCurveTo(-s*.75,-s*.75,-s*.95,s*.35,0,s);ctx.fill();ctx.strokeStyle="#ffffffb0";ctx.lineWidth=1;ctx.stroke();
+    ctx.strokeStyle="#ffffff66";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,s*.8);ctx.lineTo(0,-s*.5);ctx.stroke()};
+  const tick=t=>{raf=requestAnimationFrame(tick);if(bg.hidden||!W)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+    ctx.clearRect(0,0,W,H);
+    for(const p of P){p.ph+=p.f*dt;p.y+=p.vy*dt;p.x+=Math.sin(p.ph)*p.sw*dt+8*dt;p.r+=p.vr*dt;p.fl+=p.vf*dt;
+      if(p.y>H+20||p.x>W+30)spawn(p,true);
+      ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(Math.max(.15,Math.abs(Math.cos(p.fl))),1);petal(p);ctx.restore()}};
+  if(!N)return;
+  fit();for(let i=0;i<N;i++)P.push(spawn({},false));
+  addEventListener("resize",()=>{fit()});
+  new MutationObserver(()=>{if(bg.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){last=0;fit();raf=requestAnimationFrame(tick)}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
+  if(!bg.hidden)raf=requestAnimationFrame(tick);
+})();
 
 // Lời thoại Mumu hiện kiểu gõ chữ, nhịp chậm. first=true: câu mở đầu, Mumu không gật đầu (đang trượt lên)
 let typing;
