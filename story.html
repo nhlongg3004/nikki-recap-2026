@@ -148,7 +148,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .clip video.on{opacity:1}
 .clip video.fade{opacity:0;transition-duration:2.4s}
 /* Nút bỏ qua đặt góc trên: góc dưới của clip đã có nút "Bỏ qua" giả của giao diện game */
-.skip{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));border:0;border-radius:999px;padding:8px 14px;background:#ffffffb3;color:var(--ink);font:700 13px var(--f-txt);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s var(--ease)}
+.skip{position:absolute;right:54px;top:calc(18px + env(safe-area-inset-top));border:0;border-radius:999px;padding:8px 14px;background:#ffffffb3;color:var(--ink);font:700 13px var(--f-txt);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s var(--ease)}
 .skip.on{opacity:1;pointer-events:auto}
 .appear{animation:appear 1.4s var(--ease) both}
 @keyframes appear{from{opacity:0}}
@@ -629,6 +629,13 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   box-shadow:0 0 0 2px var(--cr) inset,0 0 0 2px #fff,0 0 0 4px var(--pkl),0 5px 0 2px #e9688e,0 9px 16px #c2416a40}
 .shr{font:400 16px var(--f-txt);color:var(--pk2);box-shadow:0 0 0 2px #fff,0 0 0 4px #ffc2d4,0 5px 0 2px #ffd6e2}
 .bk{background:#fff;color:var(--pk);box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2}
+/* Nút bật/tắt nhạc nền: góc trên bên phải, cùng kiểu nút quay lại, hiện ở mọi frame */
+.snd{position:absolute;right:10px;top:calc(20px + env(safe-area-inset-top));z-index:6;width:34px;height:34px;border:0;border-radius:50%;padding:0;cursor:pointer;
+  display:grid;place-items:center;background:#fff;color:var(--pk);box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.snd:active{transform:scale(.92)}
+.snd svg{width:18px;height:18px;grid-area:1/1}
+.snd .i-off,.snd.off .i-on{display:none}.snd.off .i-off{display:block}
+.snd.off{color:#c9a3ae}
 .prog i{background:#ff699626}.prog b{background:var(--pk)}
 .kick8,.kicke{font:400 17px/1 var(--f-ttl);letter-spacing:.1em;color:var(--pk)}
 .greet .gname{font:400 44px/1.15 var(--f-ttl);color:var(--pk);-webkit-text-stroke:0;text-shadow:var(--ring-lg)}
@@ -782,6 +789,11 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   <div class="prog" id="prog" data-total="12" role="progressbar" aria-valuemin="1"></div>
   <!-- Quay lại frame trước (hoặc chạm nửa trái màn hình) -->
   <button class="bk" id="bk" type="button" aria-label="Quay lại trang trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <!-- Bật/tắt nhạc nền (nhạc trang chủ, nhạc nền 1 & 2, tiếng clip mở đầu); nhớ lựa chọn cho lần sau -->
+  <button class="snd" id="snd" type="button" aria-label="Tắt nhạc nền" aria-pressed="false">
+    <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg>
+    <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.6"/></svg>
+  </button>
 
   <!-- Chia sẻ: nút hiện khi frame đã hiện xong số liệu; bảng chia sẻ có ảnh 9:16 vẽ riêng cho frame đó -->
   <div class="dock">
@@ -966,6 +978,22 @@ const Fit={s:1,el:document.querySelector(".stage"),
     this.s=s;this.el.style.setProperty("--s",s)}};
 Fit.run();addEventListener("resize",()=>Fit.run());
 
+// Bật/tắt nhạc nền: mỗi nguồn nhạc đi qua 1 nút "master" (0 = tắt, 1 = bật) → tắt/bật êm, không làm lệch nhịp nhạc đang chạy
+const Bgm={
+  KEY:"nikki-recap-2026-bgm-off",off:false,nodes:[],
+  init(){try{this.off=localStorage.getItem(this.KEY)==="1"}catch(e){}this.ui()},
+  master(ctx){const m=ctx.createGain();m.gain.value=this.off?0:1;m.connect(ctx.destination);this.nodes.push(m);return m},
+  set(off){
+    this.off=off;try{localStorage.setItem(this.KEY,off?"1":"0")}catch(e){}
+    this.nodes.forEach(m=>{const t=m.context.currentTime;m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(off?0:1,t+.35)});
+    const v=$("#introv");if(v&&!v.paused)v.muted=off;
+    this.ui();
+  },
+  ui(){const b=$("#snd");b.classList.toggle("off",this.off);b.setAttribute("aria-pressed",this.off);b.setAttribute("aria-label",this.off?"Bật nhạc nền":"Tắt nhạc nền")}
+};
+Bgm.init();
+$("#snd").addEventListener("click",e=>{e.stopPropagation();Bgm.set(!Bgm.off)});
+
 // Nhạc nền qua Web Audio để chỉnh âm lượng mượt trên cả iPhone (iOS không cho chỉnh volume thẻ audio)
 // Nhạc phát từ giây FROM tới hết bài, hết bài thì quay lại FROM.
 const Music={
@@ -976,8 +1004,8 @@ const Music={
     if(this.ctx||!this.el.dataset.src)return;
     try{
       const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();
-      this.gain=this.ctx.createGain();this.gain.gain.value=0;
-      this.ctx.createMediaElementSource(this.el).connect(this.gain).connect(this.ctx.destination);
+      this.gain=this.ctx.createGain();this.gain.gain.value=0;this.master=Bgm.master(this.ctx);
+      this.ctx.createMediaElementSource(this.el).connect(this.gain).connect(this.master);
       this.el.src=this.el.dataset.src;this.el.preload="auto";
       // Phát rồi dừng ngay trong lúc người chơi bấm, để máy cho phép phát nhạc về sau (iPhone)
       this.el.play().then(()=>{if(!this.started)this.el.pause()}).catch(()=>{});
@@ -986,7 +1014,7 @@ const Music={
       const e2=this.el2=$("#bgm2");
       if(e2&&e2.dataset.src){
         this.gain2=this.ctx.createGain();this.gain2.gain.value=0;
-        this.ctx.createMediaElementSource(e2).connect(this.gain2).connect(this.ctx.destination);
+        this.ctx.createMediaElementSource(e2).connect(this.gain2).connect(this.master);
         e2.src=e2.dataset.src;e2.preload="metadata";
         e2.play().then(()=>{if(!this.on2)e2.pause()}).catch(()=>{});
         e2.addEventListener("ended",()=>{e2.currentTime=0;e2.play().catch(()=>{})});
@@ -1023,7 +1051,7 @@ const HomeMusic={
   GAP:1.2,ctx:null,gain:null,node:null,buf:null,want:false,
   init(){
     if(this.ctx)return;
-    try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();this.gain=this.ctx.createGain();this.gain.gain.value=0;this.gain.connect(this.ctx.destination)}catch(e){return}
+    try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();this.gain=this.ctx.createGain();this.gain.gain.value=0;this.gain.connect(Bgm.master(this.ctx))}catch(e){return}
     fetch(this.src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(b=>{this.buf=b;if(this.want)this.play()}).catch(()=>{});
     const wake=()=>{if(this.ctx.state!=="running")this.ctx.resume().catch(()=>{})};
     ["pointerdown","touchend","keydown"].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));
@@ -1068,7 +1096,7 @@ async function startJourney(){
 
   // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
   let played=true;
-  v.currentTime=0;v.muted=false;v.volume=1;
+  v.currentTime=0;v.muted=Bgm.off;v.volume=1;
   await v.play().catch(()=>{v.muted=true;return v.play()}).catch(()=>{played=false});
   $("#greetText").innerHTML=`<span class="gname">${words(`Xin chào ${player.name},`.replace(/[<>&]/g,""),0)}</span>${words("bạn còn nhớ cuộc hành trình này đã bắt đầu thế nào không?",4)}`;
   void greet.offsetWidth;greet.classList.add("show");
