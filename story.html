@@ -171,6 +171,9 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .npc2.idle{animation:f2breathe 3.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes f2breathe{50%{transform:translateY(-4px) scaleY(1.008)}}
 /* Ngày: từng chữ số hiện lên nhẹ, sau đó thỉnh thoảng nhích lên rất khẽ lần lượt */
+.bigdate .dg{margin:0 .025em}
+.bigdate .dg.sl{margin:0 .1em}
+.bub2 .ago{font-weight:800;color:#e0a21a;text-shadow:0 1px 0 #fff3c4}
 .bigdate .dg{display:inline-block;animation:dgIn .55s var(--soft-out) both}
 @keyframes dgIn{from{opacity:0;transform:translateY(.25em)}}
 .bigdate.on .dg.pop{animation:dgPop .9s ease-in-out}
@@ -1242,7 +1245,9 @@ function sinceText(dmy){
   let y=b.getFullYear()-a.getFullYear(),mo=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
   if(d<0){mo--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()} // mượn số ngày của tháng trước
   if(mo<0){y--;mo+=12}
-  const p=[[y,"năm"],[mo,"tháng"],[d,"ngày"]].filter(([n])=>n>0).map(([n,u])=>`${n} ${u}`);
+  // luôn ghi số ngày (kể cả 0 ngày); năm/tháng bằng 0 thì bỏ (tháng vẫn ghi nếu có năm, vd "10 năm 0 tháng 5 ngày" → "10 năm 5 ngày" thì bỏ tháng)
+  if(!y&&!mo&&!d)return "";
+  const p=[[y,"năm"],[mo,"tháng"]].filter(([n])=>n>0).concat([[d,"ngày"]]).map(([n,u])=>`${n} ${u}`);
   return p.join(" ");
 }
 
@@ -1270,9 +1275,9 @@ async function frame2(){Nav.at("frame2");
   tw.hidden=true;
   head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
   // ngày: từng ký tự lăn vào lần lượt (giữ nguyên chữ để chia sẻ/đọc màn hình)
-  big.innerHTML=[...day].map((c,i)=>`<span class="dg" style="animation-delay:${.15+i*.06}s">${c.replace(/[<>&]/g,"")}</span>`).join("");big.setAttribute("aria-label",day);
+  big.innerHTML=[...day].map((c,i)=>`<span class="dg${c==="/"?" sl":""}" style="animation-delay:${.15+i*.06}s">${c.replace(/[<>&]/g,"")}</span>`).join("");big.setAttribute("aria-label",day);
   const ago=sinceText(day);
-  $("#bub2t").textContent=`Thời gian trôi qua nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau ${ago?`đã là ${ago} trước`:"đã lâu lắm rồi"}. Hứa là chặng đường sắp tới vẫn sẽ đi chung đó nha~`;
+  $("#bub2t").innerHTML=`Thời gian trôi qua nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau ${ago?`đã là <b class="ago">${ago} trước</b>`:"đã lâu lắm rồi"}. Hứa là chặng đường sắp tới vẫn sẽ đi chung đó nha~`;
   const dv=$("#dreamv"),vr=+dv.dataset.rate||1;
   dv.defaultPlaybackRate=vr;dv.playbackRate=vr;dv.currentTime=0;
   dv.play().then(()=>dv.classList.add("on")).catch(()=>{});
