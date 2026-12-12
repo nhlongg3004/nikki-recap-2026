@@ -65,13 +65,13 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 }
 .logo{width:150px;align-self:center;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 4px 10px #ff699640)}
 /* Mặt nhân vật trong ảnh nền nằm ở góc trên bên phải → tiêu đề dồn cột trái, nghiêng nhẹ như tiêu đề trong game */
-/* Tiêu đề chạy dọc sát mép trái: đọc từ cột phải sang trái (NGÔI SAO → THỜI GIAN → 2026), không đè lên mặt nhân vật ở giữa-phải ảnh nền */
-.hero{position:absolute;left:10px;top:calc(96px + env(safe-area-inset-top));writing-mode:vertical-rl}
+/* Tiêu đề nằm giữa, ngay trên hộp nhập ID: dòng "NGÔI SAO THỜI GIAN", dưới là "2026" — chừa phần trên cho mặt nhân vật trong ảnh nền */
+.hero{position:relative;align-self:center;text-align:center;margin:auto 0 2px}
 .kicker{display:inline-block;white-space:nowrap;font:400 19px/1.2 var(--f-txt);letter-spacing:.02em;color:var(--pk2)}
 .kicker .k{display:inline-block;white-space:pre;opacity:0;animation:kin 1s var(--ease) forwards;animation-delay:calc(.7s + var(--i)*.03s)}
 @keyframes kin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.title{font:400 clamp(40px,calc(12*var(--vw)),54px)/1.08 var(--f-ttl);text-transform:uppercase;color:var(--pk);margin:0;white-space:pre}
-.year{display:inline-block;font:400 clamp(44px,calc(13*var(--vw)),58px)/1 var(--f-ttl);letter-spacing:.02em;margin:0 4px 0 0;color:#ffc53d;
+.title{font:400 clamp(32px,calc(9.6*var(--vw)),46px)/1.1 var(--f-ttl);text-transform:uppercase;color:var(--pk);margin:0;white-space:nowrap}
+.year{display:inline-block;font:400 clamp(44px,calc(13*var(--vw)),58px)/1 var(--f-ttl);letter-spacing:.02em;margin:0;color:#ffc53d;
   background:linear-gradient(#ffd967,#ffb21f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 6px 10px #c2416a33)}
 /* background-clip:text không ăn text-shadow → viền 3 lớp vẽ bằng lớp chữ nằm dưới */
@@ -80,7 +80,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 @keyframes yearin{from{opacity:0;letter-spacing:.14em}to{opacity:1;letter-spacing:.02em}}
 
 /* Popup: vali giấy (back_1200dage.psd), nội dung nằm trong tờ giấy kẹp dây */
-.card{position:relative;align-self:center;width:min(calc(100% + 16px),420px);aspect-ratio:750/691;margin:auto -8px 0;
+.card{position:relative;align-self:center;width:min(calc(100% + 16px),420px);aspect-ratio:750/691;margin:0 -8px 0;
   background:url(assets/popup_box.webp) center/100% 100% no-repeat;padding:20.5% 17% 17.5% 17.5%;display:flex;flex-direction:column;justify-content:center;
   filter:drop-shadow(0 14px 22px #6d3a4a40)}
 .card .plate{position:absolute;left:50%;top:5.2%;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;padding:6px 16px 4px;
@@ -636,7 +636,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <img src="assets/home_bg.jpg" alt="" style="object-position:50% 28%">
   </div>
 
-  <!-- Frame 1: nhập ID nhân vật. Logo giữa, tiêu đề chữ dọc bên trái (tránh mặt nhân vật trong ảnh nền), thẻ nhập ID; tất cả hiện cùng lúc -->
+  <!-- Frame 1: nhập ID nhân vật. Logo giữa trên cùng, tiêu đề + 2026 ngay trên thẻ nhập ID; tất cả hiện cùng lúc -->
   <section class="frame f1" id="f1">
     <img class="logo in" src="assets/logo.png" alt="Ngôi Sao Thời Trang">
     <div class="hero in">
@@ -830,8 +830,8 @@ const Progress={
 Progress.init();
 
 // Tách chữ tiêu đề và dòng tên game để hiện lần lượt từng chữ
-// Tiêu đề 2 dòng (chữ dọc 2 cột): "Ngôi Sao" / "Thời Gian"; lớp viền ::before đọc từ data-t
-const setTitle=x=>{const t=$("#title"),sp=x.trim().split(/\s+/),h=Math.ceil(sp.length/2);t.textContent=sp.slice(0,h).join(" ")+"\n"+sp.slice(h).join(" ");t.dataset.t=t.textContent};
+// Tiêu đề 1 dòng; lớp viền ::before đọc từ data-t
+const setTitle=x=>{const t=$("#title");t.textContent=x.trim();t.dataset.t=t.textContent};
 setTitle($("#title").textContent);
 
 // Lời thoại Mumu hiện kiểu gõ chữ, nhịp chậm. first=true: câu mở đầu, Mumu không gật đầu (đang trượt lên)
@@ -2080,7 +2080,7 @@ if(q.has("dev")){
       const root=sec(),roots=[root,$(".dock")].filter(Boolean),nodes=[];
       roots.forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.data.trim()&&vis(n.parentElement)&&!n.parentElement.closest(".caret"))nodes.push(n)});
       const grp=[];
-      if(root.id==="f1")for(const id in SPLIT0)grp.push({el:$("#"+id),o:SPLIT0[id],v:$("#"+id).textContent.replace(/\n/g," "),set:v=>SPLIT[id]($("#"+id),v),note:"tiêu đề · tự chia 2 cột"});
+      if(root.id==="f1")for(const id in SPLIT0)grp.push({el:$("#"+id),o:SPLIT0[id],v:$("#"+id).textContent.replace(/\n/g," "),set:v=>SPLIT[id]($("#"+id),v),note:"tiêu đề"});
       if(root.id==="f1"||root.id==="greet")WordsLog.forEach(o=>grp.push({el:$("#greetText"),o,v:Edits[o]??o,note:"lời chào · áp dụng từ lần bấm Mở sổ tiếp theo"}));
       for(let i=nodes.length-1;i>=0;i--)if(nodes[i].parentElement.matches("#title,#greetText .w"))nodes.splice(i,1);
       hd(`${nodes.length+grp.length} đoạn chữ đang hiển thị · sửa ô bên dưới, chữ trên trang đổi ngay`);
