@@ -1245,9 +1245,8 @@ function sinceText(dmy){
   let y=b.getFullYear()-a.getFullYear(),mo=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
   if(d<0){mo--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()} // mượn số ngày của tháng trước
   if(mo<0){y--;mo+=12}
-  // luôn ghi số ngày (kể cả 0 ngày); năm/tháng bằng 0 thì bỏ (tháng vẫn ghi nếu có năm, vd "10 năm 0 tháng 5 ngày" → "10 năm 5 ngày" thì bỏ tháng)
-  if(!y&&!mo&&!d)return "";
-  const p=[[y,"năm"],[mo,"tháng"]].filter(([n])=>n>0).concat([[d,"ngày"]]).map(([n,u])=>`${n} ${u}`);
+  // phần nào bằng 0 thì bỏ, kể cả ngày (vd "10 năm 4 tháng trước")
+  const p=[[y,"năm"],[mo,"tháng"],[d,"ngày"]].filter(([n])=>n>0).map(([n,u])=>`${n} ${u}`);
   return p.join(" ");
 }
 
