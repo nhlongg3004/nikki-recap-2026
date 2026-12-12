@@ -67,7 +67,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Mặt nhân vật trong ảnh nền nằm ở góc trên bên phải → tiêu đề dồn cột trái, nghiêng nhẹ như tiêu đề trong game */
 /* Tiêu đề nằm giữa, ngay trên hộp nhập ID: dòng "NGÔI SAO THỜI GIAN", dưới là "2026" — chừa phần trên cho mặt nhân vật trong ảnh nền */
 .hero{position:relative;align-self:center;text-align:center;margin:auto 0 2px}
-.kicker{display:inline-block;white-space:nowrap;font:400 19px/1.2 var(--f-txt);letter-spacing:.02em;color:var(--pk2)}
+.kicker{display:block;white-space:nowrap;font:400 clamp(17px,calc(5.2*var(--vw)),22px)/1.2 var(--f-txt);letter-spacing:.02em;color:var(--pk2);margin-bottom:2px}
 .kicker .k{display:inline-block;white-space:pre;opacity:0;animation:kin 1s var(--ease) forwards;animation-delay:calc(.7s + var(--i)*.03s)}
 @keyframes kin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .title{font:400 clamp(38px,calc(11.6*var(--vw)),56px)/1.1 var(--f-ttl);text-transform:uppercase;color:var(--pk);margin:0;white-space:nowrap}
@@ -644,6 +644,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   <section class="frame f1" id="f1">
     <img class="logo in" src="assets/logo.png" alt="Ngôi Sao Thời Trang">
     <div class="hero in">
+      <div class="kicker stk-sm">Cùng nhìn lại hành trình của STAR</div>
       <h1 class="title olay" id="title" style="--ring:var(--ring-lg),0 10px 18px #c2416a40">Ngôi Sao Thời Gian</h1>
       <div class="year" data-t="2026">2026</div>
     </div>
