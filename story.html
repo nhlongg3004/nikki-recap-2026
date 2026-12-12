@@ -850,7 +850,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 
   <!-- Thanh tiến trình: data-total = tổng số frame dự kiến (sửa khi chốt kịch bản) -->
   <div class="prog" id="prog" data-total="12" role="progressbar" aria-valuemin="1"></div>
-  <!-- Quay lại frame trước (hoặc chạm nửa trái màn hình) -->
+  <!-- Quay lại frame trước -->
   <button class="bk" id="bk" type="button" aria-label="Quay lại trang trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <!-- Bật/tắt nhạc nền (nhạc trang chủ, nhạc nền 1 & 2, tiếng clip mở đầu); nhớ lựa chọn cho lần sau -->
   <button class="snd" id="snd" type="button" aria-label="Tắt nhạc nền" aria-pressed="false">
@@ -1337,14 +1337,13 @@ async function frame2(){Nav.at("frame2");
 // Điểm dừng cuối mỗi frame: vạch tiến độ đầy, hiện nút Chia sẻ (key = ảnh chia sẻ của frame; null = không có ảnh)
 // và nút Tiếp tục nếu còn frame sau. Bấm Tiếp tục hoặc chạm bất cứ chỗ nào trên màn hình (trừ các nút, bảng chia sẻ,
 // khung thẻ BIG đang vuốt được) để chạy tiếp → trả về true. Frame cuối (more=false) chỉ hiện Chia sẻ, trả về false.
-// Chạm nửa phải màn hình = Tiếp tục (chỉ ở điểm dừng); nửa trái = quay lại frame trước (lúc nào cũng được, xem Nav).
 function hold(key,more=true){
   Progress.fill();if(key)Share.show(key);
   if(!more)return Promise.resolve(false);
   const nx=$("#nxt"),st=$("#stage");
   nx.classList.add("show");void nx.offsetWidth;nx.classList.add("on");
   return new Promise(done=>{
-    const onTap=e=>{if(!e.target.closest(NO_TAP)&&!leftHalf(e))end()};
+    const onTap=e=>{if(!e.target.closest(NO_TAP))end()};
     const off=()=>{clearTimeout(tm);st.removeEventListener("click",onTap);nx.onclick=null;nx.classList.remove("on","show");Hold.off=null};
     const end=()=>{off();done(true)};
     nx.onclick=end;Hold.off=off; // Nav.go gọi Hold.off() để gỡ điểm dừng cũ (promise cũ bỏ đó, không trả về)
@@ -1354,9 +1353,8 @@ function hold(key,more=true){
 const Hold={off:null};
 // Các chỗ chạm không tính là chạm màn hình (nút, bảng chia sẻ, thẻ BIG đang vuốt, danh sách quiz frame 6, các ô cào frame 10)
 const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10";
-const leftHalf=e=>{const r=$("#stage").getBoundingClientRect();return e.clientX-r.left<r.width/2};
 
-// Điều hướng giữa các frame: Quay lại (nút ‹ hoặc chạm nửa trái) và Xem lại từ đầu.
+// Điều hướng giữa các frame: Quay lại (nút ‹) và Xem lại từ đầu.
 // Mỗi frame lưu sẵn HTML gốc; vào lại frame nào thì trả frame đó về HTML gốc rồi chạy lại hàm frame từ đầu.
 const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frame10:"f10",frameEnd:"fe"};
 const SNAP={};Object.values(FRAME_ID).forEach(id=>SNAP[id]=document.getElementById(id).innerHTML);
@@ -1375,7 +1373,6 @@ const Nav={cur:null,
   back(){const o=this.order(),i=o.indexOf(this.cur);if(i>0)this.go(o[i-1])}
 };
 $("#bk").onclick=()=>Nav.back();
-$("#stage").addEventListener("click",e=>{if(Nav.cur&&!Paused&&!e.target.closest(NO_TAP)&&leftHalf(e))Nav.back()});
 
 async function toWhite(){Share.hide();$("#nxt").classList.remove("on","show");const w=$("#wipe");w.className="wipe";void w.offsetWidth;w.classList.add("go-in");await sleep(1300)}
 function clearWhite(){const w=$("#wipe");w.className="wipe go-in";void w.offsetWidth;w.className="wipe go-out";setTimeout(()=>w.className="wipe",1700)}
