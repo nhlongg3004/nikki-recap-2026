@@ -592,6 +592,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Chữ số lớn */
 .bigdate,.days,.slot4 b,.w5big,.w5suit b,.sum7 b,.sum8 b,.twg .x{color:var(--pk);font-weight:400;text-shadow:var(--ring-md),0 8px 16px #c2416a33}
 .bigdate{text-shadow:var(--ring-lg),0 8px 18px #c2416a40}
+/* Frame 2: dòng "Ngày đầu … là:" chữ trắng viền hồng */
+.f2 .f2head{color:#fff;text-shadow:1.10px 0.00px 0 #ff6996,0.78px 0.78px 0 #ff6996,0.00px 1.10px 0 #ff6996,-0.78px 0.78px 0 #ff6996,-1.10px 0.00px 0 #ff6996,-0.78px -0.78px 0 #ff6996,-0.00px -1.10px 0 #ff6996,0.78px -0.78px 0 #ff6996,2.20px 0.00px 0 #ff6996,2.15px 0.44px 0 #ff6996,2.02px 0.87px 0 #ff6996,1.81px 1.26px 0 #ff6996,1.52px 1.59px 0 #ff6996,1.16px 1.87px 0 #ff6996,0.76px 2.06px 0 #ff6996,0.33px 2.17px 0 #ff6996,-0.11px 2.20px 0 #ff6996,-0.55px 2.13px 0 #ff6996,-0.97px 1.98px 0 #ff6996,-1.35px 1.74px 0 #ff6996,-1.67px 1.43px 0 #ff6996,-1.92px 1.07px 0 #ff6996,-2.10px 0.66px 0 #ff6996,-2.19px 0.22px 0 #ff6996,-2.19px -0.22px 0 #ff6996,-2.10px -0.66px 0 #ff6996,-1.92px -1.07px 0 #ff6996,-1.67px -1.43px 0 #ff6996,-1.35px -1.74px 0 #ff6996,-0.97px -1.98px 0 #ff6996,-0.55px -2.13px 0 #ff6996,-0.11px -2.20px 0 #ff6996,0.33px -2.17px 0 #ff6996,0.76px -2.06px 0 #ff6996,1.16px -1.87px 0 #ff6996,1.52px -1.59px 0 #ff6996,1.81px -1.26px 0 #ff6996,2.02px -0.87px 0 #ff6996,2.15px -0.44px 0 #ff6996,0 3px 8px #c2416a40}
 .days b{font-size:clamp(88px,calc(28*var(--vw)),118px)}
 .days span,.w5big span{font-size:32px}
 .tw .hl,.intro4 .hl{color:var(--pk2);font-weight:400}
@@ -1202,15 +1204,15 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
   });
 }
 
-// "Đã X năm Y tháng Z ngày rồi" tính từ ngày đầu (dd/mm/yyyy) tới hôm nay; phần nào bằng 0 thì bỏ (chơi chưa tới 1 năm thì không ghi năm)
+// "Đã X năm Y tháng Z ngày" tính từ ngày đầu (dd/mm/yyyy) tới hôm nay; phần nào bằng 0 thì bỏ (chơi chưa tới 1 năm thì không ghi năm)
 function sinceText(dmy){
-  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy||"");if(!m)return "Đã lâu lắm rồi";
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy||"");if(!m)return "Đã lâu lắm";
   const a=new Date(+m[3],m[2]-1,+m[1]),b=new Date();b.setHours(0,0,0,0);
   let y=b.getFullYear()-a.getFullYear(),mo=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
   if(d<0){mo--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()} // mượn số ngày của tháng trước
   if(mo<0){y--;mo+=12}
   const p=[[y,"năm"],[mo,"tháng"],[d,"ngày"]].filter(([n])=>n>0).map(([n,u])=>`${n} ${u}`);
-  return p.length?`Đã ${p.join(" ")} rồi`:"Mới hôm nay thôi";
+  return p.length?`Đã ${p.join(" ")}`:"Mới hôm nay thôi";
 }
 
 // Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
@@ -1232,7 +1234,7 @@ async function frame2(){Nav.at("frame2");
   tw.hidden=true;
   head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
   big.textContent=day;
-  $("#bub2t").textContent=`${sinceText(day)}, thời gian trôi nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~`;
+  $("#bub2t").textContent=`${sinceText(day)}, thời gian trôi qua nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau đã lâu lắm rồi. Hứa là hành trình sắp tới vẫn cứ đi chung đó nha~`;
   const dv=$("#dreamv"),vr=+dv.dataset.rate||1;
   dv.defaultPlaybackRate=vr;dv.playbackRate=vr;dv.currentTime=0;
   dv.play().then(()=>dv.classList.add("on")).catch(()=>{});
