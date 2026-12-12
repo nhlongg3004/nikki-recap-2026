@@ -62,19 +62,18 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .olay{position:relative;text-shadow:none;font-kerning:none}
 .olay span{text-shadow:none}
 .olay::before{content:attr(data-t);position:absolute;left:0;top:0;right:0;z-index:-1;white-space:pre;text-shadow:var(--ring);pointer-events:none;
-  opacity:0;animation:fadein 1.2s var(--ease) var(--od,0s) forwards}
-.logo{width:124px;align-self:flex-start;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 4px 10px #ff699640)}
+}
+.logo{width:150px;align-self:center;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 4px 10px #ff699640)}
 /* Mặt nhân vật trong ảnh nền nằm ở góc trên bên phải → tiêu đề dồn cột trái, nghiêng nhẹ như tiêu đề trong game */
-.hero{align-self:flex-start;text-align:left;margin:14px 0 0 2px;transform:rotate(-4deg);transform-origin:0 0}
+/* Tiêu đề chạy dọc sát mép trái: đọc từ cột phải sang trái (NGÔI SAO → THỜI GIAN → 2026), không đè lên mặt nhân vật ở giữa-phải ảnh nền */
+.hero{position:absolute;left:10px;top:calc(96px + env(safe-area-inset-top));writing-mode:vertical-rl}
 .kicker{display:inline-block;white-space:nowrap;font:400 19px/1.2 var(--f-txt);letter-spacing:.02em;color:var(--pk2)}
 .kicker .k{display:inline-block;white-space:pre;opacity:0;animation:kin 1s var(--ease) forwards;animation-delay:calc(.7s + var(--i)*.03s)}
 @keyframes kin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.title{font:400 clamp(46px,calc(14*var(--vw)),60px)/1.05 var(--f-ttl);text-transform:uppercase;color:var(--pk);margin:8px 0 0}
-.title .br{display:block;height:0}
-.title span{display:inline-block;opacity:0;animation:kin 1.1s var(--ease) forwards;animation-delay:calc(1.4s + var(--i)*.05s)}
-.year{display:inline-block;font:400 clamp(60px,calc(18*var(--vw)),80px)/1 var(--f-ttl);letter-spacing:.02em;margin:4px 0 0 18px;color:#ffc53d;
+.title{font:400 clamp(40px,calc(12*var(--vw)),54px)/1.08 var(--f-ttl);text-transform:uppercase;color:var(--pk);margin:0;white-space:pre}
+.year{display:inline-block;font:400 clamp(44px,calc(13*var(--vw)),58px)/1 var(--f-ttl);letter-spacing:.02em;margin:0 4px 0 0;color:#ffc53d;
   background:linear-gradient(#ffd967,#ffb21f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 6px 10px #c2416a33);opacity:0;animation:yearin 1.6s var(--soft-out) 2.3s forwards}
+  filter:drop-shadow(0 6px 10px #c2416a33)}
 /* background-clip:text không ăn text-shadow → viền 3 lớp vẽ bằng lớp chữ nằm dưới */
 .year{position:relative}
 .year::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-fill-color:#ffc53d;color:#ffc53d;text-shadow:var(--ring-lg)}
@@ -637,23 +636,20 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <img src="assets/home_bg.jpg" alt="" style="object-position:50% 28%">
   </div>
 
-  <!-- Frame 1: nhập ID nhân vật. Nhịp (~5s): ảnh nền 0s → logo 0.4s → tên game 0.7s → tiêu đề 1.4s → 2026 2.3s → thẻ 3s → Mumu 3.9s → lời thoại 4.4s -->
+  <!-- Frame 1: nhập ID nhân vật. Logo giữa, tiêu đề chữ dọc bên trái (tránh mặt nhân vật trong ảnh nền), thẻ nhập ID; tất cả hiện cùng lúc -->
   <section class="frame f1" id="f1">
-    <img class="logo in" src="assets/logo.png" alt="Ngôi Sao Thời Trang" style="--d:.4s">
-    <div class="hero">
-      <div class="kicker olay" id="kicker" style="--ring:var(--ring-sm);--od:.7s">Nikki: Ngôi Sao Thời Trang</div>
-      <h1 class="title olay" id="title" style="--ring:var(--ring-lg),0 10px 18px #c2416a40;--od:1.4s">Sách Thời Gian</h1>
+    <img class="logo in" src="assets/logo.png" alt="Ngôi Sao Thời Trang">
+    <div class="hero in">
+      <h1 class="title olay" id="title" style="--ring:var(--ring-lg),0 10px 18px #c2416a40">Ngôi Sao Thời Gian</h1>
       <div class="year" data-t="2026">2026</div>
     </div>
-    <form class="card in" id="form" style="--d:3s" novalidate>
+    <form class="card in" id="form" novalidate>
       <div class="plate stk-sm" aria-hidden="true">Nhập ID nhân vật</div>
-      <img class="mumu" id="mumu" src="assets/npc/mumu.png" alt="">
-      <div class="bub" id="bub" role="status"></div>
-      <label class="in" for="rid" style="--d:3.3s">ID nhân vật</label>
-      <input class="idbox in" id="rid" name="roleid" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="VD: 103962464" aria-describedby="msg" style="--d:3.45s">
-      <div class="msg in" id="msg" style="--d:3.6s">Xem ID trong phần thông tin nhân vật ở game</div>
-      <button class="go in" id="go" type="submit" style="--d:3.75s"><span class="lbl">Mở sổ thôi</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
-      <div class="hint in" style="--d:3.9s">ID mẫu để thử: <button type="button" class="chip" data-demo="103962464">103962464</button></div>
+      <label class="in" for="rid">ID nhân vật</label>
+      <input class="idbox in" id="rid" name="roleid" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="VD: 103962464" aria-describedby="msg">
+      <div class="msg in" id="msg">Xem ID trong phần thông tin nhân vật ở game</div>
+      <button class="go in" id="go" type="submit"><span class="lbl">Mở sổ thôi</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      <div class="hint in">ID mẫu để thử: <button type="button" class="chip" data-demo="103962464">103962464</button></div>
     </form>
   </section>
 
@@ -834,13 +830,14 @@ const Progress={
 Progress.init();
 
 // Tách chữ tiêu đề và dòng tên game để hiện lần lượt từng chữ
-const t=$("#title");t.setAttribute("aria-label",t.textContent);t.dataset.t=t.textContent.replace(" ","\n");t.innerHTML=[...t.textContent].map((c,i)=>c===" "?(i===4?`<span class="br"></span>`:" "):`<span style="--i:${i}">${c}</span>`).join("");
-const k=$("#kicker");k.setAttribute("aria-label",k.textContent);k.dataset.t=k.textContent;
-k.innerHTML=`<span aria-hidden="true">${[...k.textContent].map((c,i)=>`<span class="k" style="--i:${i}">${c}</span>`).join("")}</span>`;
+// Tiêu đề 2 dòng (chữ dọc 2 cột): "Ngôi Sao" / "Thời Gian"; lớp viền ::before đọc từ data-t
+const setTitle=x=>{const t=$("#title"),sp=x.trim().split(/\s+/),h=Math.ceil(sp.length/2);t.textContent=sp.slice(0,h).join(" ")+"\n"+sp.slice(h).join(" ");t.dataset.t=t.textContent};
+setTitle($("#title").textContent);
 
 // Lời thoại Mumu hiện kiểu gõ chữ, nhịp chậm. first=true: câu mở đầu, Mumu không gật đầu (đang trượt lên)
 let typing;
 function say(text,first){
+  if(!bub)return; // frame 1 không còn Mumu + lời thoại
   clearInterval(typing);
   if(!first){
     bub.classList.remove("swap");void bub.offsetWidth;bub.classList.add("swap");
@@ -2026,10 +2023,8 @@ if(q.has("dev")){
   const applyEdits=root=>{if(!Object.keys(Edits).length)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
     while(n=w.nextNode()){const k=n.data.trim();if(k&&Edits[k]!=null&&!Orig.has(n)){Orig.set(n,k);n.data=n.data.replace(k,Edits[k])}}};
   // Chữ tách từng ký tự / từng từ để chạy hiệu ứng (tiêu đề, dòng tên game, lời chào): sửa cả câu rồi tách lại
-  const SPLIT={title:(t,x)=>{t.setAttribute("aria-label",x);t.dataset.t=x.replace(" ","\n");const sp=x.indexOf(" ");
-      t.innerHTML=[...x].map((c,i)=>c===" "?(i===sp?`<span class="br"></span>`:" "):`<span style="--i:${i}">${c}</span>`).join("")},
-    kicker:(k,x)=>{k.setAttribute("aria-label",x);k.dataset.t=x;k.innerHTML=`<span aria-hidden="true">${[...x].map((c,i)=>`<span class="k" style="--i:${i}">${c}</span>`).join("")}</span>`}};
-  const SPLIT0={title:$("#title").getAttribute("aria-label"),kicker:$("#kicker").getAttribute("aria-label")};
+  const SPLIT={title:(t,x)=>setTitle(x)};
+  const SPLIT0={title:$("#title").textContent.replace(/\n/g," ")};
   for(const id in SPLIT0)if(Edits[SPLIT0[id]]!=null)SPLIT[id]($("#"+id),Edits[SPLIT0[id]]);
   const WordsLog=new Set(),w0=words;words=(text,start)=>{WordsLog.add(text);return w0(Edits[text]??text,start)};
   const h0=hold;hold=(...a)=>{log("hold",`Điểm dừng: chờ người xem bấm (frame chạy ${now().toFixed(1)}s)`);return h0(...a)};
@@ -2085,9 +2080,9 @@ if(q.has("dev")){
       const root=sec(),roots=[root,$(".dock")].filter(Boolean),nodes=[];
       roots.forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.data.trim()&&vis(n.parentElement)&&!n.parentElement.closest(".caret"))nodes.push(n)});
       const grp=[];
-      if(root.id==="f1")for(const id in SPLIT0)grp.push({el:$("#"+id),o:SPLIT0[id],v:$("#"+id).getAttribute("aria-label"),set:v=>SPLIT[id]($("#"+id),v),note:"tách từng ký tự để chạy hiệu ứng"});
+      if(root.id==="f1")for(const id in SPLIT0)grp.push({el:$("#"+id),o:SPLIT0[id],v:$("#"+id).textContent.replace(/\n/g," "),set:v=>SPLIT[id]($("#"+id),v),note:"tiêu đề · tự chia 2 cột"});
       if(root.id==="f1"||root.id==="greet")WordsLog.forEach(o=>grp.push({el:$("#greetText"),o,v:Edits[o]??o,note:"lời chào · áp dụng từ lần bấm Mở sổ tiếp theo"}));
-      for(let i=nodes.length-1;i>=0;i--)if(nodes[i].parentElement.matches(".k,#title span,#greetText .w"))nodes.splice(i,1);
+      for(let i=nodes.length-1;i>=0;i--)if(nodes[i].parentElement.matches("#title,#greetText .w"))nodes.splice(i,1);
       hd(`${nodes.length+grp.length} đoạn chữ đang hiển thị · sửa ô bên dưới, chữ trên trang đổi ngay`);
       grp.forEach(g=>{const d=row(`<div class="lb"><code>${esc(lab(g.el))}</code><span class="x">${g.note}</span></div><textarea rows="1"></textarea>`,g.el);
         const ta=d.querySelector("textarea");ta.value=g.v;if(Edits[g.o]!=null)ta.classList.add("chg");
