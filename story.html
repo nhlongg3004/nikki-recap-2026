@@ -79,7 +79,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .year::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-fill-color:#ffc53d;color:#ffc53d;text-shadow:var(--ring-lg)}
 @keyframes yearin{from{opacity:0;letter-spacing:.14em}to{opacity:1;letter-spacing:.02em}}
 
-/* Cánh hoa rơi trên ảnh nền frame 1 (vẽ bằng canvas, không cần ảnh) */
+/* Lá rơi trên ảnh nền frame 1 (vẽ bằng canvas, không cần ảnh) */
 .petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* Popup: vali giấy (back_1200dage.psd), nội dung nằm trong tờ giấy kẹp dây */
@@ -838,26 +838,33 @@ Progress.init();
 const setTitle=x=>{const t=$("#title");t.textContent=x.trim();t.dataset.t=t.textContent};
 setTitle($("#title").textContent);
 
-// Cánh hoa anh đào rơi chậm, lượn ngang và lật nhẹ trên ảnh nền frame 1; chỉ chạy khi frame 1 đang hiện
+// Lá rơi chậm, lượn ngang và lật nhẹ trên ảnh nền frame 1; chỉ chạy khi frame 1 đang hiện.
+// Màu lấy từ tán lá trong ảnh nền; vài lá to nhoè ở gần + lá nhỏ nét ở xa cho có chiều sâu (giống lớp cánh hoa rơi trong Hỏi đáp.psd)
 (()=>{
   const cv=$("#petals"),bg=$("#bg1"),ctx=cv.getContext("2d");if(!ctx)return;
-  const N=REDUCED?0:24,P=[];let W=0,H=0,raf=0,last=0;
+  const N=REDUCED?0:16,P=[];let W=0,H=0,raf=0,last=0;
   const fit=()=>{const r=bg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
-  const COL=[["#ffc2d6","#ff7fa6"],["#ffd9e5","#ff9dbb"],["#fff0f5","#ffb3c9"],["#ffb8cf","#ff6996"]];
-  const spawn=(p,top)=>{p.x=Math.random()*W;p.y=top?-20-Math.random()*H*.3:Math.random()*H;p.s=8+Math.random()*8;p.vy=18+Math.random()*22;
-    p.sw=20+Math.random()*30;p.f=.4+Math.random()*.8;p.ph=Math.random()*6.28;p.r=Math.random()*6.28;p.vr=(Math.random()-.5)*1.4;
-    p.fl=Math.random()*6.28;p.vf=1.2+Math.random()*1.8;p.c=COL[Math.random()*COL.length|0];p.a=.75+Math.random()*.25;return p};
-  // Cánh anh đào: hình giọt nước có vết khuyết ở đầu
-  const petal=(p)=>{const s=p.s,g=ctx.createLinearGradient(0,-s,0,s);g.addColorStop(0,p.c[0]);g.addColorStop(1,p.c[1]);
-    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,s);
-    ctx.bezierCurveTo(s*.95,s*.35,s*.75,-s*.75,s*.22,-s);ctx.lineTo(0,-s*.72);ctx.lineTo(-s*.22,-s);
-    ctx.bezierCurveTo(-s*.75,-s*.75,-s*.95,s*.35,0,s);ctx.fill();ctx.strokeStyle="#ffffffb0";ctx.lineWidth=1;ctx.stroke();
-    ctx.strokeStyle="#ffffff66";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,s*.8);ctx.lineTo(0,-s*.5);ctx.stroke()};
+  const COL=[["#d6ecb0","#86b866","#4f8a45"],["#e6f2b4","#a3c25a","#6c9438"],["#cfe6c0","#7cae74","#477e52"],["#eef0b0","#b7bf55","#7f8f34"]];
+  // Vẽ sẵn từng kiểu lá ra canvas nhỏ (có/không nhoè) rồi chỉ việc xoay + lật khi rơi → nhẹ máy
+  const sprite=(c,L,blur)=>{const pad=blur*3+4,w=L*.62+pad*2,h=L+pad*2,o=document.createElement("canvas"),d=2;o.width=w*d;o.height=h*d;
+    const g=o.getContext("2d");g.scale(d,d);g.translate(w/2,h/2);if(blur)g.filter=`blur(${blur}px)`;
+    const gr=g.createLinearGradient(-L*.3,-L/2,L*.3,L/2);gr.addColorStop(0,c[0]);gr.addColorStop(.55,c[1]);gr.addColorStop(1,c[2]);
+    g.fillStyle=gr;g.beginPath();g.moveTo(0,-L/2);g.bezierCurveTo(L*.36,-L*.28,L*.34,L*.22,0,L/2);g.bezierCurveTo(-L*.34,L*.22,-L*.36,-L*.28,0,-L/2);g.fill();
+    if(!blur){g.strokeStyle="#fffbe0aa";g.lineWidth=Math.max(.8,L/26);g.lineCap="round";g.beginPath();g.moveTo(0,L*.5);g.quadraticCurveTo(L*.04,0,0,-L*.42);g.stroke();
+      g.lineWidth=Math.max(.5,L/40);for(const k of[-.18,.02,.2]){g.beginPath();g.moveTo(L*.01,L*k);g.lineTo(L*.2,L*(k-.14));g.moveTo(L*.01,L*k);g.lineTo(-L*.2,L*(k-.14));g.stroke()}
+      g.strokeStyle=c[2];g.lineWidth=Math.max(.8,L/30);g.beginPath();g.moveTo(0,L*.5);g.lineTo(L*.03,L*.5+L*.1);g.stroke()}
+    return o};
+  const spawn=(p,top)=>{const near=Math.random()<.18,L=near?44+Math.random()*16:18+Math.random()*12;
+    p.img=sprite(COL[Math.random()*COL.length|0],L,near?3.5:0);p.L=L;
+    p.x=Math.random()*W;p.y=top?-40-Math.random()*H*.3:Math.random()*H;p.vy=(near?34:16)+Math.random()*18;
+    p.sw=22+Math.random()*34;p.f=.35+Math.random()*.7;p.ph=Math.random()*6.28;p.r=Math.random()*6.28;p.vr=(Math.random()-.5)*1.6;
+    p.fl=Math.random()*6.28;p.vf=1+Math.random()*1.6;p.a=near?.7:.85+Math.random()*.15;return p};
   const tick=t=>{raf=requestAnimationFrame(tick);if(bg.hidden||!W)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;
     ctx.clearRect(0,0,W,H);
-    for(const p of P){p.ph+=p.f*dt;p.y+=p.vy*dt;p.x+=Math.sin(p.ph)*p.sw*dt+8*dt;p.r+=p.vr*dt;p.fl+=p.vf*dt;
-      if(p.y>H+20||p.x>W+30)spawn(p,true);
-      ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(Math.max(.15,Math.abs(Math.cos(p.fl))),1);petal(p);ctx.restore()}};
+    for(const p of P){p.ph+=p.f*dt;p.y+=p.vy*dt;p.x+=Math.sin(p.ph)*p.sw*dt+10*dt;p.r+=p.vr*dt+Math.cos(p.ph)*.4*dt;p.fl+=p.vf*dt;
+      if(p.y>H+50||p.x>W+50)spawn(p,true);
+      const w=p.img.width/2,h=p.img.height/2;
+      ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(Math.max(.18,Math.abs(Math.cos(p.fl))),1);ctx.drawImage(p.img,-w/2,-h/2,w,h);ctx.restore()}};
   if(!N)return;
   fit();for(let i=0;i<N;i++)P.push(spawn({},false));
   addEventListener("resize",()=>{fit()});
