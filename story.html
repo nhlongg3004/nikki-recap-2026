@@ -1015,6 +1015,34 @@ const Music={
   }
 };
 
+// Nhạc nền frame 1 (bghome.mp3): bản gốc (design-src/bghome_original.mp3, 14:47) là 1 đoạn 73.92s lặp 12 lần → chỉ giữ 1 vòng (cắt từ vòng 2, thêm 1s mỗi đầu), lặp liền mạch bằng Web Audio
+// (vòng lặp nằm giữa file nên không lệch dù trình duyệt có bỏ phần đệm đầu file mp3 hay không).
+// Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm đầu tiên → tải sẵn, chạm vào trang là nhạc lên; bấm Bắt đầu thì nhỏ dần rồi tắt.
+const HomeMusic={
+  src:"assets/audio/bghome.mp3",VOL:.75, // .75 ≈ cùng độ lớn với nhạc nền sau clip (bài này nhỏ hơn bgm.mp3 ~2dB)
+  LOOP:[1,74.92],ctx:null,gain:null,node:null,buf:null,want:false,
+  init(){
+    if(this.ctx)return;
+    try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();this.gain=this.ctx.createGain();this.gain.gain.value=0;this.gain.connect(this.ctx.destination)}catch(e){return}
+    fetch(this.src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(b=>{this.buf=b;if(this.want)this.play()}).catch(()=>{});
+    const wake=()=>{if(this.ctx.state!=="running")this.ctx.resume().catch(()=>{})};
+    ["pointerdown","touchend","keydown"].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));
+  },
+  play(){
+    this.want=true;this.init();if(!this.buf||this.node||!this.ctx)return;
+    const n=this.node=this.ctx.createBufferSource();n.buffer=this.buf;n.loop=true;[n.loopStart,n.loopEnd]=this.LOOP;n.connect(this.gain);n.start();
+    const g=this.gain.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(this.VOL,t+1.5);
+  },
+  stop(ms=1200){
+    this.want=false;const n=this.node;if(!n)return;this.node=null;
+    const g=this.gain.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+ms/1000);
+    try{n.stop(t+ms/1000+.05)}catch(e){}
+  }
+};
+HomeMusic.play();
+// Frame 1 ẩn (bấm Bắt đầu, hoặc dev nhảy frame) → nhạc nhỏ dần rồi tắt; hiện lại (dev "Trang chủ") → phát lại từ đầu
+new MutationObserver(()=>{$("#f1").hidden?HomeMusic.stop(800):HomeMusic.play()}).observe($("#f1"),{attributes:true,attributeFilter:["hidden"]});
+
 // Chia câu thành từng từ để hiện lần lượt
 function words(text,start){return text.split(/(\s+)/).map((w,i)=>`<span class="w" style="--i:${start+i/2}">${w}</span>`).join("")}
 
@@ -1022,6 +1050,7 @@ function words(text,start){return text.split(/(\s+)/).map((w,i)=>`<span class="w
 async function startJourney(){
   const greet=$("#greet"),clip=$("#clip"),v=$("#introv"),skip=$("#skip"),w=$("#wipe");
   v.preload="auto";v.load(); // tải clip trong lúc đọc lời chào
+  HomeMusic.stop(1200); // nhạc frame 1 nhỏ dần cùng lúc màn hình mờ sang trắng
 
   let skipped=false;const skipP=new Promise(r=>skip.onclick=()=>{skipped=true;r()});
   const wait=ms=>Promise.race([sleep(ms),skipP]);
@@ -2159,6 +2188,8 @@ if(q.has("dev")){
         row(`<div class="lb"><b>${t}</b><span class="x">${st(!m.paused,m.paused?"đang dừng":"đang phát")}</span></div>
           <div><code>${esc(m.dataset.src||mname(m))}</code></div>
           <div class="lb">vị trí ${m.currentTime.toFixed(1)}s${m.duration?" / "+m.duration.toFixed(1)+"s":""}${g?` · âm lượng ${g.gain.value.toFixed(2)}`:""}${m.dataset.from?` · lặp lại từ giây ${m.dataset.from}`:""}${m.dataset.sync?` · lệch với clip ${m.dataset.sync}s`:""}${m.dataset.rate?` · tốc độ ×${m.dataset.rate}`:""}</div>`)});
+      row(`<div class="lb"><b>Nhạc trang chủ (frame 1)</b><span class="x">${st(!!HomeMusic.node&&HomeMusic.ctx.state==="running",HomeMusic.node?(HomeMusic.ctx.state==="running"?"đang phát":"chờ chạm vào trang"):"im")}</span></div><div><code>${HomeMusic.src}</code></div>
+        <div class="lb">1 vòng ${(HomeMusic.LOOP[1]-HomeMusic.LOOP[0]).toFixed(2)}s lặp liền mạch · âm lượng ${HomeMusic.gain?HomeMusic.gain.gain.value.toFixed(2):"0"} (đặt ${HomeMusic.VOL})</div>`);
       row(`<div class="lb"><b>Tiếng gõ phím</b><span class="x">${st(!!Sfx.cur,Sfx.cur?"đang phát":"im")}</span></div><div><code>${TYPE_SRC}</code></div>
         <div class="lb">Phát lặp khi chữ đang gõ (lời thoại NPC nhỏ hơn: 0.35, đoạn dẫn: 0.7). Không tải được file thì dùng tiếng “píp” tạo bằng code.</div>`);
       hd("Âm thanh đã phát trong frame này");
