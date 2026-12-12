@@ -557,11 +557,11 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Frame kết */
 .fe{background:var(--paper);align-items:center;text-align:center;padding-top:calc(min(calc(14*var(--vh)),120px) + env(safe-area-inset-top))}
 .kicke{font:800 13px/1 var(--f-ttl);letter-spacing:.16em;color:var(--c2)}
-.twe{margin:14px 0 0;padding:0 22px;font:600 19px/1.75 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:5.2em}
+.twe{position:relative;z-index:1;margin:14px 0 0;padding:0 22px;font:600 19px/1.75 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:5.2em}
 .twe .nm{font-weight:800;color:var(--c2)}
-.npce{position:absolute;left:14px;bottom:calc(150px + env(safe-area-inset-bottom));width:140px;opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease),transform .9s var(--soft-out)}
+.npce{position:absolute;left:14px;bottom:calc(118px + env(safe-area-inset-bottom));width:124px;opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease),transform .9s var(--soft-out)}
 .npce.on{opacity:1;transform:none}
-.bube{position:absolute;left:146px;right:20px;bottom:calc(236px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 18px 4px;
+.bube{position:absolute;left:132px;right:20px;bottom:calc(196px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 18px 4px;
   padding:12px 14px;text-align:left;font:600 14px/1.55 var(--f-txt);color:var(--ink);box-shadow:0 6px 16px #c7375c14;opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease),transform .7s var(--soft-out)}
 .bube.on{opacity:1;transform:none}
 .bube .who{display:block;font:800 13px/1 var(--f-ttl);color:var(--c4);margin-bottom:6px}
@@ -622,7 +622,23 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .fg{--bgi:url(assets/bg/fg-lake.webp)}
 .f9{--bgi:url(assets/bg/f9-sky.webp);--veil:radial-gradient(ellipse 95% 64% at 50% 46%,#fffaf7e0,#fffaf799 62%,#fffaf733)}
 .f10{--bgi:url(assets/bg/f10-pond.webp)}
-.fe{--bgi:url(assets/bg/fe-kv.webp);--veil:linear-gradient(#fffaf7d1 0 12%,#fffaf7e0 40%,#fffaf78c 66%,#fffaf74d)}
+.fe{--bgi:url(assets/bg/fe-sky.webp);--veil:linear-gradient(#fffaf7c7 0 10%,#fffaf7d6 34%,#fffaf700 58%)}
+/* Xe buýt trang kết: toạ độ các lớp theo khung 640×920 của PSD (đã thu nhỏ) */
+.bus{--bw:clamp(90px,calc(100*var(--vh) - 612px),200px);position:absolute;z-index:0;left:calc(50% - var(--bw)/2);bottom:calc(296px + env(safe-area-inset-bottom));width:var(--bw);aspect-ratio:640/920;pointer-events:none;opacity:0}
+.bus.on{opacity:1;animation:busIn 2.6s cubic-bezier(.22,.7,.18,1) both}
+.busb{position:absolute;inset:0;animation:busBob 3.6s ease-in-out infinite alternate}
+.bus img{position:absolute;display:block;height:auto}
+.bs-stars{left:20.16%;top:.98%;width:63.75%;-webkit-mask-image:linear-gradient(#0000 22%,#000 55%);mask-image:linear-gradient(#0000 22%,#000 55%);animation:busTw 2.4s ease-in-out infinite alternate}
+.bs-trail{left:0;top:81.41%;width:71.56%;animation:busTw 1.9s ease-in-out infinite alternate-reverse}
+.bs-body{left:10.63%;top:25.54%;width:82.03%}
+.bs-rib{left:58.59%;top:48.37%;width:39.53%;transform-origin:0 40%;animation:busRib 1.7s ease-in-out infinite alternate}
+.bs-pet{left:79.53%;top:45%;width:18.91%;animation:busPet 3s ease-in-out infinite alternate}
+@keyframes busIn{0%{opacity:0;transform:translate(-80vw,60vh) rotate(-10deg) scale(.6)}18%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes busBob{to{transform:translateY(-7px)}}
+@keyframes busTw{from{opacity:.55}to{opacity:1}}
+@keyframes busRib{to{transform:skewY(-4deg) scaleX(.95)}}
+@keyframes busPet{to{transform:translate(5px,7px);opacity:.75}}
+@media (prefers-reduced-motion:reduce){.bus.on{animation:none}.busb,.bus img{animation:none!important}}
 /* Cánh hoa rơi phía sau nội dung (z-index -1 trong frame) */
 .ffx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .f4{isolation:isolate}
@@ -820,6 +836,11 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 
   <!-- Frame kết (ai cũng xem, luôn là trang cuối): khép lại hành trình, 1 NPC ngẫu nhiên gửi lời chúc, nút Xem lại từ đầu -->
   <section class="frame fe" id="fe" hidden>
+    <!-- Xe buýt Nikki's Time Express (tách lớp từ PSD sinh nhật 10 năm): bay vào rồi lơ lửng -->
+    <div class="bus" id="bus" aria-hidden="true"><div class="busb">
+      <img class="bs-stars" src="assets/bus/stars.webp" alt=""><img class="bs-trail" src="assets/bus/trail.webp" alt="">
+      <img class="bs-body" src="assets/bus/body.webp" alt=""><img class="bs-rib" src="assets/bus/ribbon.webp" alt=""><img class="bs-pet" src="assets/bus/petals.webp" alt="">
+    </div></div>
     <div class="kicke">SÁCH THỜI GIAN 2026</div>
     <p class="twe" id="twe" aria-live="polite"></p>
     <img class="npce" id="npce" alt="">
@@ -1922,8 +1943,8 @@ const WISHES=[
 async function frameEnd(){Nav.at("frameEnd");
   const fe=$("#fe"),name=player.name,w=WISHES[Math.random()*WISHES.length|0],npc=$("#npce"),bub=$("#bube"),rp=$("#replay");
   npc.src=`assets/npc/${w.npc}.png`;npc.alt=w.who;$("#whoe").textContent=w.who;
-  fe.hidden=false;Progress.set(stepOf("frameEnd"),11000);clearWhite();
-  await sleep(1200);
+  fe.hidden=false;Progress.set(stepOf("frameEnd"),13000);clearWhite();
+  await sleep(500);$("#bus").classList.add("on");await sleep(2300);
   await typewrite($("#twe"),[{text:"Vậy là Sách Thời Gian 2026 của "},{text:name,cls:"nm"},{text:" đã lật đến trang cuối. Cảm ơn bạn đã cùng Lục Địa Ảo Ảnh đi qua một năm thật đẹp!"}],{scale:1.4});
   await sleep(700);
   npc.classList.add("on");
