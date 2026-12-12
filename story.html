@@ -158,14 +158,13 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nền frame 2: trắng lúc đánh máy; video "Quyển sách mơ ước" (giây 7–12) hiện dần và chạy khi Bobo xuất hiện, rồi dừng ở khung cuối */
 .f2bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#fff}
 .f2bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s var(--ease)}
-/* Lúc đánh máy trên nền trắng: vài đốm sáng hồng/vàng nhoè trôi chậm */
-.f2glow{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity 1s var(--ease)}
-.f2glow.off{opacity:0}
-.f2glow i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:f2blob 9s ease-in-out infinite alternate}
-.f2glow i:nth-child(1){width:62vw;height:62vw;left:-14vw;top:12%;background:#ffc6d6}
-.f2glow i:nth-child(2){width:54vw;height:54vw;right:-16vw;top:44%;background:#ffe7b0;animation-duration:11s;animation-delay:-4s}
-.f2glow i:nth-child(3){width:46vw;height:46vw;left:22vw;bottom:-10%;background:#e9d4ff;animation-duration:13s;animation-delay:-7s}
-@keyframes f2blob{to{transform:translate(8vw,-6vh) scale(1.15)}}
+/* Lúc đánh máy: nền là cảnh đồng hồ trong PV 10 năm (sc02, cắt dọc), hiện dần từ trắng rồi nhường chỗ cho video quyển sách */
+.f2bg #clockv{transition:opacity .6s var(--ease)}
+/* lớp trắng mờ ở nửa dưới để chữ đánh máy dễ đọc, không đè lên mặt Nikki trong cảnh đồng hồ */
+.cveil{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s var(--ease);
+  background:linear-gradient(180deg,#fff0 52%,#ffffffb8 70%,#ffffffe0 86%,#fff 100%)}
+#clockv.on+.cveil{opacity:1}
+.f2 .tw{margin-top:62vh}
 .f2fx{z-index:0}
 .f2 .tw{position:relative;z-index:1}
 /* Bobo nhún nhẹ lên xuống */
@@ -176,7 +175,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 @keyframes dgIn{from{opacity:0;transform:translateY(.25em)}}
 .bigdate.on .dg.pop{animation:dgPop .9s ease-in-out}
 @keyframes dgPop{45%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.f2glow i,.npc2.idle{animation:none}}
+@media (prefers-reduced-motion:reduce){.npc2.idle{animation:none}}
 .f2bg video.on{opacity:1}
 .f2 .tw,.f2head{text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff}
 /* Đoạn đánh máy */
@@ -707,8 +706,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   <section class="frame f2" id="f2" hidden>
     <div class="f2bg" aria-hidden="true">
       <!-- File được ghi ở nửa tốc độ để giữ đủ 30 khung hình/giây; data-rate="2" phát gấp đôi để về đúng tốc độ gốc (5 giây) -->
+      <video id="clockv" src="assets/video/clock.mp4" muted playsinline preload="none"></video><div class="cveil"></div>
       <video id="dreamv" src="assets/video/dream-book.mp4" data-rate="2" muted playsinline preload="none"></video></div>
-    <div class="f2glow" aria-hidden="true"><i></i><i></i><i></i></div>
     <canvas class="petals f2fx" id="f2fx" aria-hidden="true"></canvas>
     <p class="tw" id="tw" aria-live="polite"></p>
     <div class="f2top">
@@ -1126,6 +1125,7 @@ async function startJourney(){
   // Ẩn luôn ảnh nền frame 1, để lúc clip phai về trắng không bị lộ ra
   $("#f1").hidden=true;$("#bg1").hidden=true;clip.hidden=false;greet.hidden=false;w.className="wipe";
   const dv=$("#dreamv");dv.preload="auto";dv.load(); // tải sẵn nền frame 2
+  {const c=$("#clockv");c.preload="auto";c.load()} // và cảnh đồng hồ lúc gõ chữ
 
   // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
   let played=true;
@@ -1249,7 +1249,10 @@ function sinceText(dmy){
 // Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
 async function frame2(){Nav.at("frame2");
   const f2=$("#f2"),tw=$("#tw"),head=$("#f2head"),big=$("#bigdate"),npc=$("#npc2"),bub=$("#bub2"),name=player.name,day=player.first||"";
-  f2.hidden=false;$(".f2glow").classList.remove("off");npc.classList.remove("idle");
+  f2.hidden=false;npc.classList.remove("idle");
+  // Nền đồng hồ: chạy chậm lại (0.8×) cho vừa đoạn gõ chữ, hết thì đứng ở khung cuối
+  const cv=$("#clockv");cv.classList.remove("on");cv.currentTime=0;cv.playbackRate=cv.defaultPlaybackRate=.8;
+  cv.play().then(()=>cv.classList.add("on")).catch(()=>{});
   {const c=$("#f2fx");if(!c.fx){c.fx=1;makeFx(c,f2,{petals:10,bugs:0})}} // gắn vào chính canvas (chế độ dev có thể dựng lại frame)
   Progress.set(2,9000); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
 
@@ -1273,7 +1276,8 @@ async function frame2(){Nav.at("frame2");
   const dv=$("#dreamv"),vr=+dv.dataset.rate||1;
   dv.defaultPlaybackRate=vr;dv.playbackRate=vr;dv.currentTime=0;
   dv.play().then(()=>dv.classList.add("on")).catch(()=>{});
-  [head,big,npc,bub].forEach(e=>e.classList.add("on"));$(".f2glow").classList.add("off");
+  [head,big,npc,bub].forEach(e=>e.classList.add("on"));
+  cv.classList.remove("on");setTimeout(()=>{if(!cv.classList.contains("on"))cv.pause()},700);
   setTimeout(()=>npc.classList.add("idle"),1800);
   // Thỉnh thoảng các chữ số nhích lên rất khẽ lần lượt
   const g2=Gen,wave=()=>{if(g2!==Gen||f2.hidden)return;big.querySelectorAll(".dg").forEach((d,i)=>setTimeout(()=>{d.classList.remove("pop");void d.offsetWidth;d.classList.add("pop")},i*70));setTimeout(wave,6000)};
