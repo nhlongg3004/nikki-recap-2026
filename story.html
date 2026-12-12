@@ -158,6 +158,30 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nền frame 2: trắng lúc đánh máy; video "Quyển sách mơ ước" (giây 7–12) hiện dần và chạy khi Bobo xuất hiện, rồi dừng ở khung cuối */
 .f2bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#fff}
 .f2bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s var(--ease)}
+/* Video dừng ở khung cuối → cho nền zoom + trôi rất chậm để màn hình luôn "thở" */
+.f2bg.drift video{animation:f2drift 22s ease-in-out infinite alternate}
+@keyframes f2drift{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+/* Lúc đánh máy trên nền trắng: vài đốm sáng hồng/vàng nhoè trôi chậm */
+.f2glow{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity 1s var(--ease)}
+.f2glow.off{opacity:0}
+.f2glow i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:f2blob 9s ease-in-out infinite alternate}
+.f2glow i:nth-child(1){width:62vw;height:62vw;left:-14vw;top:12%;background:#ffc6d6}
+.f2glow i:nth-child(2){width:54vw;height:54vw;right:-16vw;top:44%;background:#ffe7b0;animation-duration:11s;animation-delay:-4s}
+.f2glow i:nth-child(3){width:46vw;height:46vw;left:22vw;bottom:-10%;background:#e9d4ff;animation-duration:13s;animation-delay:-7s}
+@keyframes f2blob{to{transform:translate(8vw,-6vh) scale(1.15)}}
+.f2fx{z-index:0}
+.f2 .tw{position:relative;z-index:1}
+/* Bobo thở nhẹ + hộp thoại bồng bềnh */
+.npc2.idle{animation:f2breathe 3.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes f2breathe{50%{transform:translateY(-4px) scaleY(1.008)}}
+.bub2.idle{animation:f2float 4.8s ease-in-out infinite}
+@keyframes f2float{50%{transform:translateY(-5px)}}
+/* Ngày: từng chữ số lăn vào, sau đó thỉnh thoảng có vệt sáng lướt qua */
+.bigdate .dg{display:inline-block;animation:dgIn .55s var(--soft-out) both}
+@keyframes dgIn{from{opacity:0;transform:translateY(.45em) scale(.7) rotate(-8deg)}}
+.bigdate.on .dg.pop{animation:dgPop .5s var(--ease)}
+@keyframes dgPop{40%{transform:translateY(-6px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.f2bg.drift video,.f2glow i,.npc2.idle,.bub2.idle{animation:none}}
 .f2bg video.on{opacity:1}
 .f2 .tw,.f2head{text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff}
 /* Đoạn đánh máy */
@@ -689,6 +713,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <div class="f2bg" aria-hidden="true">
       <!-- File được ghi ở nửa tốc độ để giữ đủ 30 khung hình/giây; data-rate="2" phát gấp đôi để về đúng tốc độ gốc (5 giây) -->
       <video id="dreamv" src="assets/video/dream-book.mp4" data-rate="2" muted playsinline preload="none"></video></div>
+    <div class="f2glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas class="petals f2fx" id="f2fx" aria-hidden="true"></canvas>
     <p class="tw" id="tw" aria-live="polite"></p>
     <div class="f2top">
       <div class="f2head" id="f2head"></div>
@@ -858,9 +884,10 @@ setTitle($("#title").textContent);
 
 // Bướm + cánh hoa trên ảnh nền frame 1 (sprite cắt từ KV 10 năm, assets/fx); chỉ chạy khi frame 1 đang hiện.
 // Cánh hoa rơi chậm, lượn ngang, lật nhẹ; vài cánh to nhoè ở gần cho có chiều sâu. Bướm bay lượn tự do, vỗ cánh.
-(()=>{
-  const cv=$("#petals"),bg=$("#bg1"),ctx=cv.getContext("2d");if(!ctx||REDUCED)return;
-  const NP=14,P=[],B=[];let W=0,H=0,raf=0,last=0;
+// Dùng chung: makeFx(canvas, phần tử chứa (ẩn/hiện), {petals, bugs}) — frame 1 và frame 2
+function makeFx(cv,bg,{petals:NP=14,bugs=3}={}){
+  const ctx=cv.getContext("2d");if(!ctx||REDUCED)return;
+  const P=[],B=[];let W=0,H=0,raf=0,last=0;
   const fit=()=>{const r=bg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
   const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
   // bản nhoè dựng sẵn cho cánh hoa ở gần
@@ -891,12 +918,13 @@ setTitle($("#title").textContent);
     fit();const imgs=[pt,blurred(pt,3)];
     for(let i=0;i<NP;i++)P.push(spawnP({imgs},false));
     // 3 con bướm: 1 con phát sáng, 1 chính diện, 1 nghiêng (vỗ cánh nhẹ hơn)
-    [[b1,.6,0],[b2,.5,1],[b4,.55,3]].forEach(([im,cx,i])=>B.push(spawnB({},im,cx,i)));
+    [[b1,.6,0],[b2,.5,1],[b4,.55,3]].slice(0,bugs).forEach(([im,cx,i])=>B.push(spawnB({},im,cx,i)));
     addEventListener("resize",fit);
     new MutationObserver(()=>{if(bg.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){last=0;fit();raf=requestAnimationFrame(tick)}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
     if(!bg.hidden)raf=requestAnimationFrame(tick);
   }).catch(()=>{});
-})();
+}
+makeFx($("#petals"),$("#bg1"));
 
 // Lời thoại Mumu hiện kiểu gõ chữ, nhịp chậm. first=true: câu mở đầu, Mumu không gật đầu (đang trượt lên)
 let typing;
@@ -1226,7 +1254,9 @@ function sinceText(dmy){
 // Frame 2: đánh máy câu mở → đoạn chữ mờ đi, tiêu đề + ngày tạo role hiện ra → video nền + Bobo + lời thoại
 async function frame2(){Nav.at("frame2");
   const f2=$("#f2"),tw=$("#tw"),head=$("#f2head"),big=$("#bigdate"),npc=$("#npc2"),bub=$("#bub2"),name=player.name,day=player.first||"";
-  f2.hidden=false;Progress.set(2,9000); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
+  f2.hidden=false;$(".f2glow").classList.remove("off");$(".f2bg").classList.remove("drift");npc.classList.remove("idle");bub.classList.remove("idle");
+  {const c=$("#f2fx");if(!c.fx){c.fx=1;makeFx(c,f2,{petals:10,bugs:2})}} // gắn vào chính canvas (chế độ dev có thể dựng lại frame)
+  Progress.set(2,9000); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
 
   // 1. Đánh máy ngay trên nền trắng, nhịp chậm rãi (scale 1.7 ≈ 40ms/chữ, dừng lâu hơn ở dấu câu)
   await typewrite(tw,[
@@ -1241,13 +1271,18 @@ async function frame2(){Nav.at("frame2");
   await sleep(450);
   tw.hidden=true;
   head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
-  big.textContent=day;
+  // ngày: từng ký tự lăn vào lần lượt (giữ nguyên chữ để chia sẻ/đọc màn hình)
+  big.innerHTML=[...day].map((c,i)=>`<span class="dg" style="animation-delay:${.15+i*.06}s">${c.replace(/[<>&]/g,"")}</span>`).join("");big.setAttribute("aria-label",day);
   const ago=sinceText(day);
   $("#bub2t").textContent=`Thời gian trôi qua nhanh quá, hóa ra lần đầu tiên chúng ta gặp nhau ${ago?`đã là ${ago} trước`:"đã lâu lắm rồi"}. Hứa là chặng đường sắp tới vẫn sẽ đi chung đó nha~`;
   const dv=$("#dreamv"),vr=+dv.dataset.rate||1;
   dv.defaultPlaybackRate=vr;dv.playbackRate=vr;dv.currentTime=0;
   dv.play().then(()=>dv.classList.add("on")).catch(()=>{});
-  [head,big,npc,bub].forEach(e=>e.classList.add("on"));
+  [head,big,npc,bub].forEach(e=>e.classList.add("on"));$(".f2glow").classList.add("off");
+  setTimeout(()=>{$(".f2bg").classList.add("drift");npc.classList.add("idle");bub.classList.add("idle")},1800);
+  // Thỉnh thoảng các chữ số nảy nhẹ lần lượt như sóng
+  const g2=Gen,wave=()=>{if(g2!==Gen||f2.hidden)return;big.querySelectorAll(".dg").forEach((d,i)=>setTimeout(()=>{d.classList.remove("pop");void d.offsetWidth;d.classList.add("pop")},i*55));setTimeout(wave,4200)};
+  setTimeout(wave,2600);
   await sleep(1500);
   await hold("f2");
 
