@@ -970,6 +970,7 @@ Fit.run();addEventListener("resize",()=>Fit.run());
 // Nhạc phát từ giây FROM tới hết bài, hết bài thì quay lại FROM.
 const Music={
   el:$("#bgm"),ctx:null,gain:null,started:false,
+  VOL:.6, // âm lượng nhạc nền 1 (sau clip mở đầu); 1 = nguyên bản
   get from(){return +this.el.dataset.from||0},
   unlock(){
     if(this.ctx||!this.el.dataset.src)return;
@@ -1005,7 +1006,7 @@ const Music={
     if(!this.ctx||this.started)return;this.started=true;
     if(this.ctx.state==="suspended")this.ctx.resume();
     this.el.currentTime=at;this.el.play().catch(()=>{});
-    this.gain.gain.value=0;this.to(1,fadeMs);
+    this.gain.gain.value=0;this.to(this.VOL,fadeMs);
   },
   to(vol,ms,gn=this.gain){ // tăng/giảm âm lượng tới vol trong ms mili giây
     if(!gn)return;
