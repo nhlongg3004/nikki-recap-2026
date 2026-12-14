@@ -1221,11 +1221,14 @@ async function startJourney(){
 
   // 1b. Màn hình chờ: clip mở đầu đã tải đủ trong lúc mờ sang trắng (vd mở lại lần 2, đã có sẵn trong máy) thì bỏ qua;
   // chưa đủ thì hiện ít nhất 3,5 giây, chờ thêm đến khi clip tải xong, tối đa 8 giây
-  if(v.readyState<4){
+  // (dev: nút "Thử màn chờ" đặt DevSlowLoad = số ms giả lập clip chưa tải xong)
+  const slow=window.DevSlowLoad||0,tS=performance.now();window.DevSlowLoad=0;
+  const ready=()=>v.readyState>=4&&performance.now()-tS>=slow;
+  if(!ready()){
     const ld=$("#load");ld.hidden=false;void ld.offsetWidth;ld.classList.add("on");
     const t0=performance.now();
     await sleep(3500);
-    while(v.readyState<4&&performance.now()-t0<8000)await sleep(150);
+    while(!ready()&&performance.now()-t0<8000)await sleep(150);
     ld.classList.remove("on");await sleep(500);ld.hidden=true;
   }
 
@@ -2366,6 +2369,7 @@ if(q.has("dev")){
     <form class="dvid"><input inputmode="numeric" placeholder="ID nhân vật" aria-label="ID nhân vật"><button>Tải</button></form>
     <ol class="dvl"></ol>
     <div class="dvn"><button type="button" data-a="prev">‹ Trước</button><button type="button" data-a="again" title="Chạy lại frame này">↻</button><button type="button" data-a="next">Sau ›</button></div>
+    <div class="dvn"><button type="button" data-a="slow" title="Chạy lại từ trang chủ, giả lập mạng chậm: clip mở đầu 5 giây mới tải xong">Thử màn chờ (mạng chậm)</button></div>
     <label class="dvs">Tốc độ <select><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option></select></label>
     <p class="dvk">← → chuyển frame · 1–9, 0 chọn frame · D thu gọn · I inspector</p>`;
   document.body.append(box);
@@ -2397,7 +2401,8 @@ if(q.has("dev")){
   const at=Nav.at.bind(Nav);Nav.at=n=>{at(n);render()};
   box.querySelector(".dvid").onsubmit=async e=>{e.preventDefault();if(await load(inp.value))open(Nav.cur||"frame2")};
   box.querySelector(".dvm").onclick=()=>box.classList.toggle("min");
-  box.querySelector(".dvn").onclick=e=>{const a=e.target.dataset.a;if(a==="prev")step(-1);else if(a==="next")step(1);else if(a==="again"&&Nav.cur)open(Nav.cur)};
+  box.querySelectorAll(".dvn").forEach(d=>d.onclick=e=>{const a=e.target.dataset.a;if(a==="prev")step(-1);else if(a==="next")step(1);else if(a==="again"&&Nav.cur)open(Nav.cur);
+    else if(a==="slow"){open("frameHome");window.DevSlowLoad=5000;$("#form").requestSubmit()}});
   sel.onchange=()=>{Speed=+sel.value};
   addEventListener("keydown",e=>{
     if(e.target.closest("input,select,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;
