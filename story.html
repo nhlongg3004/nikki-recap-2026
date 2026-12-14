@@ -460,7 +460,13 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .tab10[aria-selected="true"]{background:var(--pk);border-color:var(--pk);color:#fff;box-shadow:0 3px 0 #e9688e}
 .sec10{display:flex;width:100%;max-width:360px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}
 .sec10::-webkit-scrollbar{display:none}
-.pg10{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:12px 10px 8px;box-sizing:border-box}
+.pg10{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:12px 10px 8px;box-sizing:border-box;max-height:calc(100*var(--vh) - 290px);overflow-y:auto;scrollbar-width:none}
+.pg10::-webkit-scrollbar{display:none}
+/* Trang nhiều dòng (≥5): chữ nhỏ lại một chút cho vừa */
+.pg10.many .notes10{gap:11px}
+.pg10.many .nt{padding:9px 12px;font-size:14px;line-height:1.42}
+.pg10.many .nt .ic{width:34px;height:34px;font-size:17px}
+.pg10.many .nt b{font-size:17px}
 .pg10 .notes10{max-width:none;margin-top:0;gap:14px}
 .f10 .hint10{margin:4px 0 0}
 .hint10{margin:12px 0 0;font:600 12px/1.4 var(--f-txt);color:var(--soft);opacity:0;transition:opacity .8s var(--ease)}
@@ -1862,7 +1868,10 @@ function funNotes(){
   if(v&&v.n)notes.push({k:"vote",ic:"💗",html:`Trong năm 2026 bạn đã bình chọn <b>${fmtN(v.n)}</b> lượt`});
   const c=fun.contest;
   if(c&&c.joins)notes.push({k:"cjoin",ic:"👗",html:`Năm 2026, bạn đã tham gia phối đồ Khu Bình Chọn <b>${fmtN(c.joins)}</b> lần`});
-  if(c&&c.rank)notes.push({k:"crank",ic:"🥇",html:`Năm 2026, xếp hạng tổng kết Khu Bình Chọn cao nhất của bạn là <b>${c.rank<1000?"hạng "+fmtN(c.rank):"Top "+(c.pct||Math.min(99,Math.max(1,Math.ceil(c.rank*100/c.total))))+"%"}</b>, vào ngày <b>${c.day}</b>, số điểm <b>${fmtN(c.score)}</b>, chủ đề <b>${String(c.theme).replace(/[&<>]/g,"")}</b>`});
+  // Hạng game: 1–999 hiện số, từ 1000 hiện Top X%
+  const crk=(r,pct,tot)=>r<1000?"hạng "+fmtN(r):"Top "+(pct||Math.min(99,Math.max(1,Math.ceil(r*100/tot))))+"%",cth=t=>String(t).replace(/[&<>]/g,"");
+  if(c&&c.prank)notes.push({k:"cpeak",ic:"🌟",html:`Hạng Khu Bình Chọn cao nhất bạn từng đạt được là <b>${crk(c.prank,c.ppct,c.ptotal)}</b>, ở chủ đề <b>${cth(c.ptheme)}</b> vào ngày <b>${c.pday}</b>`});
+  if(c&&c.rank)notes.push({k:"crank",ic:"🥇",html:`Hạng Khu Bình Chọn cuối mùa giải cao nhất của bạn là <b>${crk(c.rank,c.pct,c.total)}</b>, ở chủ đề <b>${cth(c.theme)}</b> vào ngày <b>${c.day}</b>`});
   if(v&&v.box)notes.push({k:"box",ic:"🎁",html:`Trong năm 2026 bạn đã đập hộp Khu Bình Chọn <b>${fmtN(v.box)}</b> lần`});
   if(fun.lostBox)notes.push({k:"lostbox",ic:"📦",html:`Năm 2026 bạn đã mở Hộp Thất Lạc <b>${fmtN(fun.lostBox)}</b> lần`});
   const vp=fun.vip;if(vp&&vp.exp)notes.push({k:"vip",ic:"👑",html:`Năm 2026 bạn đã tích lũy <b>${fmtN(vp.exp)}</b> EXP VIP`+(vp.lv1>vp.lv0?(vp.lv0?`, tăng từ <b>VIP ${vp.lv0}</b> lên <b>VIP ${vp.lv1}</b>`:`, đạt <b>VIP ${vp.lv1}</b>`):"")});
@@ -1878,9 +1887,9 @@ function funNotes(){
 }
 // Các mục của frame Điều thú vị (mỗi mục một trang vuốt ngang); mục không có dòng nào thì bỏ
 const FUN_SEC=[
-  {ic:"🏆",t:"Khu Thi Đấu",keys:["arena","broken"]},
-  {ic:"👗",t:"Khu Bình Chọn",keys:["vote","cjoin","crank","box"]},
-  {ic:"👑",t:"Góc nhỏ Phú Bà",keys:["vip"]},
+  {ic:"🏆",t:"Khu Thi Đấu",tab:"Thi Đấu",keys:["arena","broken"]},
+  {ic:"👗",t:"Khu Bình Chọn",tab:"Bình Chọn",keys:["cjoin","cpeak","crank","vote","box"]},
+  {ic:"👑",t:"Góc nhỏ Phú Bà",tab:"Phú Bà",keys:["vip"]},
   {ic:"🏡",t:"Hội Stylist",keys:["guild","gfight"]},
   {ic:"✨",t:"Fun Facts",keys:["kc","lostbox","rename"]}];
 function funSections(){const ns=funNotes();return FUN_SEC.map((x,i)=>({...x,notes:ns.filter(n=>n.sec===i)})).filter(x=>x.notes.length)}
@@ -1960,9 +1969,9 @@ async function frame10(){Nav.at("frame10");
   const pick=i=>{[...tabs.children].forEach((t,j)=>{t.setAttribute("aria-selected",j===i);});
 };
   const pages=secs.map((x,i)=>{
-    const t=document.createElement("button");t.type="button";t.className="tab10";t.setAttribute("role","tab");t.innerHTML=`<span aria-hidden="true">${x.ic}</span>${x.t}`;
+    const t=document.createElement("button");t.type="button";t.className="tab10";t.setAttribute("role","tab");t.innerHTML=`<span aria-hidden="true">${x.ic}</span>${x.tab||x.t}`;t.setAttribute("aria-label",x.t);
     t.onclick=()=>wrap.scrollTo({left:i*wrap.clientWidth,behavior:"smooth"});tabs.append(t);
-    const pg=document.createElement("section");pg.className="pg10";pg.setAttribute("aria-label",x.t);
+    const pg=document.createElement("section");pg.className="pg10"+(x.notes.length>=5?" many":"");pg.setAttribute("aria-label",x.t);
     pg.innerHTML=`<div class="notes10"></div>`;wrap.append(pg);return pg});
   if(secs.length<2){tabs.hidden=true}
   let cur=0;pick(0);setHint();hint.classList.add("on");
