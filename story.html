@@ -428,6 +428,14 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .nt.off .tx{filter:blur(5px);opacity:.55;user-select:none}
 .nt.off .ic{opacity:.4}
 .nt.off .eye{color:var(--c2)}
+/* Nhiều dòng (>6): thu gọn để vừa một màn hình */
+.notes10.dense{gap:7px;margin-top:4px}
+.notes10.dense .nt{padding:7px 10px;gap:9px;border-radius:12px}
+.notes10.dense .nt .ic{width:30px;height:30px;font-size:15px}
+.notes10.dense .nt .tx{font-size:13px;line-height:1.38}
+.notes10.dense .nt b{font-size:15px}
+.f10:has(.notes10.dense) .tw10{min-height:0;font-size:17px;line-height:1.5}
+.f10:has(.notes10.dense) .hint10{margin-top:8px}
 .hint10{margin:12px 0 0;font:600 12px/1.4 var(--f-txt);color:var(--soft);opacity:0;transition:opacity .8s var(--ease)}
 .hint10.on{opacity:1}
 /* Lớp phủ cào */
@@ -1799,21 +1807,30 @@ async function frame9(){Nav.at("frame9");
   await toWhite();f9.hidden=true;goNext("frame9");
 }
 
-// Frame 10: những điều thú vị. player.fun = {kcDay,kcMax, arena:{wins,longest,broken}, vote:{n,box}, renames, guild}
+// Frame 10: những điều thú vị. player.fun = {kcDay,kcMax, arena:{wins,longest,broken}, vote:{n,box}, contest:{joins,rank,day,score,theme}, renames, guild}
+//  - contest: Khu Bình Chọn (contestpraiseflow). joins = số lần phối đồ 2026; rank/day/score/theme = hạng tổng kết cao nhất,
+//    ngày kết thúc kỳ đó (dd/mm/yyyy), điểm bộ đang dự thi lúc kết thúc kỳ, tên chủ đề kỳ
+//    Như trong game: hạng 1–999 hiện số, từ 1000 trở đi hiện "Top pct%" (pct = ceil(hạng/total×100), 1–99)
 //  - renames: số lần đổi tên trong 2026 (snapshot, mỗi ngày tính tối đa 1 lần); chỉ có khi > 0
 //  - Mỗi dòng có nút con mắt để ẩn: dòng đã ẩn bị làm mờ trên màn hình và không đưa vào ảnh chia sẻ
 //  - vote: Khu Bình Chọn (moneyflow reason 17, điểm money_type 37): n = số lượt bình chọn (+1 điểm), box = số lần đập hộp (−10 điểm)
 //  - arena: Khu Thi Đấu (roundflow battle_type 1, result 0 = thắng); broken = số lần chuỗi thắng ≥2 trận bị ngắt bởi một trận thua
-//  - guild: tên hội nếu từ 12/2025 tới nay chỉ ở đúng một hội (không đổi hội cả năm), không thì null
+//  - guild: tên hội mới nhất (vẫn còn ở hội, có hoạt động hội tháng 12); gdays = số ngày 2026 ở hội đó (365 = trọn năm).
+//    Trọn năm → "trọn 365 ngày"; đổi hội trong năm → "đã đồng hành cùng Hội A X ngày…". Rời hội / không có hội → null
 function funNotes(){
   const fun=player.fun||{},a=fun.arena,v=fun.vote,notes=[];
   if(fun.kcDay)notes.push({k:"kc",ic:"💎",html:`Ngày <b>${fun.kcDay.slice(0,5)}</b> là ngày bạn tiêu nhiều Kim Cương nhất năm: <b>${fmtN(fun.kcMax)}</b> Kim Cương`});
   if(a&&a.wins)notes.push({k:"arena",ic:"🏆",html:`Năm 2026 bạn đã thắng <b>${fmtN(a.wins)}</b> trận Khu Thi Đấu, chuỗi thắng dài nhất <b>${fmtN(a.longest)}</b> trận`});
   if(a&&a.broken)notes.push({k:"broken",ic:"💔",html:`Nhưng cũng có <b>${fmtN(a.broken)}</b> lần lỡ mất chuỗi thắng ở Khu Thi Đấu~`});
   if(v&&v.n)notes.push({k:"vote",ic:"💗",html:`Trong năm 2026 bạn đã bình chọn <b>${fmtN(v.n)}</b> lượt`});
+  const c=fun.contest;
+  if(c&&c.joins)notes.push({k:"cjoin",ic:"👗",html:`Năm 2026, bạn đã tham gia phối đồ Khu Bình Chọn <b>${fmtN(c.joins)}</b> lần`});
+  if(c&&c.rank)notes.push({k:"crank",ic:"🥇",html:`Năm 2026, xếp hạng tổng kết Khu Bình Chọn cao nhất của bạn là <b>${c.rank<1000?"hạng "+fmtN(c.rank):"Top "+(c.pct||Math.min(99,Math.max(1,Math.ceil(c.rank*100/c.total))))+"%"}</b>, vào ngày <b>${c.day}</b>, số điểm <b>${fmtN(c.score)}</b>, chủ đề <b>${String(c.theme).replace(/[&<>]/g,"")}</b>`});
   if(v&&v.box)notes.push({k:"box",ic:"🎁",html:`Trong năm 2026 bạn đã đập hộp Khu Bình Chọn <b>${fmtN(v.box)}</b> lần`});
   if(fun.renames)notes.push({k:"rename",ic:"📝",html:`Năm 2026 bạn đã đổi tên <b>${fmtN(fun.renames)}</b> lần`});
-  if(fun.guild)notes.push({k:"guild",ic:"🏡",html:`Đồng hành cùng hội <span class="gn"></span> trọn <b>365</b> ngày năm 2026`,guild:fun.guild});
+  if(fun.guild)notes.push({k:"guild",ic:"🏡",guild:fun.guild,html:!fun.gdays||fun.gdays>=365
+    ?`Đồng hành cùng hội <span class="gn"></span> trọn <b>365</b> ngày năm 2026`
+    :`Bạn đã đồng hành cùng Hội <span class="gn"></span> <b>${fmtN(fun.gdays)}</b> ngày trong năm 2026, tiếp tục đồng hành cùng nhau trong năm 2027 nhen~`});
   return notes;
 }
 const NoteHidden=new Set();
@@ -1846,7 +1863,7 @@ function scratch(el,onOpen){
 }
 async function frame10(){Nav.at("frame10");
   const f10=$("#f10"),box=$("#notes10"),notes=funNotes(),hint=$("#hint10");hint.classList.remove("on");
-  box.innerHTML="";$("#tw10").textContent="";
+  box.innerHTML="";$("#tw10").textContent="";box.classList.toggle("dense",notes.length>6);
   // Còn dòng chưa cào → nhắc cào; mở hết → nhắc nút ẩn
   const setHint=()=>{hint.textContent=notes.every(n=>NoteOpen.has(n.k))?"Chạm vào con mắt để ẩn dòng bạn không muốn chia sẻ":"Lấy tay cào từng ô để mở điều thú vị nhé ✦"};
   f10.hidden=false;Progress.set(stepOf("frame10"),4000+400*notes.length);clearWhite();
