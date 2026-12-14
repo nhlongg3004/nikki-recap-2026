@@ -138,6 +138,11 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .scene{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center}
 .scene[hidden]{display:none}
 .greet{background:transparent}
+/* Màn hình chờ sau khi nhập ID: gif nằm giữa nền trắng trong lúc tải clip mở đầu và video các frame đầu */
+.load{flex-direction:column;gap:6px;opacity:0;transition:opacity .5s var(--ease)}
+.load.on{opacity:1}
+.load img{width:190px;height:190px}
+.load p{margin:0;font:600 15px/1.5 var(--f-txt);color:var(--ink);opacity:.75}
 .greet p{margin:0;padding:0 34px;text-align:center;font:600 20px/1.7 var(--f-txt);color:var(--ink);transition:filter 1.6s var(--ease),opacity 1.6s var(--ease),transform 1.6s var(--ease)}
 .greet .gname{display:block;font:400 42px/1.2 var(--f-ttl);color:var(--c4);-webkit-text-stroke:1.2px currentColor;paint-order:stroke fill;margin-bottom:10px}
 /* Từng từ hiện dần từ mờ sang rõ, rồi cả câu nhoè đi */
@@ -773,6 +778,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 
   <!-- Lời chào: nằm trên clip (nền trong suốt, clip đang ẩn hình nên thấy nền trắng), rồi nhoè đi -->
   <section class="scene greet" id="greet" hidden aria-live="polite"><p id="greetText"></p></section>
+  <section class="scene load" id="load" hidden aria-live="polite"><img src="assets/loading.gif" alt=""><p>Đang mở Sách Thời Gian…</p></section>
   <button class="skip" id="skip" type="button">Bỏ qua ›</button>
   <!-- Nhạc nền: cùng bài với nhạc trong clip mở đầu. data-sync = độ lệch đo được (giây t của clip = giây t+12.804 của bgm),
        nên khi clip hết (13.39s) bgm nối tiếp ở ~26.19s. Hết bài thì lặp lại từ data-from. -->
@@ -1212,6 +1218,13 @@ async function startJourney(){
   $("#f1").hidden=true;$("#bg1").hidden=true;clip.hidden=false;greet.hidden=false;w.className="wipe";
   const dv=$("#dreamv");dv.preload="auto";dv.load(); // tải sẵn nền frame 2
   {const c=$("#clockv");c.preload="auto";c.load()} // và cảnh đồng hồ lúc gõ chữ
+
+  // 1b. Màn hình chờ: ít nhất 3,5 giây; nếu clip mở đầu chưa tải đủ thì chờ thêm, tối đa 8 giây
+  const ld=$("#load");ld.hidden=false;void ld.offsetWidth;ld.classList.add("on");
+  const t0=performance.now();
+  await sleep(3500);
+  while(v.readyState<4&&performance.now()-t0<8000)await sleep(150);
+  ld.classList.remove("on");await sleep(500);ld.hidden=true;
 
   // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
   let played=true,stuck=false;
@@ -2369,12 +2382,12 @@ if(q.has("dev")){
     if(!p){info.textContent="không thấy ID "+id;return false}
     player={id,...p,frames:fr[id]||null};NoteOpen.clear();NoteHidden.clear();
     Progress.el.dataset.total=stepOf(null);Progress.init();
-    ["#f1","#bg1","#clip","#greet"].forEach(s=>$(s).hidden=true);
+    ["#f1","#bg1","#clip","#greet","#load"].forEach(s=>$(s).hidden=true);
     render();return true;
   };
   const open=n=>{if(!player&&n!=="frameHome")return;if(n!=="frameHome")["#f1","#bg1"].forEach(s=>$(s).hidden=true);Nav.go(n);render()};
   // Trang chủ: hiện lại màn nhập ID (frame 1); bấm Mở sổ sẽ chạy đúng luồng thật (lời chào, clip mở đầu, frame 2…)
-  window.frameHome=()=>{Nav.cur="frameHome";["#clip","#greet"].forEach(s=>$(s).hidden=true);$("#f1").hidden=false;$("#bg1").hidden=false;
+  window.frameHome=()=>{Nav.cur="frameHome";["#clip","#greet","#load"].forEach(s=>$(s).hidden=true);$("#f1").hidden=false;$("#bg1").hidden=false;
     Progress.el.classList.remove("on");$("#bk").classList.remove("on");rid.value=player?player.id:inp.value;render()};
   const step=d=>{if(!player)return;const i=DEV.findIndex(f=>f[0]===Nav.cur);
     for(let j=i+d;j>=0&&j<DEV.length;j+=d)if(has(DEV[j][0]))return open(DEV[j][0])};
