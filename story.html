@@ -1811,6 +1811,7 @@ async function frame9(){Nav.at("frame9");
 //  - contest: Khu Bình Chọn (contestpraiseflow). joins = số lần phối đồ 2026; rank/day/score/theme = hạng tổng kết cao nhất,
 //    ngày kết thúc kỳ đó (dd/mm/yyyy), điểm bộ đang dự thi lúc kết thúc kỳ, tên chủ đề kỳ
 //    Như trong game: hạng 1–999 hiện số, từ 1000 trở đi hiện "Top pct%" (pct = ceil(hạng/total×100), 1–99)
+//  - lostBox: số lần mở Hộp Thất Lạc 2026 (moneyflow reason 51, money_type 36, mỗi lần trừ 100 điểm)
 //  - renames: số lần đổi tên trong 2026 (snapshot, mỗi ngày tính tối đa 1 lần); chỉ có khi > 0
 //  - Mỗi dòng có nút con mắt để ẩn: dòng đã ẩn bị làm mờ trên màn hình và không đưa vào ảnh chia sẻ
 //  - vote: Khu Bình Chọn (moneyflow reason 17, điểm money_type 37): n = số lượt bình chọn (+1 điểm), box = số lần đập hộp (−10 điểm)
@@ -1827,6 +1828,7 @@ function funNotes(){
   if(c&&c.joins)notes.push({k:"cjoin",ic:"👗",html:`Năm 2026, bạn đã tham gia phối đồ Khu Bình Chọn <b>${fmtN(c.joins)}</b> lần`});
   if(c&&c.rank)notes.push({k:"crank",ic:"🥇",html:`Năm 2026, xếp hạng tổng kết Khu Bình Chọn cao nhất của bạn là <b>${c.rank<1000?"hạng "+fmtN(c.rank):"Top "+(c.pct||Math.min(99,Math.max(1,Math.ceil(c.rank*100/c.total))))+"%"}</b>, vào ngày <b>${c.day}</b>, số điểm <b>${fmtN(c.score)}</b>, chủ đề <b>${String(c.theme).replace(/[&<>]/g,"")}</b>`});
   if(v&&v.box)notes.push({k:"box",ic:"🎁",html:`Trong năm 2026 bạn đã đập hộp Khu Bình Chọn <b>${fmtN(v.box)}</b> lần`});
+  if(fun.lostBox)notes.push({k:"lostbox",ic:"📦",html:`Năm 2026 bạn đã mở Hộp Thất Lạc <b>${fmtN(fun.lostBox)}</b> lần`});
   if(fun.renames)notes.push({k:"rename",ic:"📝",html:`Năm 2026 bạn đã đổi tên <b>${fmtN(fun.renames)}</b> lần`});
   if(fun.guild)notes.push({k:"guild",ic:"🏡",guild:fun.guild,html:!fun.gdays||fun.gdays>=365
     ?`Đồng hành cùng hội <span class="gn"></span> trọn <b>365</b> ngày năm 2026`
