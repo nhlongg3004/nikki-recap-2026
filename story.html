@@ -1214,9 +1214,12 @@ async function startJourney(){
   {const c=$("#clockv");c.preload="auto";c.load()} // và cảnh đồng hồ lúc gõ chữ
 
   // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
-  let played=true;
+  let played=true,stuck=false;
   v.currentTime=0;v.muted=Bgm.off;v.volume=1;
-  await v.play().catch(()=>{v.muted=true;return v.play()}).catch(()=>{played=false});
+  // play() có thể treo mãi (mạng chậm, trình duyệt trong app chặn phát) → chờ tối đa 4 giây, không được thì bỏ clip
+  const pl=v.play().catch(()=>{v.muted=true;return v.play()});
+  await Promise.race([pl,sleep(4000).then(()=>Promise.reject())]).catch(()=>{played=false;v.pause()});
+  pl.then(()=>{if(!played)v.pause()},()=>{});
   $("#greetText").innerHTML=`<span class="gname">${words(`Xin chào ${player.name},`.replace(/[<>&]/g,""),0)}</span>${words("bạn còn nhớ cuộc hành trình này đã bắt đầu thế nào không?",4)}`;
   void greet.offsetWidth;greet.classList.add("show");
   setTimeout(()=>skip.classList.add("on"),1500);
@@ -1231,13 +1234,23 @@ async function startJourney(){
   // Nhạc trong clip chính là bgm.mp3 lệch SYNC giây (đo bằng so dạng sóng): giây t của clip = giây t+SYNC của bgm
   const SYNC=+$("#bgm").dataset.sync||0;
   // Kiểm tra bằng setTimeout (không dùng requestAnimationFrame vì nó ngừng chạy khi trang bị che/ẩn)
-  const nearEnd=s=>new Promise(r=>{const chk=()=>{if(skipped||v.ended||v.duration-v.currentTime<=s)return r();setTimeout(chk,20)};chk()});
+  // Có cơ chế gỡ kẹt: clip bị dừng (chuyển app, cuộc gọi, tiết kiệm pin) thì thử phát lại;
+  // thời gian clip không nhích trong 4 giây (mạng chậm, lỗi giải mã) hoặc clip báo lỗi → coi như bấm Bỏ qua
+  let lastT=-1,lastMove=performance.now(),retry=0;
+  v.addEventListener("error",()=>{stuck=true},{once:true});
+  const nearEnd=s=>new Promise(r=>{const chk=()=>{
+    if(skipped||stuck||v.ended||v.duration-v.currentTime<=s)return r();
+    const now=performance.now();
+    if(v.currentTime!==lastT){lastT=v.currentTime;lastMove=now}
+    else if(now-lastMove>4000){stuck=true;return r()}
+    if(v.paused&&now-retry>1000){retry=now;v.play().catch(()=>{})}
+    setTimeout(chk,20)};chk()});
   if(played){
     // 4. 1,2 giây cuối: hình clip phai về trắng, tiếng clip giữ nguyên
     await nearEnd(1.2);
     skip.classList.remove("on");v.classList.add("fade");
-    if(skipped){
-      // Bỏ qua giữa chừng: bgm nối tiếp đúng đoạn nhạc đang phát, lớn dần
+    if(skipped||stuck){
+      // Bỏ qua giữa chừng (hoặc clip bị kẹt): bgm nối tiếp đúng đoạn nhạc đang phát, lớn dần
       Music.start(v.currentTime+SYNC,1200);v.pause();
       await sleep(1200);
     }else{
