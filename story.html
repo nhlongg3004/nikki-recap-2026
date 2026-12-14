@@ -1219,12 +1219,15 @@ async function startJourney(){
   const dv=$("#dreamv");dv.preload="auto";dv.load(); // tải sẵn nền frame 2
   {const c=$("#clockv");c.preload="auto";c.load()} // và cảnh đồng hồ lúc gõ chữ
 
-  // 1b. Màn hình chờ: ít nhất 3,5 giây; nếu clip mở đầu chưa tải đủ thì chờ thêm, tối đa 8 giây
-  const ld=$("#load");ld.hidden=false;void ld.offsetWidth;ld.classList.add("on");
-  const t0=performance.now();
-  await sleep(3500);
-  while(v.readyState<4&&performance.now()-t0<8000)await sleep(150);
-  ld.classList.remove("on");await sleep(500);ld.hidden=true;
+  // 1b. Màn hình chờ: clip mở đầu đã tải đủ trong lúc mờ sang trắng (vd mở lại lần 2, đã có sẵn trong máy) thì bỏ qua;
+  // chưa đủ thì hiện ít nhất 3,5 giây, chờ thêm đến khi clip tải xong, tối đa 8 giây
+  if(v.readyState<4){
+    const ld=$("#load");ld.hidden=false;void ld.offsetWidth;ld.classList.add("on");
+    const t0=performance.now();
+    await sleep(3500);
+    while(v.readyState<4&&performance.now()-t0<8000)await sleep(150);
+    ld.classList.remove("on");await sleep(500);ld.hidden=true;
+  }
 
   // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
   let played=true,stuck=false;
