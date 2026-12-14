@@ -411,6 +411,26 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .end9{margin-top:min(calc(3*var(--vh)),20px);padding:0 10px;font:600 15px/1.6 var(--f-txt);color:var(--ink);text-wrap:balance;opacity:0;transition:opacity 1.4s var(--ease)}
 .end9.on{opacity:1}
 
+/* ---------- Frame Nhà Nhỏ: số liệu Nhà Nhỏ 2026 (houseflow + Vé Tâm Ý việc mỗi ngày) ---------- */
+.fh{background:var(--paper);align-items:center;justify-content:center;text-align:center}
+.twh{margin:0;padding:0 6px;font:600 17px/1.7 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:3.4em}
+.twh .nm{font-weight:800;color:var(--c2)}
+.homeh{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:min(calc(2.5*var(--vh)),18px)}
+.hm{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:14px;text-align:left;background:#fff;border:1.5px solid var(--c1);
+  box-shadow:0 6px 16px #c7375c12;font:600 14px/1.5 var(--f-txt);color:var(--ink);
+  opacity:0;transform:translateY(10px);transition:opacity 1s var(--ease),transform 1s var(--soft-out)}
+.hm.on{opacity:1;transform:none}
+.hm .ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font-size:18px}
+.hm .tx{flex:1;min-width:0}
+.hm b{font:800 17px/1 var(--f-ttl);color:var(--c4);white-space:nowrap}
+.hm .rk{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:999px;background:var(--c3);font:700 11.5px/1.4 var(--f-txt);color:var(--c2)}
+.homeh.dense{gap:7px;margin-top:6px}
+.homeh.dense .hm{padding:8px 11px;gap:10px;border-radius:12px}
+.homeh.dense .hm .ic{width:30px;height:30px;font-size:15px}
+.homeh.dense .hm .tx{font-size:13px;line-height:1.4}
+.homeh.dense .hm b{font-size:15px}
+.fh:has(.homeh.dense) .twh{min-height:0;line-height:1.5}
+
 /* ---------- Frame 10: những điều thú vị Sách Thời Gian ghi lại – mỗi điều một mảnh giấy ghi chú ---------- */
 .f10{background:var(--paper);align-items:center;justify-content:center;text-align:center}
 .tw10{margin:0;padding:0 6px;font:600 17px/1.7 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:3.4em}
@@ -624,7 +644,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
    Nền: trang sổ kẻ dòng có gáy lò xo, hoa lay ơn, hoa cúc, nơ (assets/bg/notebook.jpg ghép từ Hỏi đáp.psd)
    Chữ số lớn: Tan Harmoni hồng #ff6996, viền 3 lớp kem–trắng–hồng. Thẻ: giấy trắng kẻ dòng, viền hồng, bóng khối hồng lệch, băng dính xanh */
 /* Nền từng frame: ảnh nền sạch tách từ design-src (bỏ nhân vật + chữ Trung), phủ lớp sáng mờ ở giữa cho chữ dễ đọc */
-.f3,.f4,.f5,.f6,.f7,.fg,.f9,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
+.f3,.f4,.f5,.f6,.f7,.fg,.f9,.fh,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
   background:var(--veil),var(--bgi) center/cover no-repeat,var(--paper)}
 .f3{--bgi:url(assets/bg/f3-meadow.webp)}
 .f4{--bgi:url(assets/bg/f4-street.webp)}
@@ -635,6 +655,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .fg{--bgi:url(assets/bg/fg-lake.webp)}
 .f9{--bgi:url(assets/bg/f9-sky.webp);--veil:radial-gradient(ellipse 95% 64% at 50% 46%,#fffaf7e0,#fffaf799 62%,#fffaf733)}
 .f10{--bgi:url(assets/bg/f10-pond.webp)}
+.fh{--bgi:url(assets/bg/f5-garden.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7e6,#fffaf7a6 62%,#fffaf740)}
 .fe{--bgi:url(assets/bg/fe-sky.webp);--veil:linear-gradient(#fffaf7c7 0 10%,#fffaf7d6 34%,#fffaf700 58%)}
 /* Xe buýt trang kết: toạ độ các lớp theo khung 640×920 của PSD (đã thu nhỏ) */
 .bus{--bw:clamp(90px,calc(100*var(--vh) - 612px),200px);position:absolute;z-index:0;left:calc(50% - var(--bw)/2);bottom:calc(296px + env(safe-area-inset-bottom));width:var(--bw);aspect-ratio:640/920;pointer-events:none;opacity:0}
@@ -674,7 +695,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .end8,.end9{font-size:16.5px}
 .goe{white-space:nowrap}
 /* Thẻ kiểu Hỏi đáp: giấy trắng kẻ dòng mờ, viền hồng, bóng khối lệch */
-.top3,.w5top,.boxg,.mt,.rs,.big,.slot4 span,.bub2,.bub3,.bub4,.bube,.nt,.suits6 li{
+.top3,.w5top,.boxg,.mt,.rs,.big,.slot4 span,.bub2,.bub3,.bub4,.bube,.nt,.hm,.suits6 li{
   background:repeating-linear-gradient(#0000 0 21px,#ffe3eb 21px 22px),#fff;border:2px solid #ffb3c9;box-shadow:4px 5px 0 #ffd6e2}
 .big,.mt{background:#fff}
 .suits6 li{box-shadow:3px 3px 0 #ffd6e2}
@@ -833,6 +854,12 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   </section>
 
   <!-- Frame 10 (ai cũng xem): ngày tiêu Kim Cương nhiều nhất, Khu Thi Đấu (thắng, chuỗi thắng dài nhất, số lần mất chuỗi), hội ở trọn năm -->
+  <!-- Frame Nhà Nhỏ (có log nhà nhỏ 2026): cấp nhà, lượt được ghé, đi thăm bạn bè, việc mỗi ngày, nội thất (+hạng), quay lầu, trang trí -->
+  <section class="frame fh" id="fh" hidden>
+    <p class="twh" id="twh" aria-live="polite"></p>
+    <div class="homeh" id="homeh"></div>
+  </section>
+
   <section class="frame f10" id="f10" hidden>
     <p class="tw10" id="tw10" aria-live="polite"></p>
     <div class="notes10" id="notes10"></div>
@@ -1370,13 +1397,13 @@ const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10";
 
 // Điều hướng giữa các frame: Quay lại (nút ‹) và Xem lại từ đầu.
 // Mỗi frame lưu sẵn HTML gốc; vào lại frame nào thì trả frame đó về HTML gốc rồi chạy lại hàm frame từ đầu.
-const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frame10:"f10",frameEnd:"fe"};
+const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frameNha:"fh",frame10:"f10",frameEnd:"fe"};
 const SNAP={};Object.values(FRAME_ID).forEach(id=>SNAP[id]=document.getElementById(id).innerHTML);
 const Nav={cur:null,
   order(){return ["frame2","frame3",...(SLOTS[player.slot]?["frame4"]:[]),"frame5","frame6",...FLOW.filter(f=>f[1]()).map(f=>f[0])]},
   at(name){this.cur=name;$("#bk").classList.toggle("on",name!=="frame2");
     // cánh hoa rơi nhẹ sau nội dung, số lượng tuỳ nền (0 = không có)
-    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frame10:6,frameEnd:12}[name],sec=document.getElementById(FRAME_ID[name]);
+    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frame10:6,frameEnd:12}[name],sec=document.getElementById(FRAME_ID[name]);
     if(n&&sec&&!sec.querySelector(".ffx")){const c=document.createElement("canvas");c.className="ffx";c.setAttribute("aria-hidden","true");sec.prepend(c);makeFx(c,sec,{petals:n,bugs:0})}
   },
   go(name){
@@ -1719,6 +1746,7 @@ const FLOW=[
   ["frame7",()=>true],
   ["frame8",()=>ownFrames().length>0],
   ["frameGu",()=>Object.values(player.genres||{}).some(v=>v>0)],
+  ["frameNha",()=>homeRows().length>0],
   ["frame9",()=>Object.values(player.spent||{}).some(v=>v>0)],
   ["frame10",()=>funNotes().length>0],
   ["frameEnd",()=>true]
@@ -1873,6 +1901,41 @@ function scratch(el,onOpen){
   cv.onpointerup=cv.onpointercancel=()=>{last=null;if(cleared()>.45)open()};
   cv.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
 }
+// Frame Nhà Nhỏ: mỗi dòng một ý, chỉ hiện ý có số liệu. player.home lấy từ q_home.sql:
+//   v_in/guests lượt được ghé + số khách, v_out đi thăm, t_sort/t_mumu/t_clean việc mỗi ngày (theo mức Vé Tâm Ý 10/20/60),
+//   fur_add/fur nội thất thêm/tổng, fur_rank/fur_n hạng nội thất toàn server, lottery quay lầu, deco lưu bố trí, lv cấp nhà
+function homeRows(){
+  const h=player.home;if(!h)return [];const n=k=>+h[k]||0,B=v=>`<b>${fmtN(v)}</b>`,L=[];
+  if(n("lv"))L.push({ic:"🏡",html:`Cấp Nhà Nhỏ hiện tại của bạn là ${B(n("lv"))}`,l:"Cấp Nhà Nhỏ",r:`Cấp ${n("lv")}`});
+  if(n("v_in"))L.push({ic:"🔔",html:`Năm 2026, nhà nhỏ của bạn đã đón ${B(n("v_in"))} lượt ghé thăm từ ${B(n("guests"))} vị khách`,l:"Lượt ghé thăm nhà",r:fmtN(n("v_in")),sub:`từ ${fmtN(n("guests"))} vị khách`});
+  if(n("v_out"))L.push({ic:"👣",html:`Bạn đã ghé thăm nhà bạn bè ${B(n("v_out"))} lần`,l:"Ghé thăm nhà bạn bè",r:`${fmtN(n("v_out"))} lần`});
+  const ts=n("t_sort"),tm=n("t_mumu"),tc=n("t_clean");
+  if(ts+tm+tc){const parts=[["Sắp xếp",ts],["Chăm sóc Mumu",tm],["Dọn phòng",tc]].filter(x=>x[1]);
+    L.push({ic:"🧹",html:`Việc mỗi ngày ở nhà nhỏ: ${parts.map(([t,v])=>`${t} ${B(v)}`).join(", ")} lần`,l:"Việc mỗi ngày",r:`${fmtN(ts+tm+tc)} lần`,sub:parts.map(([t,v])=>`${t.replace("Chăm sóc ","")} ${fmtN(v)}`).join(" · ")})}
+  if(n("fur")){const rk=rankText(n("fur_rank"),n("fur_n"));
+    L.push({ic:"🛋️",html:(n("fur_add")?`Nhà nhỏ có thêm ${B(n("fur_add"))} món nội thất, nâng tổng số lên ${B(n("fur"))} món`:`Nhà nhỏ của bạn đang có ${B(n("fur"))} món nội thất`)+(rk?`<br><span class="rk">${rk} toàn server</span>`:""),
+      l:"Nội thất",r:`${fmtN(n("fur"))} món`,sub:[n("fur_add")?`+${fmtN(n("fur_add"))} món năm 2026`:"",rk&&`${rk} toàn server`].filter(Boolean).join(" · ")})}
+  if(n("lottery"))L.push({ic:"🎐",html:`Bạn đã quay lầu Nhà Nhỏ ${B(n("lottery"))} lượt`,l:"Quay lầu Nhà Nhỏ",r:`${fmtN(n("lottery"))} lượt`});
+  if(n("deco"))L.push({ic:"🎨",html:`Bạn đã trang trí nhà nhỏ ${B(n("deco"))} lần`,l:"Trang trí nhà nhỏ",r:`${fmtN(n("deco"))} lần`});
+  return L;
+}
+async function frameNha(){Nav.at("frameNha");
+  const fh=$("#fh"),box=$("#homeh"),rows=homeRows();
+  box.innerHTML="";$("#twh").textContent="";box.classList.toggle("dense",rows.length>5);
+  fh.hidden=false;Progress.set(stepOf("frameNha"),4000+900*rows.length);clearWhite();
+  await sleep(1200);
+  await typewrite($("#twh"),[{text:"Năm 2026, Nhà Nhỏ của "},{text:player.name,cls:"nm"},{text:" đã có thật nhiều kỷ niệm~"}],{scale:1.3});
+  await sleep(600);
+  for(const r of rows){
+    const el=document.createElement("div");el.className="hm";
+    el.innerHTML=`<span class="ic" aria-hidden="true">${r.ic}</span><span class="tx">${r.html}</span>`;box.append(el);
+    void el.offsetWidth;el.classList.add("on");await sleep(800);
+  }
+  await sleep(1000);
+  if(!await hold("fh",hasNext("frameNha")))return;
+  await toWhite();fh.hidden=true;goNext("frameNha");
+}
+
 async function frame10(){Nav.at("frame10");
   const f10=$("#f10"),box=$("#notes10"),notes=funNotes(),hint=$("#hint10");hint.classList.remove("on");
   box.innerHTML="";$("#tw10").textContent="";box.classList.toggle("dense",notes.length>6);
@@ -2015,6 +2078,7 @@ function cardOf(key){
     case "f9":{const sp=p.spent||{},rk=p.spentRank||{};
       return {kick:"Tài nguyên 2026",head:`Để sở hữu ngần ấy trang phục, ${nm} đã bỏ ra`,
         rows:RES.map(r=>({ic:RES_ICON[r.k],l:r.name,r:fmtN(sp[r.k]||0),sub:rk[r.k]?`${rankText(rk[r.k][0],rk[r.k][1])} toàn server`:""}))}}
+    case "fh":return {kick:"Nhà Nhỏ 2026",head:`Nhà Nhỏ của ${nm} năm 2026`,rows:homeRows().map(r=>({l:r.l,r:r.r,sub:r.sub||""}))};
     case "f10":return {kick:"Những điều thú vị",head:`Sách Thời Gian đã ghi lại về ${nm}`,
       notes:(l=>l.length?l:[{ic:"🤫",t:"Những điều thú vị năm nay là bí mật nho nhỏ~"}])(funNotes().filter(n=>NoteOpen.has(n.k)&&!NoteHidden.has(n.k)).map(n=>({ic:n.ic,t:n.html.replace('<span class="gn"></span>',n.guild||"").replace(/<[^>]+>/g,"")})))};
     case "f8":{const own=ownFrames().length;
@@ -2234,7 +2298,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&Share.sheet.classList.contai
 // nhảy thẳng tới frame, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
 if(q.has("dev")){
   const DEV=[["frameHome","Trang chủ (nhập ID)"],["frame2","Ngày đầu tiên"],["frame3","Đoạn dẫn + Số ngày ghé"],["frame4","Khung giờ online"],["frame5","Tủ đồ 2026"],["frame6","10 trang phục đầu tiên"],
-    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"]];
+    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"]];
   const has=n=>{const f=FLOW.find(f=>f[0]===n);return !f||f[1]()};
   const box=document.createElement("aside");box.className="dev";
   box.innerHTML=`<div class="dvh"><b>DEV</b><span class="dvp"></span><button type="button" class="dvm" title="Thu gọn (D)">–</button></div>
