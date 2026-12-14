@@ -460,6 +460,15 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .notes10.dense .nt .tx{font-size:13px;line-height:1.38}
 .notes10.dense .nt b{font-size:15px}
 .f10:has(.notes10.dense) .tw10{min-height:0;font-size:17px;line-height:1.5}
+/* Rất nhiều dòng (>8): thu gọn thêm, băng dính nhỏ lại */
+.notes10.xdense{gap:5px;margin-top:2px}
+.notes10.xdense .nt{padding:5px 9px;gap:8px}
+.notes10.xdense .nt .ic{width:26px;height:26px;font-size:13px}
+.notes10.xdense .nt .tx{font-size:12.5px;line-height:1.32}
+.notes10.xdense .nt b{font-size:14px}
+.notes10.xdense .nt::before{top:-4px;height:8px;width:34px;margin-left:-17px}
+.notes10.xdense .nt .eye{width:28px;height:28px}
+.f10:has(.notes10.xdense) .tw10{font-size:16px;line-height:1.4}
 .f10:has(.notes10.dense) .hint10{margin-top:8px}
 .hint10{margin:12px 0 0;font:600 12px/1.4 var(--f-txt);color:var(--soft);opacity:0;transition:opacity .8s var(--ease)}
 .hint10.on{opacity:1}
@@ -1867,6 +1876,7 @@ function funNotes(){
   if(c&&c.rank)notes.push({k:"crank",ic:"🥇",html:`Năm 2026, xếp hạng tổng kết Khu Bình Chọn cao nhất của bạn là <b>${c.rank<1000?"hạng "+fmtN(c.rank):"Top "+(c.pct||Math.min(99,Math.max(1,Math.ceil(c.rank*100/c.total))))+"%"}</b>, vào ngày <b>${c.day}</b>, số điểm <b>${fmtN(c.score)}</b>, chủ đề <b>${String(c.theme).replace(/[&<>]/g,"")}</b>`});
   if(v&&v.box)notes.push({k:"box",ic:"🎁",html:`Trong năm 2026 bạn đã đập hộp Khu Bình Chọn <b>${fmtN(v.box)}</b> lần`});
   if(fun.lostBox)notes.push({k:"lostbox",ic:"📦",html:`Năm 2026 bạn đã mở Hộp Thất Lạc <b>${fmtN(fun.lostBox)}</b> lần`});
+  const vp=fun.vip;if(vp&&vp.exp)notes.push({k:"vip",ic:"👑",html:`Năm 2026 bạn đã tích lũy <b>${fmtN(vp.exp)}</b> EXP VIP`+(vp.lv1>vp.lv0?(vp.lv0?`, tăng từ <b>VIP ${vp.lv0}</b> lên <b>VIP ${vp.lv1}</b>`:`, đạt <b>VIP ${vp.lv1}</b>`):"")});
   if(fun.renames)notes.push({k:"rename",ic:"📝",html:`Năm 2026 bạn đã đổi tên <b>${fmtN(fun.renames)}</b> lần`});
   if(fun.guild)notes.push({k:"guild",ic:"🏡",guild:fun.guild,html:!fun.gdays||fun.gdays>=365
     ?`Đồng hành cùng hội <span class="gn"></span> trọn <b>365</b> ngày năm 2026`
@@ -1938,7 +1948,7 @@ async function frameNha(){Nav.at("frameNha");
 
 async function frame10(){Nav.at("frame10");
   const f10=$("#f10"),box=$("#notes10"),notes=funNotes(),hint=$("#hint10");hint.classList.remove("on");
-  box.innerHTML="";$("#tw10").textContent="";box.classList.toggle("dense",notes.length>6);
+  box.innerHTML="";$("#tw10").textContent="";box.classList.toggle("dense",notes.length>6);box.classList.toggle("xdense",notes.length>8);
   // Còn dòng chưa cào → nhắc cào; mở hết → nhắc nút ẩn
   const setHint=()=>{hint.textContent=notes.every(n=>NoteOpen.has(n.k))?"Chạm vào con mắt để ẩn dòng bạn không muốn chia sẻ":"Lấy tay cào từng ô để mở điều thú vị nhé ✦"};
   f10.hidden=false;Progress.set(stepOf("frame10"),4000+400*notes.length);clearWhite();
