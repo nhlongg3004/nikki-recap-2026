@@ -436,13 +436,13 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .tw10{margin:0;padding:0 6px;font:600 17px/1.7 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:3.4em}
 .notes10{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin-top:min(calc(2.5*var(--vh)),18px)}
 .nt{position:relative;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;text-align:left;background:#fff;border:1.5px solid var(--c1);
-  box-shadow:0 6px 16px #c7375c12;font:600 14px/1.5 var(--f-txt);color:var(--ink);
+  box-shadow:0 6px 16px #c7375c12;font:600 15.5px/1.5 var(--f-txt);color:var(--ink);
   opacity:0;transform:translateY(10px) rotate(var(--r,0deg));transition:opacity 1s var(--ease),transform 1s var(--soft-out)}
 .nt.on{opacity:1;transform:rotate(var(--r,0deg))}
 .nt:nth-child(odd){--r:-.8deg}.nt:nth-child(even){--r:.7deg}
 .nt::before{content:"";position:absolute;left:50%;top:-7px;width:46px;height:14px;margin-left:-23px;background:#f9c6d8b3;border-radius:2px;transform:rotate(-2deg)}
-.nt .ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font-size:19px}
-.nt b{font:800 17px/1 var(--f-ttl);color:var(--c4);white-space:nowrap}
+.nt .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font-size:20px}
+.nt b{font:800 19px/1 var(--f-ttl);color:var(--c4);white-space:nowrap}
 .nt .gn{font-weight:800;color:var(--c2)}
 /* Nút ẩn từng dòng (con mắt) – dòng ẩn bị làm mờ và không đưa vào ảnh chia sẻ */
 .nt .tx{flex:1;min-width:0;transition:filter .3s,opacity .3s}
@@ -453,23 +453,16 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .nt.off .tx{filter:blur(5px);opacity:.55;user-select:none}
 .nt.off .ic{opacity:.4}
 .nt.off .eye{color:var(--c2)}
-/* Nhiều dòng (>6): thu gọn để vừa một màn hình */
-.notes10.dense{gap:7px;margin-top:4px}
-.notes10.dense .nt{padding:7px 10px;gap:9px;border-radius:12px}
-.notes10.dense .nt .ic{width:30px;height:30px;font-size:15px}
-.notes10.dense .nt .tx{font-size:13px;line-height:1.38}
-.notes10.dense .nt b{font-size:15px}
-.f10:has(.notes10.dense) .tw10{min-height:0;font-size:17px;line-height:1.5}
-/* Rất nhiều dòng (>8): thu gọn thêm, băng dính nhỏ lại */
-.notes10.xdense{gap:5px;margin-top:2px}
-.notes10.xdense .nt{padding:5px 9px;gap:8px}
-.notes10.xdense .nt .ic{width:26px;height:26px;font-size:13px}
-.notes10.xdense .nt .tx{font-size:12.5px;line-height:1.32}
-.notes10.xdense .nt b{font-size:14px}
-.notes10.xdense .nt::before{top:-4px;height:8px;width:34px;margin-left:-17px}
-.notes10.xdense .nt .eye{width:28px;height:28px}
-.f10:has(.notes10.xdense) .tw10{font-size:16px;line-height:1.4}
-.f10:has(.notes10.dense) .hint10{margin-top:8px}
+/* Chia mục: thanh tab trên + các trang vuốt ngang (scroll-snap), mỗi trang một mục */
+.tabs10{display:flex;flex-wrap:wrap;gap:7px;width:100%;max-width:360px;margin-top:min(calc(2*var(--vh)),14px);padding:2px 0 4px;justify-content:center}
+.tab10{flex:none;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1.5px solid #ffc2d4;background:#fffaf7e6;
+  font:700 13.5px/1 var(--f-txt);color:var(--soft);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s,border-color .3s}
+.tab10[aria-selected="true"]{background:var(--pk);border-color:var(--pk);color:#fff;box-shadow:0 3px 0 #e9688e}
+.sec10{display:flex;width:100%;max-width:360px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}
+.sec10::-webkit-scrollbar{display:none}
+.pg10{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:12px 10px 8px;box-sizing:border-box}
+.pg10 .notes10{max-width:none;margin-top:0;gap:14px}
+.f10 .hint10{margin:4px 0 0}
 .hint10{margin:12px 0 0;font:600 12px/1.4 var(--f-txt);color:var(--soft);opacity:0;transition:opacity .8s var(--ease)}
 .hint10.on{opacity:1}
 /* Lớp phủ cào */
@@ -871,8 +864,9 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 
   <section class="frame f10" id="f10" hidden>
     <p class="tw10" id="tw10" aria-live="polite"></p>
-    <div class="notes10" id="notes10"></div>
-    <p class="hint10" id="hint10">Chạm vào con mắt để ẩn dòng bạn không muốn chia sẻ</p>
+    <div class="tabs10" id="tabs10" role="tablist" aria-label="Các mục điều thú vị"></div>
+    <p class="hint10" id="hint10"></p>
+    <div class="sec10" id="sec10"></div>
   </section>
 
   <!-- Frame 8 (chỉ người có ≥1 khung Top 200): trang vinh danh – 4 khung của 4 đợt Big 2026, khung đã sở hữu sáng vàng kèm ngày nhận -->
@@ -1397,7 +1391,7 @@ function hold(key,more=true){
 }
 const Hold={off:null};
 // Các chỗ chạm không tính là chạm màn hình (nút, bảng chia sẻ, thẻ BIG đang vuốt, danh sách quiz frame 6, các ô cào frame 10)
-const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10";
+const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10,.sec10,.tabs10";
 
 // Điều hướng giữa các frame: Quay lại (nút ‹) và Xem lại từ đầu.
 // Mỗi frame lưu sẵn HTML gốc; vào lại frame nào thì trả frame đó về HTML gốc rồi chạy lại hàm frame từ đầu.
@@ -1876,8 +1870,20 @@ function funNotes(){
   if(fun.guild)notes.push({k:"guild",ic:"🏡",guild:fun.guild,html:!fun.gdays||fun.gdays>=365
     ?`Đồng hành cùng hội <span class="gn"></span> trọn <b>365</b> ngày năm 2026`
     :`Bạn đã đồng hành cùng Hội <span class="gn"></span> <b>${fmtN(fun.gdays)}</b> ngày trong năm 2026, tiếp tục đồng hành cùng nhau trong năm 2027 nhen~`});
-  return notes;
+  if(fun.guild&&fun.gfights)notes.push({k:"gfight",ic:"⚔️",guild:fun.guild,html:`Bạn đã tham gia Đấu hội <b>${fmtN(fun.gfights)}</b> lần cùng Hội <span class="gn"></span>`});
+  // sắp theo thứ tự mục (FUN_SEC), mỗi dòng biết mục của mình
+  const at=k=>FUN_SEC.findIndex(x=>x.keys.includes(k));
+  notes.forEach(n=>n.sec=at(n.k));
+  return notes.sort((x,y)=>x.sec-y.sec);
 }
+// Các mục của frame Điều thú vị (mỗi mục một trang vuốt ngang); mục không có dòng nào thì bỏ
+const FUN_SEC=[
+  {ic:"🏆",t:"Khu Thi Đấu",keys:["arena","broken"]},
+  {ic:"👗",t:"Khu Bình Chọn",keys:["vote","cjoin","crank","box"]},
+  {ic:"👑",t:"Góc nhỏ Phú Bà",keys:["vip"]},
+  {ic:"🏡",t:"Hội Stylist",keys:["guild","gfight"]},
+  {ic:"✨",t:"Fun Facts",keys:["kc","lostbox","rename"]}];
+function funSections(){const ns=funNotes();return FUN_SEC.map((x,i)=>({...x,notes:ns.filter(n=>n.sec===i)})).filter(x=>x.notes.length)}
 const NoteHidden=new Set();
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
@@ -1942,25 +1948,37 @@ async function frameNha(){Nav.at("frameNha");
 }
 
 async function frame10(){Nav.at("frame10");
-  const f10=$("#f10"),box=$("#notes10"),notes=funNotes(),hint=$("#hint10");hint.classList.remove("on");
-  box.innerHTML="";$("#tw10").textContent="";box.classList.toggle("dense",notes.length>6);box.classList.toggle("xdense",notes.length>8);
-  // Còn dòng chưa cào → nhắc cào; mở hết → nhắc nút ẩn
-  const setHint=()=>{hint.textContent=notes.every(n=>NoteOpen.has(n.k))?"Chạm vào con mắt để ẩn dòng bạn không muốn chia sẻ":"Lấy tay cào từng ô để mở điều thú vị nhé ✦"};
+  const f10=$("#f10"),secs=funSections(),notes=secs.flatMap(x=>x.notes),hint=$("#hint10"),tabs=$("#tabs10"),wrap=$("#sec10");
+  hint.classList.remove("on");tabs.innerHTML="";wrap.innerHTML="";$("#tw10").textContent="";
+  // Còn dòng chưa cào → nhắc cào; mở hết → nhắc nút ẩn. Nhiều mục thì nhắc vuốt.
+  const setHint=()=>{hint.textContent=(notes.every(n=>NoteOpen.has(n.k))?"Chạm con mắt để ẩn dòng khi chia sẻ":"Cào từng ô để mở nhé ✦")+(secs.length>1?" · Vuốt để xem mục khác":"")};
   f10.hidden=false;Progress.set(stepOf("frame10"),4000+400*notes.length);clearWhite();
   await sleep(1200);
   await typewrite($("#tw10"),[{text:"Một số điều thú vị mà Sách Thời Gian đã ghi lại được:"}],{scale:1.3});
-  await sleep(600);
-  for(const n of notes){
+  await sleep(400);
+  // Tab + trang + chấm; chạm tab → cuộn tới trang; vuốt → đổi tab đang chọn
+  const pick=i=>{[...tabs.children].forEach((t,j)=>{t.setAttribute("aria-selected",j===i);});
+};
+  const pages=secs.map((x,i)=>{
+    const t=document.createElement("button");t.type="button";t.className="tab10";t.setAttribute("role","tab");t.innerHTML=`<span aria-hidden="true">${x.ic}</span>${x.t}`;
+    t.onclick=()=>wrap.scrollTo({left:i*wrap.clientWidth,behavior:"smooth"});tabs.append(t);
+    const pg=document.createElement("section");pg.className="pg10";pg.setAttribute("aria-label",x.t);
+    pg.innerHTML=`<div class="notes10"></div>`;wrap.append(pg);return pg});
+  if(secs.length<2){tabs.hidden=true}
+  let cur=0;pick(0);setHint();hint.classList.add("on");
+  wrap.onscroll=()=>{const i=Math.round(wrap.scrollLeft/Math.max(1,wrap.clientWidth));if(i!==cur){cur=i;pick(i)}};
+  // Dòng của mọi mục dựng sẵn (để cào ở trang nào cũng được); trang đầu hiện lần lượt
+  for(const [i,x] of secs.entries())for(const n of x.notes){
     const el=document.createElement("div");el.className="nt";
     el.innerHTML=`<span class="ic" aria-hidden="true">${n.ic}</span><span class="tx">${n.html}</span><button type="button" class="eye"></button>`;
     const eb=el.querySelector(".eye"),paint=()=>{const off=NoteHidden.has(n.k);el.classList.toggle("off",off);eb.innerHTML=off?EYE_OFF:EYE;
       eb.setAttribute("aria-pressed",off);eb.setAttribute("aria-label",off?"Hiện lại dòng này":"Ẩn dòng này khi chia sẻ")};
     eb.onclick=()=>{NoteHidden.has(n.k)?NoteHidden.delete(n.k):NoteHidden.add(n.k);paint()};paint();
     if(n.guild)el.querySelector(".gn").textContent=n.guild;
-    box.append(el);
+    pages[i].querySelector(".notes10").append(el);
     if(!NoteOpen.has(n.k))scratch(el,()=>{NoteOpen.add(n.k);setHint()});
     void el.offsetWidth;el.classList.add("on");
-    await sleep(400);
+    if(i===0)await sleep(400);
   }
 
   setHint();hint.classList.add("on");
