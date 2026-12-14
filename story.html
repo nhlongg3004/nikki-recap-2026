@@ -224,6 +224,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .hrs3{margin:6px 0 0;font:600 21px/1.4 var(--f-txt);color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .hrs3 b{font:400 34px/1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md);font-variant-numeric:tabular-nums;margin:0 .1em}
 .hrs3.on{opacity:1;transform:none}
+.hrs3 .tl{margin-right:.04em}
 .npc3{position:absolute;left:14px;bottom:calc(40px + env(safe-area-inset-bottom));width:150px;opacity:0;transform:translateY(16px);
   filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
   transition:opacity 1.4s var(--ease),transform 1.8s var(--soft-out)}
@@ -771,7 +772,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <div class="intro4 intro3" id="intro3" aria-live="polite"><p id="tw3i"></p></div>
     <p class="tw3" id="tw3" aria-live="polite"></p>
     <div class="days" id="days"><b id="daysN">0</b><span>ngày</span></div>
-    <p class="hrs3" id="hrs3" hidden>với <b id="hrsN">0</b> giờ chơi</p>
+    <p class="hrs3" id="hrs3" hidden>với <b><span class="tl">~</span><span id="hrsN">0</span></b> giờ chơi</p>
     <div class="top3" id="top3"></div>
     <img class="npc3" id="npc3" src="assets/npc/mumu.png" alt="Mumu">
     <div class="bub3" id="bub3" aria-live="polite"><span class="who">Mumu</span><span id="bub3t"></span></div>
@@ -1995,7 +1996,7 @@ function cardOf(key){
   switch(key){
     case "f2":return {kick:"Ngày đầu tiên",head:`Ngày đầu ${nm} đến với Lục Địa Ảo Ảnh là`,big:p.first||"",bigMax:170,npc:"assets/npc/bobo-full.png"};
     case "f3":{const r=rankText(p.drank,p.dtotal);
-      return {kick:"Năm 2026",head:`${nm} đã ghé Lục Địa Ảo Ảnh`,big:fmtN(+p.days||0),unit:"ngày",subs:+p.hours>0?[`với ${fmtN(+p.hours)} giờ chơi`]:[],pill:r&&`${r} người chăm chỉ nhất`,npc:"assets/npc/mumu.png"}}
+      return {kick:"Năm 2026",head:`${nm} đã ghé Lục Địa Ảo Ảnh`,big:fmtN(+p.days||0),unit:"ngày",subs:+p.hours>0?[`với ~${fmtN(+p.hours)} giờ chơi`]:[],pill:r&&`${r} người chăm chỉ nhất`,npc:"assets/npc/mumu.png"}}
     case "f4":{const s=SLOTS[p.slot]||{};
       return {kick:"Khung giờ vàng",head:`Khung giờ ${nm} thường online nhất là`,big:s.name,unit:s.hours,npc:s.npc&&`assets/npc/${s.npc}.png`}}
     case "f5":{const r=rankText(p.wrank,p.wtotal);
