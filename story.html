@@ -886,11 +886,6 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 
   <!-- Frame kết (ai cũng xem, luôn là trang cuối): khép lại hành trình, 1 NPC ngẫu nhiên gửi lời chúc, nút Xem lại từ đầu -->
   <section class="frame fe" id="fe" hidden>
-    <!-- Xe buýt Nikki's Time Express (tách lớp từ PSD sinh nhật 10 năm): bay vào rồi lơ lửng -->
-    <div class="bus" id="bus" aria-hidden="true"><div class="busb">
-      <img class="bs-stars" src="assets/bus/stars.webp" alt=""><img class="bs-trail" src="assets/bus/trail.webp" alt="">
-      <img class="bs-body" src="assets/bus/body.webp" alt=""><img class="bs-rib" src="assets/bus/ribbon.webp" alt=""><img class="bs-pet" src="assets/bus/petals.webp" alt="">
-    </div></div>
     <div class="kicke">SÁCH THỜI GIAN 2026</div>
     <p class="twe" id="twe" aria-live="polite"></p>
     <img class="npce" id="npce" alt="">
@@ -2043,7 +2038,7 @@ async function frameEnd(){Nav.at("frameEnd");
   const fe=$("#fe"),name=player.name,w=WISHES[Math.random()*WISHES.length|0],npc=$("#npce"),bub=$("#bube"),rp=$("#replay");
   npc.src=`assets/npc/${w.npc}.png`;npc.alt=w.who;$("#whoe").textContent=w.who;
   fe.hidden=false;Progress.set(stepOf("frameEnd"),13000);clearWhite();
-  await sleep(500);$("#bus").classList.add("on");await sleep(2300);
+  await sleep(500);
   await typewrite($("#twe"),[{text:"Vậy là Sách Thời Gian 2026 của "},{text:name,cls:"nm"},{text:" đã lật đến trang cuối. Cảm ơn bạn đã cùng Lục Địa Ảo Ảnh đi qua một năm thật đẹp!"}],{scale:1.4});
   await sleep(700);
   npc.classList.add("on");
