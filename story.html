@@ -899,6 +899,15 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <button class="go goe" id="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Xem lại từ đầu</span></button>
   </section>
 
+  <!-- Trang "Hẹn năm sau": người chơi chỉ đăng nhập 1 ngày trong 2026 (recap gần như trống) → sau Ngày đầu tiên vào thẳng trang này rồi kết thúc -->
+  <section class="frame fe fn" id="fn" hidden>
+    <div class="kicke">SÁCH THỜI GIAN 2026</div>
+    <p class="twe" id="twn" aria-live="polite"></p>
+    <img class="npce" id="npcn" src="assets/npc/mumu.png" alt="Mumu">
+    <div class="bube" id="bubn" aria-live="polite"><span class="who">Mumu</span><span id="bubnt"></span></div>
+    <button class="go goe" id="replayn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Xem lại từ đầu</span></button>
+  </section>
+
   <!-- Thanh tiến trình: data-total = tổng số frame dự kiến (sửa khi chốt kịch bản) -->
   <div class="prog" id="prog" data-total="12" role="progressbar" aria-valuemin="1"></div>
   <!-- Quay lại frame trước -->
@@ -1407,7 +1416,7 @@ async function frame2(){Nav.at("frame2");
   // 4. Mờ về trắng rồi sang frame 3
   await toWhite();
   f2.hidden=true;dv.pause();
-  frame3();
+  (isThin()?frameIt:frame3)();
 }
 
 // Chuyển cảnh: phủ trắng (trả về sau khi đã trắng hẳn), clearWhite() để mở ra
@@ -1433,13 +1442,13 @@ const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10,.sec10,.tabs10";
 
 // Điều hướng giữa các frame: Quay lại (nút ‹) và Xem lại từ đầu.
 // Mỗi frame lưu sẵn HTML gốc; vào lại frame nào thì trả frame đó về HTML gốc rồi chạy lại hàm frame từ đầu.
-const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frameNha:"fh",frame10:"f10",frameEnd:"fe"};
+const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frameNha:"fh",frame10:"f10",frameEnd:"fe",frameIt:"fn"};
 const SNAP={};Object.values(FRAME_ID).forEach(id=>SNAP[id]=document.getElementById(id).innerHTML);
 const Nav={cur:null,
-  order(){return ["frame2","frame3",...(SLOTS[player.slot]?["frame4"]:[]),"frame5","frame6",...FLOW.filter(f=>f[1]()).map(f=>f[0])]},
+  order(){if(isThin())return ["frame2","frameIt"];return ["frame2","frame3",...(SLOTS[player.slot]?["frame4"]:[]),"frame5","frame6",...FLOW.filter(f=>f[1]()).map(f=>f[0])]},
   at(name){this.cur=name;$("#bk").classList.toggle("on",name!=="frame2");
     // cánh hoa rơi nhẹ sau nội dung, số lượng tuỳ nền (0 = không có)
-    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frame10:6,frameEnd:12}[name],sec=document.getElementById(FRAME_ID[name]);
+    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frame10:6,frameEnd:12,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
     if(n&&sec&&!sec.querySelector(".ffx")){const c=document.createElement("canvas");c.className="ffx";c.setAttribute("aria-hidden","true");sec.prepend(c);makeFx(c,sec,{petals:n,bugs:0})}
   },
   go(name){
@@ -1791,7 +1800,7 @@ const nextOf=after=>FLOW.slice(FLOW.findIndex(f=>f[0]===after)+1).find(f=>f[1]()
 const hasNext=after=>!!nextOf(after);
 const goNext=after=>{const n=nextOf(after);if(n)window[n[0]]()};
 // Số thứ tự trên thanh tiến trình: frame 1–7 cố định, các frame sau đánh số theo những frame thật sự hiện. stepOf(null) = tổng số frame.
-const stepOf=name=>{const shown=FLOW.slice(1).filter(f=>f[1]()).map(f=>f[0]);return name?7+shown.indexOf(name)+1:7+shown.length};
+const stepOf=name=>{if(isThin())return 2;const shown=FLOW.slice(1).filter(f=>f[1]()).map(f=>f[0]);return name?7+shown.indexOf(name)+1:7+shown.length};
 
 // Genre bộ đồ (achievement_detail, lua_type 1). Tên 24/25/31/32/33 là tên tạm dịch từ tiếng Trung, chờ chốt.
 const GENRE={7:"Ngày Lễ",8:"Đoàn Kịch December",9:"Bốn Mùa",10:"Biển Sao",11:"Liên Bang Táo Đỏ",12:"Vương Quốc Lilith",13:"Vương Quốc Chân Mây",
@@ -2093,6 +2102,24 @@ const WISHES=[
   {npc:"lansa",who:"Lansa",line:"Cảm ơn vì đã cùng nhau đi hết năm 2026. Năm sau mình lại cùng nhau khám phá tiếp nha!"},
   {npc:"deobby",who:"Deobby",line:"Năm mới chúc bạn thắng thật nhiều trận, sưu tầm thật nhiều bộ và cười thật nhiều~"}
 ];
+// Người chơi chỉ đăng nhập 1 ngày (hoặc chưa có ngày nào) trong 2026: recap gần như trống → trang ngắn "Hẹn năm sau" thay cho các frame số liệu
+const isThin=()=>!!player&&(+player.days||0)<=1;
+async function frameIt(){Nav.at("frameIt");
+  const fn=$("#fn"),name=player.name,npc=$("#npcn"),bub=$("#bubn"),rp=$("#replayn");
+  fn.hidden=false;Progress.set(2,11000);clearWhite();
+  await sleep(500);
+  await typewrite($("#twn"),[{text:"Năm 2026, "},{text:name,cls:"nm"},{text:" mới ghé Lục Địa Ảo Ảnh một chút thôi, nên Sách Thời Gian vẫn còn nhiều trang để trống lắm~"}],{scale:1.4});
+  await sleep(700);
+  npc.classList.add("on");
+  await sleep(900);
+  bub.classList.add("on");
+  await sleep(400);
+  await typewrite($("#bubnt"),[{text:"Mumu sẽ giữ những trang này cho bạn. Năm 2027 ghé chơi nhiều hơn để mình cùng viết tiếp nha!"}],{speed:19,soft:true});
+  await sleep(500);
+  rp.onclick=()=>Nav.go("frame2");rp.classList.add("on");
+  hold(null,false);
+}
+
 async function frameEnd(){Nav.at("frameEnd");
   const fe=$("#fe"),name=player.name,w=WISHES[Math.random()*WISHES.length|0],npc=$("#npce"),bub=$("#bube"),rp=$("#replay");
   npc.src=`assets/npc/${w.npc}.png`;npc.alt=w.who;$("#whoe").textContent=w.who;
@@ -2362,7 +2389,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&Share.sheet.classList.contai
 // nhảy thẳng tới frame, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
 if(q.has("dev")){
   const DEV=[["frameHome","Trang chủ (nhập ID)"],["frame2","Ngày đầu tiên"],["frame3","Đoạn dẫn + Số ngày ghé"],["frame4","Khung giờ online"],["frame5","Tủ đồ 2026"],["frame6","10 trang phục đầu tiên"],
-    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"]];
+    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
   const has=n=>{const f=FLOW.find(f=>f[0]===n);return !f||f[1]()};
   const box=document.createElement("aside");box.className="dev";
   box.innerHTML=`<div class="dvh"><b>DEV</b><span class="dvp"></span><button type="button" class="dvm" title="Thu gọn (D)">–</button></div>
