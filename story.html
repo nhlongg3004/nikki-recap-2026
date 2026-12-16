@@ -142,7 +142,12 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .load{flex-direction:column;gap:6px;opacity:0;transition:opacity .5s var(--ease)}
 .load.on{opacity:1}
 .load img{width:190px;height:190px}
-.load p{margin:0;font:600 15px/1.5 var(--f-txt);color:var(--ink);opacity:.75}
+.load p{margin:0;font:600 15px/1.5 var(--f-txt);color:var(--ink)}
+.load p span{opacity:.75}
+.load p b{display:inline-block;min-width:3.2em;text-align:left;font-weight:800;color:var(--c2);font-variant-numeric:tabular-nums}
+/* thanh tải: chạy theo số byte thật của clip mở đầu + 2 video frame 2, đủ 100% mới bắt đầu */
+.lbar{width:min(240px,64vw);height:12px;margin:4px 0 6px;border-radius:99px;background:#ffe4ec;box-shadow:inset 0 0 0 1.5px #ffc2d3;overflow:hidden}
+.lbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff9cb9,#ff6996);transform-origin:left;transform:scaleX(0)}
 .greet p{margin:0;padding:0 34px;text-align:center;font:600 20px/1.7 var(--f-txt);color:var(--ink);transition:filter 1.6s var(--ease),opacity 1.6s var(--ease),transform 1.6s var(--ease)}
 .greet .gname{display:block;font:400 42px/1.2 var(--f-ttl);color:var(--c4);-webkit-text-stroke:1.2px currentColor;paint-order:stroke fill;margin-bottom:10px}
 /* Từng từ hiện dần từ mờ sang rõ, rồi cả câu nhoè đi */
@@ -787,7 +792,9 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 
   <!-- Lời chào: nằm trên clip (nền trong suốt, clip đang ẩn hình nên thấy nền trắng), rồi nhoè đi -->
   <section class="scene greet" id="greet" hidden aria-live="polite"><p id="greetText"></p></section>
-  <section class="scene load" id="load" hidden aria-live="polite"><img src="assets/loading.gif" alt=""><p>Đang mở Sách Thời Gian…</p></section>
+  <section class="scene load" id="load" hidden><img src="assets/loading.gif" alt="">
+    <div class="lbar" id="lbar" role="progressbar" aria-label="Đang tải" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadBar"></i></div>
+    <p><span id="loadMsg">Đang mở Sách Thời Gian…</span> <b id="loadPct">0%</b></p></section>
   <button class="skip" id="skip" type="button">Bỏ qua ›</button>
   <!-- Nhạc nền: cùng bài với nhạc trong clip mở đầu. data-sync = độ lệch đo được (giây t của clip = giây t+12.804 của bgm),
        nên khi clip hết (13.39s) bgm nối tiếp ở ~26.19s. Hết bài thì lặp lại từ data-from. -->
@@ -1086,6 +1093,7 @@ form.addEventListener("submit",async e=>{
   // Phải gọi ngay trong lúc người chơi bấm, để điện thoại (nhất là iPhone) cho phép phát tiếng về sau
   Music.unlock();Sfx.unlock();
   const iv=$("#introv");
+  if(Pre.url.introv)Pre.apply("introv"); // clip đã tải xong vào bộ nhớ thì gắn luôn trước khi "mồi" phát
   if(!iv.dataset.primed){iv.dataset.primed=1;iv.muted=false;iv.play().then(()=>{iv.pause();iv.currentTime=0}).catch(()=>{})}
   go.disabled=true;go.classList.add("busy");note("Mumu đang lật sổ tìm bạn…");rid.blur();
   try{
@@ -1222,9 +1230,47 @@ new MutationObserver(()=>{$("#f1").hidden?HomeMusic.stop(800):HomeMusic.play()})
 function words(text,start){return text.split(/(\s+)/).map((w,i)=>`<span class="w" style="--i:${start+i/2}">${w}</span>`).join("")}
 
 // Frame 1 → lời chào → clip mở đầu → frame 2
+// ===== Tải trước video bằng fetch (có % tiến độ thật) =====
+// Clip mở đầu + 2 video frame 2 được tải trọn vào bộ nhớ (blob) rồi mới gắn vào thẻ video → lúc phát không còn phụ thuộc mạng.
+// Bắt đầu tải ngay khi trang mở xong (trong lúc người chơi nhập ID). Mạng đứng 12 giây thì thử lại, hỏng 3 lần thì để video tự tải như cũ.
+const Pre={
+  list:[["introv",1902379],["clockv",1545232],["dreamv",475494]], // byte dự phòng khi server không báo Content-Length
+  src:{},tot:{},got:{},url:{},done:{},on:false,retries:0,
+  start(){
+    if(this.on||!window.fetch)return;this.on=true;
+    this.list.forEach(([id,sz])=>{this.src[id]=document.getElementById(id).getAttribute("src");this.tot[id]=sz;this.got[id]=0;this.one(id,0)});
+  },
+  async one(id,n){
+    const ac=new AbortController();let last=performance.now();
+    const wd=setInterval(()=>{if(performance.now()-last>12000)ac.abort()},1000);
+    try{
+      const r=await fetch(this.src[id],{signal:ac.signal});if(!r.ok)throw 0;
+      const len=+r.headers.get("content-length");if(len&&!r.headers.get("content-encoding"))this.tot[id]=len;
+      let blob;this.got[id]=0;
+      if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];
+        for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);this.got[id]+=value.length;last=performance.now()}
+        blob=new Blob(parts,{type:"video/mp4"});
+      }else blob=await r.blob();
+      const u=this.url[id]=URL.createObjectURL(blob);
+      // khung đã chụp sẵn (SNAP, dùng khi lật lại trang) cũng trỏ sang bản trong bộ nhớ
+      if(typeof SNAP==="object")for(const k in SNAP)SNAP[k]=SNAP[k].split(`src="${this.src[id]}"`).join(`src="${u}"`);
+    }catch(e){
+      clearInterval(wd);
+      if(n<2){this.retries++;this.got[id]=0;await sleep(1000);return this.one(id,n+1)}
+    }
+    clearInterval(wd);this.done[id]=true;
+  },
+  pct(){let g=0,t=0;for(const [id] of this.list){t+=this.tot[id];g+=this.done[id]?this.tot[id]:Math.min(this.got[id]||0,this.tot[id])}return t?g/t:1},
+  ready(){return !this.on||this.list.every(([id])=>this.done[id])},
+  // gắn bản trong bộ nhớ vào thẻ video (hỏng thì tải thẳng từ mạng như cũ)
+  apply(id){const el=document.getElementById(id);if(!el||el.dataset.pre)return;el.dataset.pre=1;
+    if(this.url[id])el.src=this.url[id];el.preload="auto";el.load()}
+};
+addEventListener("load",()=>setTimeout(()=>Pre.start(),600));
+
 async function startJourney(){
   const greet=$("#greet"),clip=$("#clip"),v=$("#introv"),skip=$("#skip"),w=$("#wipe");
-  v.preload="auto";v.load(); // tải clip trong lúc đọc lời chào
+  Pre.start(); // (thường đã tải từ lúc mở trang)
   HomeMusic.stop(1200); // nhạc frame 1 nhỏ dần cùng lúc màn hình mờ sang trắng
 
   let skipped=false;const skipP=new Promise(r=>skip.onclick=()=>{skipped=true;r()});
@@ -1235,21 +1281,27 @@ async function startJourney(){
   await sleep(1300);
   // Ẩn luôn ảnh nền frame 1, để lúc clip phai về trắng không bị lộ ra
   $("#f1").hidden=true;$("#bg1").hidden=true;clip.hidden=false;greet.hidden=false;w.className="wipe";
-  const dv=$("#dreamv");dv.preload="auto";dv.load(); // tải sẵn nền frame 2
-  {const c=$("#clockv");c.preload="auto";c.load()} // và cảnh đồng hồ lúc gõ chữ
 
-  // 1b. Màn hình chờ: clip mở đầu đã tải đủ trong lúc mờ sang trắng (vd mở lại lần 2, đã có sẵn trong máy) thì bỏ qua;
-  // chưa đủ thì hiện ít nhất 3,5 giây, chờ thêm đến khi clip tải xong, tối đa 8 giây
-  // (dev: nút "Thử màn chờ" đặt DevSlowLoad = số ms giả lập clip chưa tải xong)
+  // 1b. Màn hình chờ có thanh %: đã tải đủ cả 3 video (vd tải xong lúc đang nhập ID, hoặc mở lại lần 2) thì bỏ qua;
+  // chưa đủ thì hiện thanh tải, chạy theo số byte thật, đủ 100% mới bắt đầu
+  // (dev: nút "Thử màn chờ" đặt DevSlowLoad = số ms giả lập mạng chậm: thanh không chạy nhanh hơn thời gian này)
   const slow=window.DevSlowLoad||0,tS=performance.now();window.DevSlowLoad=0;
-  const ready=()=>v.readyState>=4&&performance.now()-tS>=slow;
+  const since=()=>performance.now()-tS,ready=()=>Pre.ready()&&since()>=slow;
   if(!ready()){
-    const ld=$("#load");ld.hidden=false;void ld.offsetWidth;ld.classList.add("on");
-    const t0=performance.now();
-    await sleep(3500);
-    while(!ready()&&performance.now()-t0<8000)await sleep(150);
+    const ld=$("#load"),bar=$("#loadBar"),pc=$("#loadPct"),msg=$("#loadMsg"),lb=$("#lbar");
+    const draw=f=>{bar.style.transform=`scaleX(${f})`;const n=Math.floor(f*100);pc.textContent=n+"%";lb.setAttribute("aria-valuenow",n)};
+    let shown=0;draw(0);ld.hidden=false;void ld.offsetWidth;ld.classList.add("on");
+    while(!ready()){
+      const f=Math.min(Pre.pct(),slow?since()/slow:1,.99); // chưa đủ hết thì không bao giờ hiện 100%
+      shown+=(f-shown)*.18;draw(shown);
+      msg.textContent=Pre.retries?"Mạng hơi chậm, Mumu vẫn đang tải nè…":"Đang mở Sách Thời Gian…";
+      await sleep(50);
+    }
+    for(;shown<.995;await sleep(30)){shown+=(1-shown)*.3;draw(shown)}
+    draw(1);await sleep(450);
     ld.classList.remove("on");await sleep(500);ld.hidden=true;
   }
+  Pre.list.forEach(([id])=>Pre.apply(id));
 
   // 2. Clip bắt đầu chạy nhưng chưa hiện hình: chỉ nghe tiếng. Lời chào hiện từng từ.
   let played=true,stuck=false;
