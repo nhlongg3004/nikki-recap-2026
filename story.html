@@ -670,6 +670,15 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f10{--bgi:url(assets/bg/f10-pond.webp)}
 .fh{--bgi:url(assets/bg/f5-garden.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7e6,#fffaf7a6 62%,#fffaf740)}
 .fe{--bgi:url(assets/bg/fe-sky.webp);--veil:linear-gradient(#fffaf7c7 0 10%,#fffaf7d6 34%,#fffaf700 58%)}
+/* Trang kết: nền là KV 10 năm chuyển động (Live2D, lặp 10 giây). Ảnh poster = khung đầu của video nên lúc video chạy không bị giật hình */
+#fe{--bgi:url(assets/bg/fe-kv-poster.webp);--veil:linear-gradient(#fffaf7eb 0,#fffaf7cc 19%,#fffaf700 33%);background:var(--bgi) center/cover no-repeat,var(--paper);
+  padding-top:calc(min(calc(7.5*var(--vh)),72px) + env(safe-area-inset-top))}
+/* chữ gọn trong vùng trời phía trên, không đè lên mặt Nikki */
+#fe .twe{margin-top:10px;font-size:17px;line-height:1.6;min-height:6.4em;text-shadow:0 0 6px #fffaf7,0 0 12px #fffaf7}
+.fekv{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.fekv video{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s linear}
+.fekv video.on{opacity:1}
+.fekv::after{content:"";position:absolute;inset:0;background:var(--veil)}
 /* Xe buýt trang kết: toạ độ các lớp theo khung 640×920 của PSD (đã thu nhỏ) */
 .bus{--bw:clamp(90px,calc(100*var(--vh) - 612px),200px);position:absolute;z-index:0;left:calc(50% - var(--bw)/2);bottom:calc(296px + env(safe-area-inset-bottom));width:var(--bw);aspect-ratio:640/920;pointer-events:none;opacity:0}
 .bus.on{opacity:1;animation:busIn 2.6s cubic-bezier(.22,.7,.18,1) both}
@@ -892,6 +901,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 
   <!-- Frame kết (ai cũng xem, luôn là trang cuối): khép lại hành trình, 1 NPC ngẫu nhiên gửi lời chúc, nút Xem lại từ đầu -->
   <section class="frame fe" id="fe" hidden>
+    <div class="fekv" aria-hidden="true"><video id="fekv" src="assets/video/fe-kv.mp4" muted loop playsinline preload="none"></video></div>
     <div class="kicke">SÁCH THỜI GIAN 2026</div>
     <p class="twe" id="twe" aria-live="polite"></p>
     <img class="npce" id="npce" alt="">
@@ -1447,8 +1457,10 @@ const SNAP={};Object.values(FRAME_ID).forEach(id=>SNAP[id]=document.getElementBy
 const Nav={cur:null,
   order(){if(isThin())return ["frame2","frameIt"];return ["frame2","frame3",...(SLOTS[player.slot]?["frame4"]:[]),"frame5","frame6",...FLOW.filter(f=>f[1]()).map(f=>f[0])]},
   at(name){this.cur=name;$("#bk").classList.toggle("on",name!=="frame2");
+    // tải trước nền KV của trang kết từ trang áp chót
+    {const o=this.order();if(o[o.length-2]===name&&!this.kv){this.kv=1;new Image().src="assets/bg/fe-kv-poster.webp";fetch("assets/video/fe-kv.mp4").catch(()=>{})}}
     // cánh hoa rơi nhẹ sau nội dung, số lượng tuỳ nền (0 = không có)
-    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frame10:6,frameEnd:12,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
+    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frame10:6,frameEnd:6,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
     if(n&&sec&&!sec.querySelector(".ffx")){const c=document.createElement("canvas");c.className="ffx";c.setAttribute("aria-hidden","true");sec.prepend(c);makeFx(c,sec,{petals:n,bugs:0})}
   },
   go(name){
@@ -2123,6 +2135,7 @@ async function frameIt(){Nav.at("frameIt");
 async function frameEnd(){Nav.at("frameEnd");
   const fe=$("#fe"),name=player.name,w=WISHES[Math.random()*WISHES.length|0],npc=$("#npce"),bub=$("#bube"),rp=$("#replay");
   npc.src=`assets/npc/${w.npc}.png`;npc.alt=w.who;$("#whoe").textContent=w.who;
+  {const v=$("#fekv");v.addEventListener("playing",()=>v.classList.add("on"),{once:true});v.preload="auto";if(!REDUCED)v.play().catch(()=>{})}
   fe.hidden=false;Progress.set(stepOf("frameEnd"),13000);clearWhite();
   await sleep(500);
   await typewrite($("#twe"),[{text:"Vậy là Sách Thời Gian 2026 của "},{text:name,cls:"nm"},{text:" đã lật đến trang cuối. Cảm ơn bạn đã cùng Lục Địa Ảo Ảnh đi qua một năm thật đẹp!"}],{scale:1.4});
