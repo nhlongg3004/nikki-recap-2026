@@ -1168,7 +1168,7 @@ async function lookup(id){
 //        → bấm Bắt đầu lần nữa → vào lời chào, clip mở đầu, frame 2 như bản thường (lần bấm này mở khoá âm thanh cho iPhone).
 // Auth là chỗ nối với VGA. Bản này GIẢ LẬP; khi tích hợp, dev thay thân các hàm có ghi GIẢ LẬP:
 //   Auth.login(via) → mở đăng nhập VGA (SDK / chuyển trang), xong trả về phiên {uid}
-//   Auth.roles()    → API server: UID của phiên → danh sách nhân vật [{id,name,first}] (bảng map UID→RoleID + bảng bổ sung tay của CSKH)
+//   Auth.roles()    → API server: UID của phiên → danh sách nhân vật [{id,name}] (bảng map UID→RoleID + bảng bổ sung tay của CSKH)
 //   Auth.logout()   → đăng xuất VGA
 // Phiên lưu ở localStorage để mở lại trang vẫn còn đăng nhập (bản thật: token do VGA cấp, server tự kiểm tra).
 const LOGIN=q.has("login");
@@ -1182,7 +1182,7 @@ const Auth={
   async login(via){await new Promise(r=>setTimeout(r,900));const a=this.MOCK[this.demo];this.s={uid:a.uid,via,role:null};this.save();return this.s}, // GIẢ LẬP
   async roles(){ // GIẢ LẬP
     const a=Object.values(this.MOCK).find(a=>a.uid===this.s.uid),ids=a?a.roles:[];
-    const rs=await Promise.all(ids.map(id=>lookup(id).then(p=>p&&{id,name:p.name,first:p.first})));
+    const rs=await Promise.all(ids.map(id=>lookup(id).then(p=>p&&{id,name:p.name})));
     await new Promise(r=>setTimeout(r,500));return rs.filter(Boolean)},
   pick(r){this.s.role={id:r.id,name:r.name};this.save()},
   async logout(){this.s=null;this.save()} // GIẢ LẬP
@@ -1227,7 +1227,7 @@ const Login={
     const rl=body.querySelector(".rl"),ok=body.querySelector("[data-a=ok]");let sel=one?list[0]:null;
     list.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="ro";b.setAttribute("role","radio");b.setAttribute("aria-checked",r===sel);
       b.innerHTML=`<span class="rt"><span class="rn"></span><span class="rm"></span></span><span class="rc" aria-hidden="true"></span>`;
-      b.querySelector(".rn").textContent=r.name;b.querySelector(".rm").textContent=`ID ${r.id}`+(r.first?` · chơi từ ${r.first}`:"");
+      b.querySelector(".rn").textContent=r.name;b.querySelector(".rm").textContent=`ID ${r.id}`;
       b.onclick=()=>{sel=r;rl.querySelectorAll(".ro").forEach(x=>x.setAttribute("aria-checked",x===b));ok.disabled=false};rl.append(b)});
     ok.onclick=()=>{if(!sel)return;Auth.pick(sel);this.close(m);this.render();this.toast(`Đã chọn ${sel.name}`)};
   },
