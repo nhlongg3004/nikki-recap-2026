@@ -760,13 +760,13 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* ---------- Bản đăng nhập (story.html?login=1): bỏ ô nhập ID, nút Bắt đầu mở đăng nhập VGA → chọn nhân vật ---------- */
 .login .card .idbox{display:none}
 .login .card .go{height:52px;font-size:22px;margin-top:10px}
-/* Tên nhân vật + Thoát: góc phải trang chủ, ngay dưới nút tắt nhạc */
-.acct{position:absolute;right:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;display:flex;align-items:center;max-width:64%;
-  background:#fff;border-radius:999px;box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2;font:400 13.5px/1 var(--f-txt);color:var(--pk2);animation:kin .5s var(--ease)}
-.acct .an{padding:8px 9px 7px 13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct .ax{flex:none;border:0;border-left:1.5px solid #ffd6e2;background:none;padding:8px 13px 7px 10px;font:inherit;color:var(--pk);cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Tên nhân vật + Thoát: dạng chữ, ngay trên nút Bắt đầu (thay dòng nhắc); dòng nhắc chỉ hiện lại khi có lỗi */
+.acct{display:flex;justify-content:center;align-items:baseline;gap:6px;min-width:0;margin:0 0 2px;font:400 15px/1.35 var(--f-txt);color:var(--pks)}
+.acct .an{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;color:var(--pk2)}
+.acct .ax{flex:none;border:0;background:none;padding:2px 0;font:400 13.5px var(--f-txt);color:var(--pks);text-decoration:underline;text-underline-offset:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .acct .ax:active{opacity:.6}
 .acct[hidden]{display:none}
+.login .acct:not([hidden])~.msg:empty{display:none}
 /* Hộp thoại chung */
 .mdl{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:#4a1e2e59;
   opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
@@ -834,12 +834,12 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
       <div class="plate stk-sm" aria-hidden="true">Nhập ID nhân vật</div>
       <label class="in" for="rid">ID nhân vật</label>
       <input class="idbox in" id="rid" name="roleid" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="VD: 103962464" aria-describedby="msg">
+      <!-- Bản đăng nhập: tên nhân vật đã chọn · Thoát (đăng xuất), thay dòng nhắc -->
+      <div class="acct" id="acct" hidden><span>Nhân vật:</span><span class="an" id="acctName"></span><span aria-hidden="true">·</span><button class="ax" id="logout" type="button">Thoát</button></div>
       <div class="msg in" id="msg">Xem ID trong phần thông tin nhân vật ở game</div>
       <button class="go in" id="go" type="submit"><span class="lbl">Bắt đầu</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
       <div class="hint in">🎧 Đeo tai nghe để có trải nghiệm tốt nhất!</div>
     </form>
-    <!-- Bản đăng nhập: tên nhân vật đã chọn + Thoát (đăng xuất), dưới nút tắt nhạc -->
-    <div class="acct" id="acct" hidden><span class="an" id="acctName"></span><button class="ax" id="logout" type="button">Thoát</button></div>
   </section>
 
   <!-- Clip mở đầu 13s: phát tiếng ngay khi lời chào hiện, hình hiện dần khi lời chào nhoè đi; cuối clip phai về trắng, nhạc nền lớn dần -->
@@ -1194,7 +1194,7 @@ const Login={
   // Trang chủ: tên nhân vật + Thoát, dòng nhắc trong thẻ
   render(){
     const r=Auth.s&&Auth.s.role;$("#acct").hidden=!r;
-    if(r){$("#acctName").textContent=r.name;rid.value=r.id;note(`Chào ${r.name}! Bấm Bắt đầu để mở sổ nha`)}
+    if(r){$("#acctName").textContent=r.name;rid.value=r.id;note("")}
     else note("Đăng nhập để Mumu mở đúng sổ của bạn nha");
   },
   // Khung đăng nhập VGA
