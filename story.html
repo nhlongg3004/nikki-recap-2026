@@ -307,6 +307,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .suits6 li.on{opacity:1;transform:none}
 .suits6 .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font:800 12px/1 var(--f-ttl);color:var(--c4)}
 .suits6 .t{flex:1;min-width:0;font:800 16px/1.25 var(--f-ttl);color:var(--c4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Icon đại diện của bộ (data/suit_icons.json → assets/suits/<id>.webp), lấn nhẹ vào padding để thẻ không cao thêm nhiều */
+.suits6 .si{flex:none;width:min(38px,calc(4.8*var(--vh)));height:min(38px,calc(4.8*var(--vh)));margin:calc(-1*min(6px,calc(.8*var(--vh)))) -2px;object-fit:contain}
 /* Quiz: 10 bộ xáo trộn, chọn đúng 3 bộ lấy đầu tiên → chấm điểm → xếp lại đúng thứ tự, top 3 đội vương miện */
 .tw6{transition:opacity .6s var(--ease),filter .6s var(--ease)}
 .tw6.out{opacity:0;filter:blur(6px)}
@@ -1891,6 +1893,11 @@ const CROWN_C=["#f2c14e","#c3c8d3","#d99a6c"];
 // Kho tên bộ trong game (data/suits.json, lọc từ bảng thành tựu "Nhận đủ bộ…"), tải 1 lần, dùng làm bộ nhiễu cho quiz
 let suitPoolP=null;
 const loadSuitPool=()=>suitPoolP||(suitPoolP=fetch("data/suits.json").then(r=>r.ok?r.json():[]).catch(()=>[]));
+// Icon đại diện từng bộ {tên bộ: id món}: đầm thưởng khi đủ bộ → đầm trong bộ → áo trong bộ (chỉ các bộ đã phát hành ở VN)
+let suitIconP=null;
+const loadSuitIcons=()=>suitIconP||(suitIconP=fetch("data/suit_icons.json").then(r=>r.ok?r.json():{}).catch(()=>({})));
+// Tải trước + decode ảnh để thẻ hiện ra là có hình ngay (tối đa 2.5s, lỗi thì bỏ qua)
+const preloadImgs=srcs=>Promise.race([Promise.all(srcs.map(s=>{const im=new Image();im.src=s;return im.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);
 const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
   "Ơ, quên hết rồi sao~ Không sao, cùng xem lại nhé!",
   "Đúng 1/3 bộ, cũng không tệ đâu nha~",
@@ -1901,8 +1908,10 @@ async function frame6(){Nav.at("frame6");
   const quiz=list.length>=3;
   hint.textContent="";hint.style.opacity="";
   // 7 bộ gây nhiễu: lấy ngẫu nhiên trong kho tên bộ của game, bỏ các bộ nằm trong 10 bộ đầu tiên của người chơi
-  const decoyP=loadSuitPool().then(pool=>{
-    const mine=new Set(list),pick=[],cand=pool.filter(n=>!mine.has(n));
+  // Bộ nhiễu chỉ lấy trong các bộ có icon (bộ đã phát hành ở VN) để thẻ nào cũng có hình, không lộ đáp án
+  const iconP=loadSuitIcons();
+  const decoyP=Promise.all([loadSuitPool(),iconP]).then(([pool,ic])=>{
+    const mine=new Set(list),pick=[],hasIc=Object.keys(ic).length>0,cand=pool.filter(n=>!mine.has(n)&&(!hasIc||ic[n]));
     while(pick.length<7&&cand.length){pick.push(cand.splice(Math.random()*cand.length|0,1)[0])}
     return pick.length===7?pick:list.slice(3); // không tải được kho → dùng bộ 4–10 làm nhiễu
   });
@@ -1913,13 +1922,16 @@ async function frame6(){Nav.at("frame6");
     :[{text:"Những trang phục đầu tiên mà "},{text:name,cls:"nm"},{text:" sở hữu trong năm 2026 là:"}],{scale:1.5});
   await sleep(800);
   ol.innerHTML="";
+  const ic=await iconP,decoyNames=quiz?await decoyP:[];
+  const icSrc=t=>ic[t]?`assets/suits/${ic[t]}.webp`:"";
+  await preloadImgs([...list,...decoyNames].map(icSrc).filter(Boolean));
   const mk=(t,i)=>{const li=document.createElement("li");li.dataset.i=i;
-    li.innerHTML=`<span class="n">${i+1}</span><span class="t"></span><span class="ck"></span>`;li.querySelector(".t").textContent=t;return li};
+    li.innerHTML=`<span class="n">${i+1}</span>${ic[t]?`<img class="si" src="${icSrc(t)}" alt="">`:""}<span class="t"></span><span class="ck"></span>`;li.querySelector(".t").textContent=t;return li};
   const items=list.map(mk);
 
   if(quiz){
     // 3 bộ đúng + 7 bộ nhiễu, xáo trộn thứ tự hiển thị (Fisher–Yates)
-    const decoys=(await decoyP).map((t,k)=>mk(t,100+k));
+    const decoys=decoyNames.map((t,k)=>mk(t,100+k));
     const order=[...items.slice(0,3),...decoys];for(let k=order.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[order[k],order[j]]=[order[j],order[k]]}
     ol.classList.add("quiz");ol.setAttribute("role","group");ol.setAttribute("aria-label","Chọn 3 trang phục");
     order.forEach(li=>{li.setAttribute("role","checkbox");li.setAttribute("aria-checked","false");li.tabIndex=0;ol.append(li)});
