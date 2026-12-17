@@ -335,6 +335,19 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .suits6 li.miss{border-style:dashed;border-color:var(--c2)}
 .go6{width:auto;height:46px;margin:min(16px,calc(2*var(--vh))) auto 0;padding:0 30px;font-size:17px;transition:opacity .5s,transform .12s,box-shadow .12s,filter .2s}
 .go6.gone{opacity:0;pointer-events:none}
+/* Màn kết quả quiz: bỏ chỗ của dòng gợi ý + nút "Xem đáp án", câu kết quả co theo chiều cao màn hình
+   để đủ 10 thẻ + nút Chia sẻ/Tiếp tục trên máy nhỏ (375×667) */
+.f6.done{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.f6.done .hint6,.f6.done .go6{display:none}
+.f6.done .tw6{font-size:min(19px,calc(2.6*var(--vh)));line-height:1.6}
+.f6.done .suits6{margin-top:min(18px,calc(1.8*var(--vh)))}
+/* Máy rất thấp (≤620px, vd 320×568): thẻ mỏng hơn, chữ dẫn sát hơn */
+@media (max-height:620px){
+  .f6 .suits6 li{padding-top:3px;padding-bottom:3px}
+  .f6 .suits6 .n{width:20px;height:20px}
+  .f6 .tw6{line-height:1.5}
+  .f6.done{padding-top:12px;padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+}
 
 /* ---------- Frame 7: sự kiện BIG – mỗi BIG một thẻ, tự lướt sang phải ---------- */
 .f7{background:var(--paper);align-items:center;justify-content:center;padding-left:0;padding-right:0}
@@ -1906,6 +1919,7 @@ const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
 async function frame6(){Nav.at("frame6");
   const f6=$("#f6"),name=player.name,list=(player.firstSuits||[]).slice(0,10),ol=$("#suits6"),tw=$("#tw6"),hint=$("#hint6"),btn=$("#go6");
   const quiz=list.length>=3;
+  f6.classList.remove("done");ol.style.transform=ol.style.transition="";
   hint.textContent="";hint.style.opacity="";
   // 7 bộ gây nhiễu: lấy ngẫu nhiên trong kho tên bộ của game, bỏ các bộ nằm trong 10 bộ đầu tiên của người chơi
   // Bộ nhiễu chỉ lấy trong các bộ có icon (bộ đã phát hành ở VN) để thẻ nào cũng có hình, không lộ đáp án
@@ -1960,7 +1974,14 @@ async function frame6(){Nav.at("frame6");
     // 3 bộ đúng mà user không chọn: viền nét đứt để lộ đáp án
     items.slice(0,3).forEach(li=>{if(!picked.has(li))li.classList.add("miss")});
     tw.classList.add("out");await sleep(650);
-    tw.innerHTML=`<span class="nm"></span> ${QUIZ6_RESULT[score]}<br>Đây là 10 trang phục đầu tiên của năm 2026:`;tw.querySelector(".nm").textContent=name;
+    // Chuyển sang bố cục kết quả (gọn hơn); danh sách trượt mượt từ chỗ cũ về chỗ mới thay vì nhảy
+    const y0=ol.getBoundingClientRect().top;
+    f6.classList.add("done");
+    tw.innerHTML=`<span class="nm"></span> ${QUIZ6_RESULT[score]}<br>Đây là 10 trang phục đầu tiên của năm&nbsp;2026:`;tw.querySelector(".nm").textContent=name;
+    const dy=(y0-ol.getBoundingClientRect().top)/Fit.s;
+    ol.style.transition="none";ol.style.transform=`translateY(${dy}px)`;void ol.offsetWidth;
+    ol.style.transition="transform .8s var(--ease)";ol.style.transform="";
+    setTimeout(()=>{ol.style.transition=""},900);
     tw.classList.remove("out");
     await sleep(1800);
     // Bộ nhiễu mờ đi → 3 bộ đúng trượt lên đầu (FLIP) → bộ 4–10 hiện lần lượt bên dưới
