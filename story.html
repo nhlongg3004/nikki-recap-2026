@@ -757,10 +757,65 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .kick8,.kicke{font:400 17px/1 var(--f-ttl);letter-spacing:.1em;color:var(--pk)}
 .greet .gname{font:400 44px/1.15 var(--f-ttl);color:var(--pk);-webkit-text-stroke:0;text-shadow:var(--ring-lg)}
 
+/* ---------- Bản đăng nhập (story.html?login=1): bỏ ô nhập ID, nút Bắt đầu mở đăng nhập VGA → chọn nhân vật ---------- */
+.login .card .idbox{display:none}
+.login .card .go{height:52px;font-size:22px;margin-top:10px}
+/* Tên nhân vật + Thoát: góc phải trang chủ, ngay dưới nút tắt nhạc */
+.acct{position:absolute;right:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;display:flex;align-items:center;max-width:64%;
+  background:#fff;border-radius:999px;box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2;font:400 13.5px/1 var(--f-txt);color:var(--pk2);animation:kin .5s var(--ease)}
+.acct .an{padding:8px 9px 7px 13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .ax{flex:none;border:0;border-left:1.5px solid #ffd6e2;background:none;padding:8px 13px 7px 10px;font:inherit;color:var(--pk);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acct .ax:active{opacity:.6}
+.acct[hidden]{display:none}
+/* Hộp thoại chung */
+.mdl{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:#4a1e2e59;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.mdl.on{opacity:1;visibility:visible;transition:opacity .25s}
+.mdl .mp{position:relative;width:min(100%,360px);max-height:100%;overflow:auto;border-radius:22px;background:#fff;padding:24px 18px 18px;
+  box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pkl),0 18px 36px #6d3a4a55;transform:translateY(14px) scale(.97);transition:transform .3s var(--ease)}
+.mdl.on .mp{transform:none}
+/* Khung đăng nhập VGA GIẢ LẬP (bản thật do VGA hiển thị) — kiểu trung tính, không theo giao diện game */
+#vga .mp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#222;border-radius:14px;padding:18px 18px 16px;box-shadow:0 18px 40px #0005}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px}.vh b{font-size:17px}
+.vx{width:30px;height:30px;border:0;border-radius:50%;background:#f2f2f2;font-size:18px;line-height:1;color:#666;cursor:pointer}
+.vsub{font-size:13px;color:#777;margin:0 0 14px}
+.vbtn{display:block;width:100%;margin:0 0 9px;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff;font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#222;cursor:pointer}
+.vbtn:active{background:#f4f4f4}
+.vdemo{margin-top:10px;padding-top:10px;border-top:1px dashed #ddd;font-size:12px;color:#888}
+.vseg{display:flex;gap:6px;margin-top:6px}
+.vseg button{flex:1;padding:7px 2px;border:1px solid #ddd;border-radius:8px;background:#fafafa;font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#555;cursor:pointer}
+.vseg button[aria-pressed=true]{border-color:#ff6996;background:#fff0f4;color:#d63c6e}
+.vwait{display:none;padding:34px 0 30px;text-align:center;font-size:14px;color:#666}
+#vga.busy .vwait{display:block}#vga.busy .vbody{display:none}
+.spin{display:block;width:28px;height:28px;margin:0 auto 12px;border:3px solid #eee;border-top-color:#ff6996;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+/* Chọn nhân vật */
+#pick .mp{padding-top:28px;background:repeating-linear-gradient(#fff 0 23px,#fff3f7 23px 24px) #fff}
+.mtl{font:400 24px/1.2 var(--f-ttl);color:var(--pk);text-align:center;margin:0 0 6px;text-shadow:var(--ring-sm)}
+.msb{font:400 13.5px/1.5 var(--f-txt);color:var(--pks);text-align:center;margin:0 0 14px}
+.rl{display:flex;flex-direction:column;gap:9px;margin:0 0 16px}
+.ro{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:2px solid #ffd6e2;border-radius:14px;background:#fff;text-align:left;cursor:pointer;
+  font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s,box-shadow .15s}
+.ro .rt{min-width:0;flex:1}
+.ro .rn{display:block;font:400 18px/1.25 var(--f-txt);color:var(--pk2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro .rm{display:block;margin-top:2px;font:400 12px/1.3 var(--f-txt);color:var(--pks)}
+.ro .rc{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #ffc2d4;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ro .rc::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;opacity:0}
+.ro[aria-checked=true]{border-color:var(--pk);background:#fff5f8;box-shadow:0 0 0 3px #ff699626}
+.ro[aria-checked=true] .rc{background:var(--pk);border-color:var(--pk)}.ro[aria-checked=true] .rc::after{opacity:1}
+.mlk{display:block;margin:12px auto 0;border:0;background:none;padding:4px 8px;font:400 13.5px var(--f-txt);color:var(--pks);text-decoration:underline;cursor:pointer}
+.uid{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:8px 8px 8px 12px;border:2px dashed #ffc2d4;border-radius:12px;background:#fff}
+.uid span{font:400 12px var(--f-txt);color:var(--pks)}
+.uid code{flex:1;min-width:0;font:400 19px/1.1 var(--f-ttl);letter-spacing:.04em;color:var(--pk2);word-break:break-all}
+.mwait{padding:18px 0 22px;text-align:center;font:400 14px var(--f-txt);color:var(--pks)}
+.mwait .dots{display:flex;justify-content:center;margin-bottom:12px}.mwait .dots i{background:var(--pk)}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<!-- Bản đăng nhập: ?login=1 → bật ngay từ đầu để không thấy ô nhập ID chớp lên -->
+<script>if(/[?&]login=/.test(location.search))document.documentElement.classList.add("login")</script>
 <main class="stage" id="stage">
   <div class="bg" id="bg1" aria-hidden="true">
     <img src="assets/home_bg.jpg" alt="" style="object-position:50% 28%">
@@ -783,6 +838,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
       <button class="go in" id="go" type="submit"><span class="lbl">Bắt đầu</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
       <div class="hint in">🎧 Đeo tai nghe để có trải nghiệm tốt nhất!</div>
     </form>
+    <!-- Bản đăng nhập: tên nhân vật đã chọn + Thoát (đăng xuất), dưới nút tắt nhạc -->
+    <div class="acct" id="acct" hidden><span class="an" id="acctName"></span><button class="ax" id="logout" type="button">Thoát</button></div>
   </section>
 
   <!-- Clip mở đầu 13s: phát tiếng ngay khi lời chào hiện, hình hiện dần khi lời chào nhoè đi; cuối clip phai về trắng, nhạc nền lớn dần -->
@@ -954,6 +1011,27 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
       </div>
     </div>
   </div>
+  <!-- Bản đăng nhập: khung đăng nhập VGA (GIẢ LẬP — bản thật do VGA hiển thị) -->
+  <div class="mdl" id="vga" role="dialog" aria-modal="true" aria-labelledby="vgaT">
+    <div class="mp">
+      <div class="vh"><b id="vgaT">Đăng nhập VGA</b><button class="vx" type="button" data-x aria-label="Đóng">×</button></div>
+      <div class="vbody">
+        <p class="vsub">Bản mô phỏng để thử luồng · bản thật dùng form đăng nhập của VGA</p>
+        <button class="vbtn" type="button" data-via="Facebook">Tiếp tục với Facebook</button>
+        <button class="vbtn" type="button" data-via="Google">Tiếp tục với Google</button>
+        <button class="vbtn" type="button" data-via="Apple">Tiếp tục với Apple</button>
+        <button class="vbtn" type="button" data-via="VNGGames ID">Tài khoản VNGGames</button>
+        <div class="vdemo">Tài khoản thử:
+          <div class="vseg"><button type="button" data-k="one" aria-pressed="true">1 nhân vật</button><button type="button" data-k="many" aria-pressed="false">3 nhân vật</button><button type="button" data-k="none" aria-pressed="false">Chưa có</button></div>
+        </div>
+      </div>
+      <div class="vwait"><i class="spin"></i>Đang đăng nhập…</div>
+    </div>
+  </div>
+  <!-- Bản đăng nhập: chọn và xác nhận nhân vật / báo không tìm thấy nhân vật -->
+  <div class="mdl" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickT">
+    <div class="mp"><h2 class="mtl" id="pickT">Chọn nhân vật</h2><div id="pickBody"></div></div>
+  </div>
   <div class="toast" id="toast" role="status"></div>
 
   <div class="wipe" id="wipe"></div>
@@ -1083,6 +1161,100 @@ async function lookup(id){
   if(r.status===404)return null;
   if(!r.ok)throw new Error("net");
   return (await r.json())[id]||null;
+}
+
+// ---------- Bản đăng nhập VGA: story.html?login=1 ----------
+// Luồng: Bắt đầu (chưa đăng nhập) → khung đăng nhập VGA → chọn + xác nhận nhân vật → trang chủ hiện tên nhân vật + Thoát
+//        → bấm Bắt đầu lần nữa → vào lời chào, clip mở đầu, frame 2 như bản thường (lần bấm này mở khoá âm thanh cho iPhone).
+// Auth là chỗ nối với VGA. Bản này GIẢ LẬP; khi tích hợp, dev thay thân các hàm có ghi GIẢ LẬP:
+//   Auth.login(via) → mở đăng nhập VGA (SDK / chuyển trang), xong trả về phiên {uid}
+//   Auth.roles()    → API server: UID của phiên → danh sách nhân vật [{id,name,first}] (bảng map UID→RoleID + bảng bổ sung tay của CSKH)
+//   Auth.logout()   → đăng xuất VGA
+// Phiên lưu ở localStorage để mở lại trang vẫn còn đăng nhập (bản thật: token do VGA cấp, server tự kiểm tra).
+const LOGIN=q.has("login");
+const Auth={
+  KEY:"nikki-recap-2026-vga",s:null,
+  load(){try{this.s=JSON.parse(localStorage.getItem(this.KEY)||"null")}catch(e){this.s=null}return this.s},
+  save(){try{this.s?localStorage.setItem(this.KEY,JSON.stringify(this.s)):localStorage.removeItem(this.KEY)}catch(e){}},
+  // GIẢ LẬP: 3 tài khoản thử, nhân vật lấy từ dữ liệu mẫu có sẵn trong data/r
+  MOCK:{one:{uid:"3010029641",roles:["103962464"]},many:{uid:"3010057318",roles:["102517639","110857309","113287309"]},none:{uid:"3010081125",roles:[]}},
+  demo:"one",
+  async login(via){await new Promise(r=>setTimeout(r,900));const a=this.MOCK[this.demo];this.s={uid:a.uid,via,role:null};this.save();return this.s}, // GIẢ LẬP
+  async roles(){ // GIẢ LẬP
+    const a=Object.values(this.MOCK).find(a=>a.uid===this.s.uid),ids=a?a.roles:[];
+    const rs=await Promise.all(ids.map(id=>lookup(id).then(p=>p&&{id,name:p.name,first:p.first})));
+    await new Promise(r=>setTimeout(r,500));return rs.filter(Boolean)},
+  pick(r){this.s.role={id:r.id,name:r.name};this.save()},
+  async logout(){this.s=null;this.save()} // GIẢ LẬP
+};
+const Login={
+  open(m){m.classList.add("on");setTimeout(()=>{const f=m.querySelector("[aria-checked=true],.go:not(:disabled),.vbtn,.mlk");f&&f.focus({preventScroll:true})},60)},
+  close(m){m.classList.remove("on")},
+  toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(this.tt);this.tt=setTimeout(()=>el.classList.remove("on"),2000)},
+  // Trang chủ: tên nhân vật + Thoát, dòng nhắc trong thẻ
+  render(){
+    const r=Auth.s&&Auth.s.role;$("#acct").hidden=!r;
+    if(r){$("#acctName").textContent=r.name;rid.value=r.id;note(`Chào ${r.name}! Bấm Bắt đầu để mở sổ nha`)}
+    else note("Đăng nhập để Mumu mở đúng sổ của bạn nha");
+  },
+  // Khung đăng nhập VGA
+  vga(){const m=$("#vga");m.classList.remove("busy");this.open(m)},
+  async signIn(via){
+    const m=$("#vga");if(m.classList.contains("busy"))return;m.classList.add("busy");
+    try{await Auth.login(via);this.close(m);this.roles()}
+    catch(e){m.classList.remove("busy");this.toast("Đăng nhập chưa được, thử lại nha")}
+  },
+  // Chọn nhân vật: nhiều nhân vật → chọn rồi xác nhận; 1 nhân vật → chọn sẵn, chỉ cần xác nhận; không có → báo liên hệ CSKH kèm UID
+  async roles(){
+    const m=$("#pick"),body=$("#pickBody"),T=$("#pickT");
+    T.textContent="Chọn nhân vật";body.innerHTML=`<div class="mwait"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Mumu đang tìm nhân vật của bạn…</div>`;
+    this.open(m);
+    let list;
+    try{list=await Auth.roles()}
+    catch(e){body.innerHTML=`<p class="msb">Mạng đang chập chờn, Mumu chưa tải được danh sách nhân vật.</p><button class="go" type="button" data-a="retry">Thử lại</button><button class="mlk" type="button" data-a="close">Để sau</button>`;return}
+    if(!list.length){
+      T.textContent="Không tìm thấy nhân vật";
+      body.innerHTML=`<p class="msb">Mumu chưa thấy nhân vật nào gắn với tài khoản này. Nếu bạn mới tạo nhân vật hoặc mới liên kết tài khoản, hãy vào game chơi một lúc rồi quay lại sau 1 ngày nhé. Nếu vẫn chưa được, vui lòng liên hệ <b>Chăm sóc khách hàng</b> và gửi kèm UID bên dưới.</p>
+        <div class="uid"><div style="flex:1;min-width:0"><span>UID của bạn</span><br><code></code></div><button class="chip" type="button" data-a="copy">Sao chép</button></div>
+        <button class="go" type="button" data-a="switch">Đăng nhập tài khoản khác</button><button class="mlk" type="button" data-a="close">Đóng</button>`;
+      body.querySelector("code").textContent=Auth.s.uid;return;
+    }
+    const one=list.length===1;
+    T.textContent=one?"Xác nhận nhân vật":"Chọn nhân vật";
+    body.innerHTML=`<p class="msb">${one?"Mumu tìm thấy nhân vật này trong tài khoản của bạn":"Tài khoản của bạn có "+list.length+" nhân vật, chọn sổ muốn xem nha"}</p>
+      <div class="rl" role="radiogroup" aria-label="Nhân vật"></div>
+      <button class="go" type="button" data-a="ok"${one?"":" disabled"}>Xác nhận</button><button class="mlk" type="button" data-a="switch">Đăng nhập tài khoản khác</button>`;
+    const rl=body.querySelector(".rl"),ok=body.querySelector("[data-a=ok]");let sel=one?list[0]:null;
+    list.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="ro";b.setAttribute("role","radio");b.setAttribute("aria-checked",r===sel);
+      b.innerHTML=`<span class="rt"><span class="rn"></span><span class="rm"></span></span><span class="rc" aria-hidden="true"></span>`;
+      b.querySelector(".rn").textContent=r.name;b.querySelector(".rm").textContent=`ID ${r.id}`+(r.first?` · chơi từ ${r.first}`:"");
+      b.onclick=()=>{sel=r;rl.querySelectorAll(".ro").forEach(x=>x.setAttribute("aria-checked",x===b));ok.disabled=false};rl.append(b)});
+    ok.onclick=()=>{if(!sel)return;Auth.pick(sel);this.close(m);this.render();this.toast(`Đã chọn ${sel.name}`)};
+  },
+  async logout(){await Auth.logout();this.render();this.toast("Đã đăng xuất")}
+};
+if(LOGIN){
+  Auth.load();
+  $(".card .plate").textContent="Mở Sách Thời Gian";
+  Login.render();
+  $("#logout").onclick=()=>Login.logout();
+  $("#vga").addEventListener("click",e=>{const t=e.target;
+    if(t===e.currentTarget||t.closest("[data-x]"))return Login.close($("#vga"));
+    const v=t.closest("[data-via]");if(v)return Login.signIn(v.dataset.via);
+    const k=t.closest("[data-k]");if(k){Auth.demo=k.dataset.k;$("#vga").querySelectorAll("[data-k]").forEach(x=>x.setAttribute("aria-pressed",x===k))}});
+  $("#pick").addEventListener("click",async e=>{const a=(e.target.closest("[data-a]")||{}).dataset?.a;
+    if(e.target===e.currentTarget||a==="close")return Login.close($("#pick"));
+    if(a==="retry")return Login.roles();
+    if(a==="switch"){Login.close($("#pick"));await Auth.logout();Login.render();return Login.vga()}
+    if(a==="copy"){const u=Auth.s.uid;try{await navigator.clipboard.writeText(u)}catch(err){const t=document.createElement("textarea");t.value=u;document.body.append(t);t.select();document.execCommand("copy");t.remove()}Login.toast("Đã sao chép UID")}});
+  addEventListener("keydown",e=>{if(e.key!=="Escape")return;const m=document.querySelector(".mdl.on");if(m&&!m.classList.contains("busy"))Login.close(m)});
+  // Bấm Bắt đầu: chưa đăng nhập → khung đăng nhập; đăng nhập rồi mà chưa chọn nhân vật → chọn nhân vật; đủ rồi → chạy luồng thường bên dưới
+  form.addEventListener("submit",e=>{
+    const s=Auth.s;
+    if(s&&s.role){rid.value=s.role.id;return}
+    e.preventDefault();e.stopImmediatePropagation();
+    s?Login.roles():Login.vga();
+  },true);
 }
 
 form.addEventListener("submit",async e=>{
