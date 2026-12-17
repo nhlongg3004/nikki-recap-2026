@@ -662,7 +662,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
    Nền: trang sổ kẻ dòng có gáy lò xo, hoa lay ơn, hoa cúc, nơ (assets/bg/notebook.jpg ghép từ Hỏi đáp.psd)
    Chữ số lớn: Tan Harmoni hồng #ff6996, viền 3 lớp kem–trắng–hồng. Thẻ: giấy trắng kẻ dòng, viền hồng, bóng khối hồng lệch, băng dính xanh */
 /* Nền từng frame: ảnh nền sạch tách từ design-src (bỏ nhân vật + chữ Trung), phủ lớp sáng mờ ở giữa cho chữ dễ đọc */
-.f3,.f4,.f5,.f6,.f7,.fg,.f9,.fh,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
+.f3,.f4,.f5,.f6,.f7,.fg,.f9,.fh,.fo,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
   background:var(--veil),var(--bgi) center/cover no-repeat,var(--paper)}
 .f3{--bgi:url(assets/bg/f3-meadow.webp)}
 .f4{--bgi:url(assets/bg/f4-street.webp)}
@@ -811,6 +811,31 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .mwait .dots{display:flex;justify-content:center;margin-bottom:12px}.mwait .dots i{background:var(--pk)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ---------- Frame Bộ Phối Mở Màn: bộ đồ đầu tiên người chơi lưu vào ô phối sẵn năm 2026 (SuitFlow) ---------- */
+.fo{padding-bottom:calc(86px + env(safe-area-inset-bottom));--bgi:url(assets/bg/f6-roses.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7eb,#fffaf7b3 62%,#fffaf74d);align-items:center;justify-content:center;text-align:center}
+.fo .lead{margin:0;padding:0 8px;min-height:3.3em;white-space:pre-line;font:600 17px/1.65 var(--f-txt);color:var(--ink);text-wrap:balance}
+.fo .lead .nm,.fo .lead .dt{font-weight:800;color:var(--c4)}
+.fo .ttl{margin:8px 0 2px;font:400 40px/1.1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md),0 8px 16px #c2416a33}
+.fo .sub{margin:0;font:600 15px/1.5 var(--f-txt);color:var(--soft)}
+.fo .sub b,.fo .foot b{margin:0 3px;font:400 20px/1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md);font-variant-numeric:tabular-nums}
+.fo .foot b{font-size:24px}
+.fo .up{opacity:0;transform:translateY(10px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.fo .up.on{opacity:1;transform:none}
+.og{list-style:none;margin:16px 0 0;padding:0;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:12px var(--gx,8px)}
+.og:empty{display:none}
+.og.hero{--gx:12px}
+.og.rest{margin-top:14px}
+.og li{display:flex;flex-direction:column;align-items:center;min-width:0;width:var(--w)}
+.og .ic{width:100%;aspect-ratio:1;border-radius:14px;background:#fff;border:1.5px solid var(--c1);box-shadow:3px 3px 0 #ffd6e2;display:grid;place-items:center;overflow:hidden}
+.og .ic img{width:90%;height:90%;object-fit:contain}
+.og .inm{margin-top:6px;width:100%;font:700 13px/1.25 var(--f-txt);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.og .ty{margin-top:1px;font:600 11px/1.2 var(--f-txt);color:var(--pks)}
+.og.sm .ic{border-radius:11px;box-shadow:2px 2px 0 #ffd6e2}
+.og.sm .inm{margin-top:5px;font-size:11px;line-height:1.22}
+.og.sm .ty{font-size:9.5px}
+.og.big .inm{font-size:15px}
+.og.big .ty{font-size:12px}
+.fo .foot{margin:26px 0 0;font:600 15px/1.55 var(--f-txt);color:var(--ink);text-wrap:balance}
 </style>
 </head>
 <body>
@@ -945,6 +970,16 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   <section class="frame fh" id="fh" hidden>
     <p class="twh" id="twh" aria-live="polite"></p>
     <div class="homeh" id="homeh"></div>
+  </section>
+
+  <!-- Frame Bộ Phối Mở Màn (trước Điều thú vị, chỉ người có lưu ô phối sẵn): bộ đồ đầu tiên lưu trong năm + tổng số lần lưu -->
+  <section class="frame fo" id="fo" hidden>
+    <p class="lead" id="lead_o" aria-live="polite"></p>
+    <h2 class="ttl up" id="ttl_o">Bộ Phối Mở Màn</h2>
+    <p class="sub up" id="sub_o"></p>
+    <ol class="og hero" id="ogh"></ol>
+    <ol class="og rest sm" id="ogr"></ol>
+    <p class="foot up" id="foot_o"></p>
   </section>
 
   <section class="frame f10" id="f10" hidden>
@@ -1676,7 +1711,7 @@ const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10,.sec10,.tabs10";
 
 // Điều hướng giữa các frame: Quay lại (nút ‹) và Xem lại từ đầu.
 // Mỗi frame lưu sẵn HTML gốc; vào lại frame nào thì trả frame đó về HTML gốc rồi chạy lại hàm frame từ đầu.
-const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frameNha:"fh",frame10:"f10",frameEnd:"fe",frameIt:"fn"};
+const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frameNha:"fh",frameOutfit:"fo",frame10:"f10",frameEnd:"fe",frameIt:"fn"};
 const SNAP={};Object.values(FRAME_ID).forEach(id=>SNAP[id]=document.getElementById(id).innerHTML);
 const Nav={cur:null,
   order(){if(isThin())return ["frame2","frameIt"];return ["frame2","frame3",...(SLOTS[player.slot]?["frame4"]:[]),"frame5","frame6",...FLOW.filter(f=>f[1]()).map(f=>f[0])]},
@@ -1684,7 +1719,7 @@ const Nav={cur:null,
     // tải trước nền KV của trang kết từ trang áp chót
     {const o=this.order();if(o[o.length-2]===name&&!this.kv){this.kv=1;new Image().src="assets/bg/fe-kv-poster.webp";fetch("assets/video/fe-kv.mp4").catch(()=>{})}}
     // cánh hoa rơi nhẹ sau nội dung, số lượng tuỳ nền (0 = không có)
-    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frame10:6,frameEnd:6,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
+    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frameOutfit:8,frame10:6,frameEnd:6,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
     if(n&&sec&&!sec.querySelector(".ffx")){const c=document.createElement("canvas");c.className="ffx";c.setAttribute("aria-hidden","true");sec.prepend(c);makeFx(c,sec,{petals:n,bugs:0})}
   },
   go(name){
@@ -2029,6 +2064,7 @@ const FLOW=[
   ["frameGu",()=>Object.values(player.genres||{}).some(v=>v>0)],
   ["frameNha",()=>homeRows().length>0],
   ["frame9",()=>Object.values(player.spent||{}).some(v=>v>0)],
+  ["frameOutfit",()=>outfitItems().length>0],
   ["frame10",()=>funNotes().length>0],
   ["frameEnd",()=>true]
 ];
@@ -2231,6 +2267,42 @@ async function frameNha(){Nav.at("frameNha");
   await sleep(1000);
   if(!await hold("fh",hasNext("frameNha")))return;
   await toWhite();fh.hidden=true;goNext("frameNha");
+}
+
+// Frame Bộ Phối Mở Màn: player.outfit = {t:"dd/mm/yyyy hh:mm", slot, saves, items:[[id, tên, loại],…]} (SuitFlow, bộ đầu tiên lưu trong năm).
+// Hình món: assets/items/<id>.webp. Bố cục theo số món: ≤4 món → tất cả to (4 món xếp 2×2); còn lại → 3 món chính to + phần còn lại 4–5 cột (chọn số cột cho hàng cuối đỡ lẻ).
+const outfitItems=()=>(player.outfit&&player.outfit.items)||[];
+async function frameOutfit(){Nav.at("frameOutfit");
+  const fo=$("#fo"),o=player.outfit,it=outfitItems(),n=it.length,name=player.name;
+  const [d,tm]=String(o.t||"").split(" "),h=+String(tm||"0").slice(0,2);
+  const part=h<4?"Khuya":h<11?"Sáng":h<13?"Trưa":h<18?"Chiều":"Tối";
+  const hero=n<=4?n:3,heroCols=n===4?2:Math.min(hero,3),rest=n-hero,restCols=rest<=4?4:[5,4].reduce((a,c)=>((rest%c||c)/c>(rest%a||a)/a?c:a));
+  const gh=$("#ogh"),gr=$("#ogr");gh.classList.toggle("big",n<=4);
+  fo.hidden=false;const W=gh.clientWidth||340; // đo sau khi hiện frame (bề ngang thật của lưới)
+  gh.style.setProperty("--w",Math.floor((W-12*(heroCols-1)-(heroCols===2?60:12))/heroCols)+"px");
+  gr.style.setProperty("--w",Math.floor((W-8*(restCols-1))/restCols)+"px");
+  Progress.set(stepOf("frameOutfit"),5200+180*n);clearWhite();
+  await sleep(1000);
+  await typewrite($("#lead_o"),[{text:part+" "},{text:d,cls:"dt"},{text:`, lúc ${tm},\n`},{text:name,cls:"nm"},{text:" lưu bộ phối đầu tiên của năm"}],{scale:1.2});
+  await sleep(400);
+  $("#ttl_o").classList.add("on");
+  await sleep(500);
+  $("#sub_o").innerHTML=`<b>${n}</b> món đồ, lưu vào ô phối số <b>${+o.slot||1}</b>`;$("#sub_o").classList.add("on");
+  await sleep(500);
+  for(let i=0;i<n;i++){
+    const [id,nm,ty]=it[i],li=document.createElement("li");li.className="up";
+    li.innerHTML=`<div class="ic"><img alt="" decoding="async"></div><div class="inm"></div><div class="ty"></div>`;
+    li.querySelector("img").src=`assets/items/${encodeURIComponent(id)}.webp`;li.querySelector(".inm").textContent=nm;li.querySelector(".ty").textContent=ty;
+    (i<hero?gh:gr).append(li);void li.offsetWidth;li.classList.add("on");
+    await sleep(i<hero?260:120);
+  }
+  await sleep(700);
+  const ft=$("#foot_o");
+  ft.innerHTML=`Và đó mới là lần đầu tiên trong <b>0</b> lần<br>bạn phối và lưu đồ năm nay`;ft.classList.add("on");
+  await countUp(ft.querySelector("b"),+o.saves||n,1200,fmtN);
+  await sleep(800);
+  if(!await hold(null,hasNext("frameOutfit")))return;
+  await toWhite();fo.hidden=true;goNext("frameOutfit");
 }
 
 async function frame10(){Nav.at("frame10");
@@ -2626,7 +2698,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&Share.sheet.classList.contai
 // nhảy thẳng tới frame, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
 if(q.has("dev")){
   const DEV=[["frameHome","Trang chủ (nhập ID)"],["frame2","Ngày đầu tiên"],["frame3","Đoạn dẫn + Số ngày ghé"],["frame4","Khung giờ online"],["frame5","Tủ đồ 2026"],["frame6","10 trang phục đầu tiên"],
-    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
+    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frameOutfit","Bộ phối mở màn"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
   const has=n=>{const f=FLOW.find(f=>f[0]===n);return !f||f[1]()};
   const box=document.createElement("aside");box.className="dev";
   box.innerHTML=`<div class="dvh"><b>DEV</b><span class="dvp"></span><button type="button" class="dvm" title="Thu gọn (D)">–</button></div>
