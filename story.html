@@ -2331,8 +2331,10 @@ async function frameOutfit(){Nav.at("frameOutfit");
   }
   await sleep(700);
   const ft=$("#foot_o");
-  ft.innerHTML=`Và đó mới là lần đầu tiên trong <b>0</b> lần<br>bạn phối và lưu đồ năm nay`;ft.classList.add("on");
-  await countUp(ft.querySelector("b"),+o.saves||n,1200,fmtN);
+  if((+o.saves||1)>1){
+    ft.innerHTML=`Và đó mới là lần đầu tiên trong <b>0</b> lần<br>bạn phối và lưu đồ năm nay`;ft.classList.add("on");
+    await countUp(ft.querySelector("b"),+o.saves,1200,fmtN);
+  }else{ft.innerHTML=`Và đó cũng là bộ phối duy nhất<br>bạn lưu lại trong năm nay`;ft.classList.add("on");await sleep(1200)}
   await sleep(800);
   if(!await hold(null,hasNext("frameOutfit")))return;
   await toWhite();fo.hidden=true;goNext("frameOutfit");
