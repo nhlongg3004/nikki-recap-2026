@@ -699,7 +699,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .fekv video{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s linear}
 .fekv video.on{opacity:1}
 .fekv::after{content:"";position:absolute;inset:0;background:var(--veil)}
-/* Mặt nước động frame 7 / 10 (WebGL vẽ lại chính ảnh nền: thỉnh thoảng 1 vòng sóng loang, 1 cánh hoa trôi) */
+/* Mặt nước động frame 7 / 10 (WebGL vẽ lại chính ảnh nền: thỉnh thoảng 1 vòng gợn sóng loang) */
 .wtr{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .wtr canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s linear}
 .wtr canvas.on{opacity:1}
@@ -1174,11 +1174,10 @@ function makeFx(cv,bg,{petals:NP=14,bugs=3}={}){
 makeFx($("#petals"),$("#bg1"));
 
 // Mặt nước động cho nền frame 7 và frame 10: WebGL vẽ lại đúng ảnh nền (khớp background-size:cover) rồi
-//  - cứ 7–12 giây loang 1 vòng sóng (chỉ vùng nước: mặt nạ tính từ màu, bỏ hoa hồng / lá / cá; holes = vùng giữ yên thêm),
-//  - 1 cánh hoa trôi chậm trên mặt nước.
-//  Không gợn nền liên tục / không lấp lánh: làm các đốm bọt trong tranh nhúc nhích như lỗ (trông ghê).
+//  cứ 7–12 giây loang 1 vòng gợn sóng (chỉ khúc xạ ảnh, không thêm vệt sáng; chỉ vùng nước: mặt nạ tính từ màu, bỏ hoa hồng / lá / cá; holes = vùng giữ yên thêm).
+//  Không gợn nền liên tục / không lấp lánh / không đốm sáng (đốm bọt nhúc nhích trông như lỗ); cánh hoa trôi tắt sẵn (petal:true để bật).
 // Chỉ chạy khi frame đang hiện; máy không có WebGL hoặc bật giảm chuyển động thì giữ ảnh tĩnh như cũ.
-function makeWater(sec,src,{holes=[],petal=true}={}){
+function makeWater(sec,src,{holes=[],petal=false}={}){
   if(REDUCED||!sec)return;
   const box=document.createElement("div");box.className="wtr";box.setAttribute("aria-hidden","true");
   const cv=document.createElement("canvas");box.append(cv);
@@ -1197,7 +1196,7 @@ vec3 rip(vec4 r,vec2 px){if(r.w<=0.)return vec3(0.);vec2 q=px-r.xy*S;float d=len
   return vec3(q/(d+.001)*w*2.6,max(w,0.));}
 void main(){vec2 uv=v*C.xy+C.zw,px=uv*S;float m=texture2D(M,uv).r;
   vec3 a=rip(R0,px)+rip(R1,px);
-  vec3 c=texture2D(I,(px+a.xy*m)/S).rgb+a.z*m*.07;
+  vec3 c=texture2D(I,(px+a.xy*m)/S).rgb;
   gl_FragColor=vec4(c,1.);}`;
   const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
