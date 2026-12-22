@@ -699,6 +699,13 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .fekv video{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s linear}
 .fekv video.on{opacity:1}
 .fekv::after{content:"";position:absolute;inset:0;background:var(--veil)}
+/* Mặt nước động frame 7 / 10 (WebGL vẽ lại chính ảnh nền: nước gợn nhẹ, đốm sáng lấp lánh, thỉnh thoảng 1 vòng sóng loang, 1 cánh hoa trôi) */
+.wtr{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.wtr canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s linear}
+.wtr canvas.on{opacity:1}
+.wtr .wp{position:absolute;left:0;top:0;width:26px;height:auto;opacity:0;transition:opacity 1.2s linear;will-change:transform}
+.wtr .wp.on{opacity:.92}
+.wtr::after{content:"";position:absolute;inset:0;background:var(--veil)}
 /* Xe buýt trang kết: toạ độ các lớp theo khung 640×920 của PSD (đã thu nhỏ) */
 .bus{--bw:clamp(90px,calc(100*var(--vh) - 612px),200px);position:absolute;z-index:0;left:calc(50% - var(--bw)/2);bottom:calc(296px + env(safe-area-inset-bottom));width:var(--bw);aspect-ratio:640/920;pointer-events:none;opacity:0}
 .bus.on{opacity:1;animation:busIn 2.6s cubic-bezier(.22,.7,.18,1) both}
@@ -1165,6 +1172,95 @@ function makeFx(cv,bg,{petals:NP=14,bugs=3}={}){
   }).catch(()=>{});
 }
 makeFx($("#petals"),$("#bg1"));
+
+// Mặt nước động cho nền frame 7 và frame 10: WebGL vẽ lại đúng ảnh nền (khớp background-size:cover) rồi
+//  - làm nước khúc xạ gợn rất nhẹ (chỉ vùng nước: mặt nạ tính từ màu, bỏ hoa hồng / lá / cá; holes = vùng giữ yên thêm),
+//  - cho các vệt sáng sẵn có trong tranh lấp lánh,
+//  - cứ 7–12 giây loang 1 vòng sóng ở vùng nước nửa dưới, 1 cánh hoa trôi chậm trên mặt nước.
+// Chỉ chạy khi frame đang hiện; máy không có WebGL hoặc bật giảm chuyển động thì giữ ảnh tĩnh như cũ.
+function makeWater(sec,src,{holes=[],petal=true}={}){
+  if(REDUCED||!sec)return;
+  const box=document.createElement("div");box.className="wtr";box.setAttribute("aria-hidden","true");
+  const cv=document.createElement("canvas");box.append(cv);
+  let gl;try{gl=cv.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:"low-power"})}catch(e){}
+  if(!gl)return;
+  sec.prepend(box);
+  const VS="attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
+  const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;uniform sampler2D I,M;uniform float T;uniform vec4 C;uniform vec2 S;uniform vec4 R0,R1;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+vec3 rip(vec4 r,vec2 px){if(r.w<=0.)return vec3(0.);vec2 q=px-r.xy*S;float d=length(q),rad=r.z*34.,x=d-rad;
+  float env=exp(-x*x/(26.*26.))*r.w*smoothstep(0.,.4,r.z)*(1.-smoothstep(1.5,6.,r.z));float w=sin(x*.32)*env;
+  return vec3(q/(d+.001)*w*2.6,max(w,0.));}
+void main(){vec2 uv=v*C.xy+C.zw,px=uv*S;float m=texture2D(M,uv).r;
+  vec2 p=px/S.x*6.5;
+  vec2 d=vec2(n(p+vec2(T*.09,T*.05))+.5*n(p*2.1+vec2(-T*.12,T*.04)),n(p+vec2(5.2,-T*.07))+.5*n(p*2.3+vec2(T*.06,T*.11)))-.75;
+  vec3 a=rip(R0,px)+rip(R1,px);
+  d=(d*3.+a.xy)*m;
+  vec3 c=texture2D(I,(px+d)/S).rgb;
+  float l=dot(c,vec3(.3,.59,.11)),tw=n(px*.05+vec2(T*.4,-T*.25));
+  c+=smoothstep(.8,.97,l)*(tw-.45)*.18*m+a.z*m*.07;
+  gl_FragColor=vec4(c,1.);}`;
+  const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){box.remove();return}
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const aL=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(aL);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0);
+  const U={};["I","M","T","C","S","R0","R1"].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+  const tex=(unit,data,fmt,w,h)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+    for(const [k,val] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,val);
+    if(w)gl.texImage2D(gl.TEXTURE_2D,0,fmt,w,h,0,fmt,gl.UNSIGNED_BYTE,data);else gl.texImage2D(gl.TEXTURE_2D,0,fmt,fmt,gl.UNSIGNED_BYTE,data)};
+  let IW=0,IH=0,W=0,H=0,raf=0,t0=0,lastDraw=0,ready=false,mask=null,MW=150,MH=250;
+  const R=Math.random,rips=[{a:99,w:0},{a:99,w:0}];let nextRip=2+R()*3,ri=0;
+  // cánh hoa trôi: toạ độ theo ảnh (0..1)
+  const pet=petal?Object.assign(new Image(),{className:"wp",alt:""}):null,P={x:0,y:0,vx:0,vy:0,r:0,ph:0};
+  const spawnPet=first=>{P.x=first?.08+R()*.5:-.06;P.y=.5+R()*.38;P.vx=.0045+R()*.003;P.vy=(R()-.5)*.0015;P.r=R()*6.28;P.ph=R()*6.28};
+  const fit=()=>{const r=sec.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);W=r.width;H=r.height;if(!W||!H)return;
+    cv.width=Math.round(W*d);cv.height=Math.round(H*d);gl.viewport(0,0,cv.width,cv.height);
+    const k=Math.max(W/IW,H/IH),dw=IW*k,dh=IH*k;gl.uniform4f(U.C,W/dw,H/dh,-(W-dw)/2/dw,-(H-dh)/2/dh);gl.uniform2f(U.S,IW,IH)};
+  const toScr=(x,y)=>{const k=Math.max(W/IW,H/IH);return[(W-IW*k)/2+x*IW*k,(H-IH*k)/2+y*IH*k,k]};
+  const pickRip=()=>{for(let i=0;i<20;i++){const x=.08+R()*.84,y=.38+R()*.55;if(mask[(y*MH|0)*MW+(x*MW|0)]>200)return[x,y]}return[.5,.75]};
+  const draw=t=>{if(!cv.isConnected){raf=0;return}raf=requestAnimationFrame(draw);if(sec.hidden||!W)return;
+    if(t-lastDraw<32)return;const dt=Math.min(.1,(t-(lastDraw||t))/1000);lastDraw=t;const T=(t-t0)/1000;
+    nextRip-=dt;if(nextRip<=0){const [x,y]=pickRip(),q=rips[ri++%2];Object.assign(q,{x,y,a:0,w:.7+R()*.5});nextRip=7+R()*5}
+    rips.forEach((q,i)=>{q.a+=dt;gl.uniform4f(i?U.R1:U.R0,q.x||0,q.y||0,q.a,q.a<7?q.w:0)});
+    gl.uniform1f(U.T,T);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    if(pet){P.ph+=dt*.6;P.x+=P.vx*dt;P.y+=P.vy*dt+Math.sin(P.ph)*.0006*dt;P.r+=Math.sin(P.ph*.7)*.12*dt;
+      if(P.x>1.06||P.y<.3||P.y>1.02)spawnPet(false);
+      const [sx,sy,k]=toScr(P.x,P.y);pet.style.transform=`translate(${sx-13}px,${sy-13}px) rotate(${P.r}rad) scale(${Math.max(.6,k*1.6)})`}};
+  const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+  Promise.all([load(src),pet?load("assets/fx/petal.webp"):null]).then(([img,pi])=>{
+    IW=img.naturalWidth;IH=img.naturalHeight;tex(0,img,gl.RGB);
+    // mặt nạ vùng nước (1 = nước gợn, 0 = giữ yên): bỏ màu hồng (hoa, cá), xanh lá, vùng tối; làm mềm bằng box blur
+    const c2=document.createElement("canvas");c2.width=MW;c2.height=MH;const g2=c2.getContext("2d");g2.drawImage(img,0,0,MW,MH);
+    const px=g2.getImageData(0,0,MW,MH).data,m=new Float32Array(MW*MH);
+    for(let i=0;i<MW*MH;i++){const r=px[i*4]/255,g=px[i*4+1]/255,b=px[i*4+2]/255,x=(i%MW)/MW,y=(i/MW|0)/MH;
+      let v=1-Math.max(Math.min(1,Math.max(0,(r-b)*4+(r-g)*2)),Math.min(1,Math.max(0,(g-b)*5+(g-r)*1.5-.15)),Math.min(1,Math.max(0,(.45-(r+g+b)/3)*4)));
+      for(const [hx,hy,hr] of holes){const dd=Math.hypot((x-hx)*IW/IH,y-hy)/hr;if(dd<1)v*=dd*dd}
+      m[i]=Math.max(0,v)}
+    const bl=(a,dx,dy)=>{const o=new Float32Array(a.length);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let s=0,c=0;
+      for(let k=-3;k<=3;k++){const X=x+k*dx,Y=y+k*dy;if(X>=0&&X<MW&&Y>=0&&Y<MH){s+=a[Y*MW+X];c++}}o[y*MW+x]=s/c}return o};
+    const mb=bl(bl(m,1,0),0,1);mask=new Uint8Array(MW*MH);for(let i=0;i<mask.length;i++)mask[i]=Math.round(mb[i]*255);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);tex(1,mask,gl.LUMINANCE,MW,MH);
+    gl.uniform1i(U.I,0);gl.uniform1i(U.M,1);
+    if(pet&&pi){pet.src=pi.src;box.append(pet);spawnPet(true)}
+    ready=true;fit();addEventListener("resize",fit);
+    const mo=new MutationObserver(()=>go());
+    const go=()=>{if(!box.isConnected){mo.disconnect();cancelAnimationFrame(raf);raf=0;removeEventListener("resize",fit);const x=gl.getExtension("WEBGL_lose_context");x&&x.loseContext();return}
+      if(sec.hidden){cancelAnimationFrame(raf);raf=0;cv.classList.remove("on");pet&&pet.classList.remove("on")}
+      else if(!raf){fit();t0=performance.now();lastDraw=0;raf=requestAnimationFrame(draw);requestAnimationFrame(()=>{cv.classList.add("on");pet&&pet.classList.add("on")})}};
+    mo.observe(sec,{attributes:true,attributeFilter:["hidden"]});go();
+  }).catch(e=>{console.warn("makeWater",e);box.remove()});
+  cv.addEventListener("webglcontextlost",()=>{cancelAnimationFrame(raf);raf=0;box.remove()});
+}
+// Frame nào dùng mặt nước (gắn lúc vào frame, vì Nav.go đặt lại HTML gốc của frame mỗi lần vào)
+const WATER={frame7:["assets/bg/f7-water.webp"],frame10:["assets/bg/f10-pond.webp",{holes:[[.2,.02,.17],[.97,.02,.1]]}]};
 
 // Lời thoại Mumu hiện kiểu gõ chữ, nhịp chậm. first=true: câu mở đầu, Mumu không gật đầu (đang trượt lên)
 let typing;
@@ -1734,7 +1830,9 @@ const Nav={cur:null,
     // tải trước nền KV của trang kết từ trang áp chót
     {const o=this.order();if(o[o.length-2]===name&&!this.kv){this.kv=1;new Image().src="assets/bg/fe-kv-poster.webp";fetch("assets/video/fe-kv.mp4").catch(()=>{})}}
     // cánh hoa rơi nhẹ sau nội dung, số lượng tuỳ nền (0 = không có)
-    const n={frame3:8,frame5:10,frame6:12,frame7:6,frame8:8,frame9:6,frameNha:8,frameOutfit:8,frame10:6,frameEnd:6,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
+    // frame 7 / 10 (nền mặt nước) không rơi cánh hoa mà dùng mặt nước động
+    const n={frame3:8,frame5:10,frame6:12,frame8:8,frame9:6,frameNha:8,frameOutfit:8,frameEnd:6,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
+    if(WATER[name]&&sec&&!sec.querySelector(".wtr"))makeWater(sec,...WATER[name]);
     if(n&&sec&&!sec.querySelector(".ffx")){const c=document.createElement("canvas");c.className="ffx";c.setAttribute("aria-hidden","true");sec.prepend(c);makeFx(c,sec,{petals:n,bugs:0})}
   },
   go(name){
