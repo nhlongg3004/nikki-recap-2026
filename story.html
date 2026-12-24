@@ -292,7 +292,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .ward{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px}
 .ward .up{opacity:0;transform:translateY(10px);transition:opacity 1.3s var(--ease),transform 1.3s var(--ease)}
 .ward .up.on{opacity:1;transform:none}
-.w5head{font:700 17px/1.5 var(--f-txt);color:var(--ink)}
+.w5head{font:700 17px/1.5 var(--f-txt);color:var(--ink);text-wrap:balance;padding:0 8px}
+.w5head b{font-weight:800;color:var(--c2);font-variant-numeric:tabular-nums}
 .w5big{margin-top:4px;display:flex;align-items:baseline;gap:8px;color:var(--c4);
   text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 16px #5a3a4030}
 .w5big b{font:800 clamp(58px,calc(18*var(--vw)),78px)/1.05 var(--f-ttl);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1007,7 +1008,6 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <div class="ward" id="ward5" hidden>
       <div class="w5head up" id="w5head"></div>
       <div class="w5big up" id="w5big"><b id="w5items">0</b><span>món đồ</span></div>
-      <div class="w5suit up" id="w5suit">cùng <b id="w5suits">0</b> bộ đồ mới</div>
       <div class="w5top up" id="w5top"></div>
     </div>
   </section>
@@ -2076,29 +2076,21 @@ function rankText(rank,total){
 async function frame5(){Nav.at("frame5");
   const f5=$("#f5"),tw=$("#tw5"),ward=$("#ward5"),name=player.name;
   f5.hidden=false;Progress.set(stepOf("frame5"),16500);clearWhite();
-  await sleep(1200);
-
-  // 1. Câu dẫn
-  await typewrite(tw,[{text:"Tủ Đồ chắc chắn là nơi được "},{text:name,cls:"nm"},{text:" quan tâm chăm chút nhất, cùng xem xem năm vừa qua Tủ Đồ của "},{text:name,cls:"nm"},{text:" đã giãn cỡ nào nha!"}],{scale:1.5});
-  await sleep(1800);
-  tw.classList.add("out");
-  await sleep(1400);
+  await sleep(900);
+  // Bỏ câu dẫn "Tủ Đồ là thứ STAR quan tâm nhất" (flow mới: Tủ đồ đứng sau Gu) → vào thẳng số liệu
   tw.hidden=true;
 
-  // 2. Số liệu tủ đồ, hiện lần lượt
+  // Số liệu tủ đồ, hiện lần lượt
   ward.hidden=false;
-  $("#w5head").innerHTML=`Năm 2026, <span class="nm"></span> đã sắm thêm`;$("#w5head .nm").textContent=name;
+  $("#w5head").innerHTML=`Với tổng <b>${fmtN(+player.suits||0)}</b> bộ đồ mới trong năm 2026, <span class="nm"></span> đã sở hữu thêm`;$("#w5head .nm").textContent=name;
   $("#w5head").classList.add("on");
   await sleep(700);
   $("#w5big").classList.add("on");
   await countUp($("#w5items"),+player.items||0,2000,fmtN);
-  await sleep(500);
-  $("#w5suit").classList.add("on");
-  await countUp($("#w5suits"),+player.suits||0,1200,fmtN);
   await sleep(1000);
   const r5=rankText(player.wrank,player.wtotal);
   if(r5){
-    $("#w5top").innerHTML=`Với tổng <b>${fmtN(+player.collect||0)}</b> món trong Tủ Đồ, Sưu tầm hiện tại của <span class="nm"></span> đạt <b>${r5.replace(/^H/,"h")}</b> toàn server`;
+    $("#w5top").innerHTML=`Tủ Đồ hiện tại của <span class="nm"></span> có <b>${fmtN(+player.collect||0)}</b> món, đạt <b>${r5.replace(/^H/,"h")}</b> toàn server`;
     $("#w5top .nm").textContent=name;$("#w5top").classList.add("on");
   }
   await sleep(1000);
@@ -2735,8 +2727,8 @@ function cardOf(key){
     case "f4":{const s=SLOTS[p.slot]||{};
       return {kick:"Khung giờ vàng",head:`Khung giờ ${nm} thường online nhất là`,big:s.name,unit:s.hours,npc:s.npc&&`assets/npc/${s.npc}.png`}}
     case "f5":{const r=rankText(p.wrank,p.wtotal);
-      return {kick:"Tủ đồ 2026",head:`Năm 2026, ${nm} đã sắm thêm`,big:fmtN(+p.items||0),unit:"món đồ",subs:[`cùng ${fmtN(+p.suits||0)} bộ đồ mới`],
-        pill:r&&`Sưu tầm ${r.replace(/^H/,"h")} toàn server`}}
+      return {kick:"Tủ đồ 2026",head:`Với tổng ${fmtN(+p.suits||0)} bộ đồ mới trong năm 2026, ${nm} đã sở hữu thêm`,big:fmtN(+p.items||0),unit:"món đồ",
+        pill:r&&`Tủ Đồ ${fmtN(+p.collect||0)} món · ${r.replace(/^H/,"h")} toàn server`}}
     case "f6":return {kick:"Trang phục đầu tiên",head:`10 trang phục đầu tiên của ${nm} năm 2026`,list:(p.firstSuits||[]).slice(0,10)};
     case "f7":{const own=p.big||[],cnt=BIGS.map((b,i)=>b.suits.filter((_,j)=>(own[i]||"")[j]==="1").length);
       const got=cnt.reduce((a,b)=>a+b,0),all=BIGS.reduce((a,b)=>a+b.suits.length,0);
