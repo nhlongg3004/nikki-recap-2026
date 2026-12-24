@@ -1459,7 +1459,9 @@ form.addEventListener("submit",async e=>{
 // Đợi ms mili giây; thời gian đứng yên khi đang mở bảng chia sẻ (Paused) để frame không tự trôi sang trang khác
 // Gen: tăng mỗi lần chuyển frame bằng nút Quay lại / Xem lại từ đầu (Nav.go). Các hàm chờ (sleep, typewrite, countUp, hold)
 // của frame cũ sẽ không bao giờ trả về nữa → frame cũ dừng hẳn, không đụng vào frame mới.
-let Paused=false,Gen=0,Speed=1; // Speed: chế độ dev cho chạy nhanh hơn (sleep, gõ chữ, đếm số, thanh tiến độ)
+let Paused=false,Gen=0,Speed=2; // Speed: nhịp chạy (sleep, gõ chữ, đếm số, thanh tiến độ). Mặc định 2× (1× chậm quá); hiệu ứng CSS (mờ/hiện dần) giữ nguyên. Dev chỉnh được bằng &speed=
+// sleepRT: chờ đúng thời gian thật, không theo Speed (dùng cho đoạn khớp với video/clip)
+const sleepRT=ms=>sleep(ms*Speed);
 const sleep=ms=>{const g=Gen;return new Promise(r=>{
   let left=REDUCED?Math.min(ms,300):ms/Speed,t=performance.now();
   const tick=()=>{if(g!==Gen)return;const n=performance.now();if(!Paused)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(left,100))};
@@ -1613,6 +1615,8 @@ const Pre={
 addEventListener("load",()=>setTimeout(()=>Pre.start(),600));
 
 async function startJourney(){
+  // Lời chào + clip mở đầu đi theo thời gian thật của video: không tăng tốc theo Speed (sleep chia cho Speed nên nhân lại)
+  const sleep=sleepRT;
   const greet=$("#greet"),clip=$("#clip"),v=$("#introv"),skip=$("#skip"),w=$("#wipe");
   Pre.start(); // (thường đã tải từ lúc mở trang)
   HomeMusic.stop(1200); // nhạc frame 1 nhỏ dần cùng lúc màn hình mờ sang trắng
@@ -2901,7 +2905,7 @@ if(q.has("dev")){
     <ol class="dvl"></ol>
     <div class="dvn"><button type="button" data-a="prev">‹ Trước</button><button type="button" data-a="again" title="Chạy lại frame này">↻</button><button type="button" data-a="next">Sau ›</button></div>
     <div class="dvn"><button type="button" data-a="slow" title="Chạy lại từ trang chủ, giả lập mạng chậm: clip mở đầu 5 giây mới tải xong">Thử màn chờ (mạng chậm)</button></div>
-    <label class="dvs">Tốc độ <select><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option></select></label>
+    <label class="dvs">Tốc độ <select><option value="1">1×</option><option value="2" selected>2× (mặc định)</option><option value="4">4×</option><option value="10">10×</option></select></label>
     <p class="dvk">← → chuyển frame · 1–9, 0 chọn frame · D thu gọn · I inspector</p>`;
   document.body.append(box);
   const inp=box.querySelector("input"),list=box.querySelector(".dvl"),info=box.querySelector(".dvp"),sel=box.querySelector("select");
@@ -3092,7 +3096,7 @@ if(q.has("dev")){
     time(){
       const h=Log.find(l=>l.kind==="hold"),iv=$("#introv");
       const sm=document.createElement("div");sm.className="sum";
-      sm.innerHTML=`Frame: <b>${esc(Nav.cur||"—")}</b> · đang chạy <b>${now().toFixed(1)}s</b>${h?` · tới điểm dừng sau <b>${h.t.toFixed(1)}s</b>`:" · chưa tới điểm dừng"}${Speed!==1?` · tốc độ dev ×${Speed}`:""}`+
+      sm.innerHTML=`Frame: <b>${esc(Nav.cur||"—")}</b> · đang chạy <b>${now().toFixed(1)}s</b>${h?` · tới điểm dừng sau <b>${h.t.toFixed(1)}s</b>`:" · chưa tới điểm dừng"}${Speed!==2?` · tốc độ dev ×${Speed}`:""}`+
         (sec().id==="f1"||sec().id==="clip"||sec().id==="greet"?`<br>Mở đầu: lời chào hiện từng từ → nhoè đi → clip <code>${esc(mname(iv)||iv.getAttribute("src"))}</code>${iv.duration?" dài "+iv.duration.toFixed(1)+"s":" (chưa tải để biết thời lượng)"} → frame 2`:"");
       body.append(sm);
       const t=document.createElement("div");t.className="tools";
