@@ -235,6 +235,9 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .hrs3{margin:6px 0 0;font:600 21px/1.4 var(--f-txt);color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .hrs3 b{font:400 34px/1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md);font-variant-numeric:tabular-nums;margin:0 .1em}
 .hrs3.on{opacity:1;transform:none}
+/* Giờ chơi + nhãn hạng hiện cùng 1 lượt; Mumu + bong bóng thoại hiện cùng 1 lượt → mỗi cặp dùng chung đúng 1 nhịp mờ/trượt */
+#f3 .hrs3,#f3 .top3{transition:opacity .9s var(--ease),transform .9s var(--ease)}
+#f3 .npc3,#f3 .bub3{transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .hrs3 .tl{margin-right:.04em}
 .npc3{position:absolute;left:14px;bottom:calc(40px + env(safe-area-inset-bottom));width:150px;opacity:0;transform:translateY(16px);
   filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
