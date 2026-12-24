@@ -160,6 +160,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nút bỏ qua đặt góc trên: góc dưới của clip đã có nút "Bỏ qua" giả của giao diện game */
 .skip{position:absolute;right:54px;top:calc(18px + env(safe-area-inset-top));border:0;border-radius:999px;padding:8px 14px;background:#ffffffb3;color:var(--ink);font:700 13px var(--f-txt);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s var(--ease)}
 .skip.on{opacity:1;pointer-events:auto}
+/* Tua nhanh (mở trang từ mục lục): tắt hiệu ứng chuyển của nội dung frame để hiện ngay trạng thái cuối */
+.stage.ff .frame,.stage.ff .frame *{transition:none!important}
 .skip7{position:relative;right:auto;top:auto;align-self:center;flex:none;margin:16px auto 0;z-index:5;padding:9px 18px;background:#fff;box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2;color:var(--pk2)} /* nằm ngay dưới các thẻ Big */
 .appear{animation:appear 1.4s var(--ease) both}
 @keyframes appear{from{opacity:0}}
@@ -1469,7 +1471,10 @@ let Paused=false,Gen=0,Speed=2; // Speed: nhịp chạy (sleep, gõ chữ, đế
 const sleepRT=ms=>sleep(ms*Speed);
 // FF: tua nhanh phần animation còn lại của frame đang chạy (nút "Bỏ qua" ở frame Big Event): sleep/gõ chữ/đếm số xong ngay.
 // Chỉ có hiệu lực trong đúng lượt chạy hiện tại (Gen); frame phải tắt FF trước khi sang frame khác.
-const FF={on:false,gen:-1,start(){this.on=true;this.gen=Gen},stop(){this.on=false},active(){return this.on&&this.gen===Gen}};
+const FF={on:false,gen:-1,
+  start(){this.on=true;this.gen=Gen;document.getElementById("stage").classList.add("ff")},
+  stop(){this.on=false;document.getElementById("stage").classList.remove("ff")},
+  active(){return this.on&&this.gen===Gen}};
 const sleep=ms=>{const g=Gen;return new Promise(r=>{
   let left=REDUCED?Math.min(ms,300):ms/Speed,t=performance.now();
   const tick=()=>{if(g!==Gen)return;if(FF.active())return r();const n=performance.now();if(!Paused)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(left,100))};
@@ -1844,6 +1849,7 @@ async function frame2(){Nav.at("frame2");
 // và nút Tiếp tục nếu còn frame sau. Bấm Tiếp tục hoặc chạm bất cứ chỗ nào trên màn hình (trừ các nút, bảng chia sẻ,
 // khung thẻ BIG đang vuốt được) để chạy tiếp → trả về true. Frame cuối (more=false) chỉ hiện Chia sẻ, trả về false.
 function hold(key,more=true){
+  FF.stop(); // tới điểm dừng: hết tua nhanh (mở từ mục lục / bấm Bỏ qua)
   Progress.fill();if(key)Share.show(key);
   if(!more)return Promise.resolve(false);
   const nx=$("#nxt"),st=$("#stage");
@@ -1875,7 +1881,7 @@ const Toc={KEY:"stg26_done",
   open(){const ol=$("#tocl");ol.innerHTML="";
     Nav.order().forEach((n,i)=>{const li=document.createElement("li");if(n===Nav.cur)li.className="cur";
       li.innerHTML=`<button type="button"><i>${i+1}</i><span></span></button>`;li.querySelector("span").textContent=TOC_NAME[n]||n;
-      li.querySelector("button").onclick=()=>{this.close();Nav.go(n)};ol.append(li)});
+      li.querySelector("button").onclick=()=>{this.close();Nav.go(n,true)};ol.append(li)}); // mở từ mục lục: hiện thẳng trạng thái cuối, bỏ qua animation
     $("#bk").classList.remove("nudge");$("#tocs").classList.add("on");setTimeout(()=>{const c=ol.querySelector(".cur button")||ol.querySelector("button");if(c)c.focus({preventScroll:true})},50)},
   close(){$("#tocs").classList.remove("on")}
 };
@@ -1901,8 +1907,9 @@ const Nav={cur:null,
     if(WATER[name]&&sec&&!sec.querySelector(".wtr"))makeWater(sec,...WATER[name]);
     if(n&&sec&&!sec.querySelector(".ffx")){const c=document.createElement("canvas");c.className="ffx";c.setAttribute("aria-hidden","true");sec.prepend(c);makeFx(c,sec,{petals:n,bugs:0})}
   },
-  go(name){
-    Gen++;if(Share.sheet.classList.contains("on"))Share.close();Share.hide();if(Hold.off)Hold.off();Sfx.stopLoop();
+  // ff=true (mở từ mục lục): chạy frame ở chế độ tua nhanh → hiện thẳng trạng thái cuối, không chạy animation dẫn
+  go(name,ff=false){
+    Gen++;ff?FF.start():FF.stop();if(Share.sheet.classList.contains("on"))Share.close();Share.hide();if(Hold.off)Hold.off();Sfx.stopLoop();
     Object.values(FRAME_ID).forEach(id=>{const s=document.getElementById(id);s.querySelectorAll("video").forEach(v=>v.pause());s.hidden=true;s.innerHTML=SNAP[id];s.className=s.className.replace(/\bout\b/g,"").trim()});
     clearWhite();window[name]();
   },
@@ -2086,7 +2093,7 @@ const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
   "Trí nhớ siêu đỉnh! Đúng cả 3/3 bộ luôn~"];
 async function frame6(){Nav.at("frame6");
   const f6=$("#f6"),name=player.name,list=(player.firstSuits||[]).slice(0,10),ol=$("#suits6"),tw=$("#tw6"),hint=$("#hint6"),btn=$("#go6");
-  const quiz=list.length>=3;
+  const quiz=list.length>=3&&!FF.active(); // mở từ mục lục: không chơi lại quiz, hiện thẳng 10 bộ
   f6.classList.remove("done");ol.style.transform=ol.style.transition="";
   hint.textContent="";hint.style.opacity="";
   // 7 bộ gây nhiễu: lấy ngẫu nhiên trong kho tên bộ của game, bỏ các bộ nằm trong 10 bộ đầu tiên của người chơi
@@ -2327,7 +2334,7 @@ async function frameGu(){Nav.at("frameGu");
     mt.querySelector(".cm").innerHTML=`Cả hai cùng sở hữu <b>${m.common}</b> bộ trang phục giống nhau~ Thật tuyệt!`;
     mt.classList.add("on");await sleep(400);
     const pct=Math.round(m.pct),t0=performance.now();
-    await new Promise(done=>{const tick=()=>{const k=Math.min(1,(performance.now()-t0)/1400),e=1-Math.pow(1-k,3),v=Math.round(pct*e);
+    await new Promise(done=>{const tick=()=>{const k=FF.active()?1:Math.min(1,(performance.now()-t0)/1400),e=1-Math.pow(1-k,3),v=Math.round(pct*e);
       pc.style.setProperty("--p",v);pc.querySelector("b").textContent=v+"%";k<1?setTimeout(tick,16):done()};tick()});
   }
 
