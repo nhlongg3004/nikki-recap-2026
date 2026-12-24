@@ -162,6 +162,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .skip.on{opacity:1;pointer-events:auto}
 /* Tua nhanh (mở trang từ mục lục): tắt hiệu ứng chuyển của nội dung frame để hiện ngay trạng thái cuối */
 .stage.ff .frame,.stage.ff .frame *{transition:none!important}
+.stage.ffh .frame{visibility:hidden}
 .skip7{position:relative;right:auto;top:auto;align-self:center;flex:none;margin:16px auto 0;z-index:5;padding:9px 18px;background:#fff;box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2;color:var(--pk2)} /* nằm ngay dưới các thẻ Big */
 .appear{animation:appear 1.4s var(--ease) both}
 @keyframes appear{from{opacity:0}}
@@ -1472,10 +1473,17 @@ const sleepRT=ms=>sleep(ms*Speed);
 // FF: tua nhanh phần animation còn lại của frame đang chạy (nút "Bỏ qua" ở frame Big Event): sleep/gõ chữ/đếm số xong ngay.
 // Chỉ có hiệu lực trong đúng lượt chạy hiện tại (Gen); frame phải tắt FF trước khi sang frame khác.
 const FF={on:false,gen:-1,
-  start(){this.on=true;this.gen=Gen;document.getElementById("stage").classList.add("ff")},
-  stop(){this.on=false;document.getElementById("stage").classList.remove("ff")},
+  // hide=true (mở từ mục lục): ẩn nội dung frame tới lúc dựng xong trạng thái cuối, để không lóe câu dẫn / hiệu ứng nửa chừng
+  start(hide=false){this.on=true;this.gen=Gen;const st=document.getElementById("stage");st.classList.add("ff");st.classList.toggle("ffh",hide)},
+  stop(){const st=document.getElementById("stage");
+    if(this.on&&this.gen===Gen){
+      getComputedStyle(st).opacity;void st.offsetWidth; // chốt style cuối khi hiệu ứng chuyển còn đang tắt → bỏ ff ra không kích hoạt transition
+      st.getAnimations({subtree:true}).forEach(a=>{const t=a.effect&&a.effect.getComputedTiming();if(t&&t.iterations!==Infinity)try{a.finish()}catch(e){}}); // hiệu ứng vào (keyframe) nhảy tới cuối
+    }
+    this.on=false;st.classList.remove("ff","ffh")},
   active(){return this.on&&this.gen===Gen}};
 const sleep=ms=>{const g=Gen;return new Promise(r=>{
+  if(FF.active())return r(); // tua nhanh: xong ngay, không chờ nhịp
   let left=REDUCED?Math.min(ms,300):ms/Speed,t=performance.now();
   const tick=()=>{if(g!==Gen)return;if(FF.active())return r();const n=performance.now();if(!Paused)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(left,100))};
   setTimeout(tick,Math.min(left,100));
@@ -1770,6 +1778,7 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
     el.append(caret);
     let ci=0,i=0;
     const fast=REDUCED;
+    if(FF.active()){chunks.forEach(c=>c.s.textContent=c.text);caret.style.animation="none";caret.style.visibility="hidden";return done(chunks)} // tua nhanh: hiện đủ chữ ngay, không tiếng gõ
     const looped=!fast&&Sfx.startLoop(soft); // có file ghi âm tiếng gõ thì phát lặp, không thì dùng tiếng "píp"
     const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.style.animation="none";caret.style.visibility="hidden";done(chunks)}; // giữ chỗ con trỏ (ẩn đi) để chữ không nhảy dòng khi gõ xong
     const step=()=>{
@@ -1849,11 +1858,13 @@ async function frame2(){Nav.at("frame2");
 // và nút Tiếp tục nếu còn frame sau. Bấm Tiếp tục hoặc chạm bất cứ chỗ nào trên màn hình (trừ các nút, bảng chia sẻ,
 // khung thẻ BIG đang vuốt được) để chạy tiếp → trả về true. Frame cuối (more=false) chỉ hiện Chia sẻ, trả về false.
 function hold(key,more=true){
-  FF.stop(); // tới điểm dừng: hết tua nhanh (mở từ mục lục / bấm Bỏ qua)
+  const ff=FF.active();FF.stop(); // tới điểm dừng: hết tua nhanh (mở từ mục lục / bấm Bỏ qua)
+  // mở từ mục lục: nút Chia sẻ / Tiếp tục có ngay, không mờ dần
+  const now=()=>{if(ff)["#shr","#nxt"].forEach(q=>$(q).getAnimations().forEach(a=>{if(a.effect.getComputedTiming().iterations!==Infinity)a.finish()}))};
   Progress.fill();if(key)Share.show(key);
-  if(!more)return Promise.resolve(false);
+  if(!more){now();return Promise.resolve(false)}
   const nx=$("#nxt"),st=$("#stage");
-  nx.classList.add("show");void nx.offsetWidth;nx.classList.add("on");
+  nx.classList.add("show");void nx.offsetWidth;nx.classList.add("on");now();
   return new Promise(done=>{
     const onTap=e=>{if(!e.target.closest(NO_TAP))end()};
     const off=()=>{clearTimeout(tm);st.removeEventListener("click",onTap);nx.onclick=null;nx.classList.remove("on","show");Hold.off=null};
@@ -1909,7 +1920,7 @@ const Nav={cur:null,
   },
   // ff=true (mở từ mục lục): chạy frame ở chế độ tua nhanh → hiện thẳng trạng thái cuối, không chạy animation dẫn
   go(name,ff=false){
-    Gen++;ff?FF.start():FF.stop();if(Share.sheet.classList.contains("on"))Share.close();Share.hide();if(Hold.off)Hold.off();Sfx.stopLoop();
+    Gen++;ff?FF.start(true):FF.stop();if(Share.sheet.classList.contains("on"))Share.close();Share.hide();if(Hold.off)Hold.off();Sfx.stopLoop();
     Object.values(FRAME_ID).forEach(id=>{const s=document.getElementById(id);s.querySelectorAll("video").forEach(v=>v.pause());s.hidden=true;s.innerHTML=SNAP[id];s.className=s.className.replace(/\bout\b/g,"").trim()});
     clearWhite();window[name]();
   },
@@ -1918,7 +1929,8 @@ const Nav={cur:null,
 $("#bk").onclick=()=>Toc.on()?Toc.open():Nav.back();
 
 async function toWhite(){Share.hide();$("#nxt").classList.remove("on","show");const w=$("#wipe");w.className="wipe";void w.offsetWidth;w.classList.add("go-in");await sleep(1300)}
-function clearWhite(){const w=$("#wipe");w.className="wipe go-in";void w.offsetWidth;w.className="wipe go-out";setTimeout(()=>w.className="wipe",1700)}
+function clearWhite(){const w=$("#wipe");if(FF.active()){w.className="wipe";return} // tua nhanh: bỏ lớp trắng mờ dần
+  w.className="wipe go-in";void w.offsetWidth;w.className="wipe go-out";setTimeout(()=>w.className="wipe",1700)}
 
 // Đếm số từ 0 lên n, chậm dần về cuối
 function countUp(el,n,ms=1800,fmt=String){
@@ -2215,7 +2227,7 @@ async function frame7(){Nav.at("frame7");
   f7.hidden=false;Progress.set(stepOf("frame7"),33000);clearWhite();
   // Nút Bỏ qua: tua hết animation (câu dẫn, đếm số, tự lướt qua từng thẻ) tới thẻ cuối; sau đó vẫn vuốt xem lại các thẻ được
   const sk=$("#skip7");sk.onclick=()=>{FF.start();sk.classList.remove("on")};
-  setTimeout(()=>{if(!FF.active()&&!f7.hidden)sk.classList.add("on")},900);
+  let done7=false;setTimeout(()=>{if(!done7&&!FF.active()&&!f7.hidden)sk.classList.add("on")},900);
   await sleep(1200);
 
   await typewrite($("#tw7"),[{text:`Năm 2026, Ngôi Sao Thời Trang có ${nNew} Big Event mới và ${nBack} Big Event mở lại.`}],{scale:1.5});
@@ -2261,7 +2273,7 @@ async function frame7(){Nav.at("frame7");
 
   go(0);car.classList.add("on");
   for(let k=1;k<cards.length&&auto;k++){await sleep(2800);if(auto)go(k)}
-  FF.stop();sk.classList.remove("on");
+  done7=true;sk.classList.remove("on"); // hold() tự tắt tua nhanh
 
   if(!await hold("f7",hasNext("frame7")))return;
   removeEventListener("pointerup",release);removeEventListener("pointercancel",release);
@@ -2313,7 +2325,7 @@ async function frameGu(){Nav.at("frameGu");
     r.innerHTML=`<span></span><div class="bar"><i></i></div><b>${n(k)}</b>`;r.querySelector("span").textContent=GENRE[k].replace("Vương Quốc ","");$("#kdl").append(r);return r});
   $("#kdg").classList.add("on");
   await sleep(300);
-  bars.forEach((r,i)=>setTimeout(()=>r.querySelector("i").style.width=n(KINGDOMS[i])/mx*100+"%",i*120));
+  bars.forEach((r,i)=>{const set=()=>r.querySelector("i").style.width=n(KINGDOMS[i])/mx*100+"%";FF.active()?set():setTimeout(set,i*120)});
   await countUp($("#kdn"),kdTot,1200);
   await sleep(500);
 
