@@ -160,7 +160,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nút bỏ qua đặt góc trên: góc dưới của clip đã có nút "Bỏ qua" giả của giao diện game */
 .skip{position:absolute;right:54px;top:calc(18px + env(safe-area-inset-top));border:0;border-radius:999px;padding:8px 14px;background:#ffffffb3;color:var(--ink);font:700 13px var(--f-txt);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s var(--ease)}
 .skip.on{opacity:1;pointer-events:auto}
-.skip7{z-index:5;box-shadow:0 0 0 2px #ffc2d4;color:var(--pk2)}
+.skip7{position:relative;right:auto;top:auto;align-self:center;flex:none;margin:16px auto 0;z-index:5;padding:9px 18px;background:#fff;box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2;color:var(--pk2)} /* nằm ngay dưới các thẻ Big */
 .appear{animation:appear 1.4s var(--ease) both}
 @keyframes appear{from{opacity:0}}
 
