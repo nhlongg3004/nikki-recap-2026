@@ -160,6 +160,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nút bỏ qua đặt góc trên: góc dưới của clip đã có nút "Bỏ qua" giả của giao diện game */
 .skip{position:absolute;right:54px;top:calc(18px + env(safe-area-inset-top));border:0;border-radius:999px;padding:8px 14px;background:#ffffffb3;color:var(--ink);font:700 13px var(--f-txt);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s var(--ease)}
 .skip.on{opacity:1;pointer-events:auto}
+.skip7{z-index:5;box-shadow:0 0 0 2px #ffc2d4;color:var(--pk2)}
 .appear{animation:appear 1.4s var(--ease) both}
 @keyframes appear{from{opacity:0}}
 
@@ -996,6 +997,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <p class="tw7" id="tw7" aria-live="polite"></p>
     <div class="sum7" id="sum7"></div>
     <div class="car7" id="car7"><div class="track7" id="track7"></div></div>
+    <button class="skip skip7" id="skip7" type="button">Bỏ qua ›</button>
   </section>
 
   <!-- Frame Gu (sau frame 7, ai cũng xem): trang phục 2026 chia theo 7 vương quốc, Bộ Cổ Tích, bộ sưu tập khác; gu giống bao nhiêu % STAR -->
@@ -1462,9 +1464,12 @@ form.addEventListener("submit",async e=>{
 let Paused=false,Gen=0,Speed=2; // Speed: nhịp chạy (sleep, gõ chữ, đếm số, thanh tiến độ). Mặc định 2× (1× chậm quá); hiệu ứng CSS (mờ/hiện dần) giữ nguyên. Dev chỉnh được bằng &speed=
 // sleepRT: chờ đúng thời gian thật, không theo Speed (dùng cho đoạn khớp với video/clip)
 const sleepRT=ms=>sleep(ms*Speed);
+// FF: tua nhanh phần animation còn lại của frame đang chạy (nút "Bỏ qua" ở frame Big Event): sleep/gõ chữ/đếm số xong ngay.
+// Chỉ có hiệu lực trong đúng lượt chạy hiện tại (Gen); frame phải tắt FF trước khi sang frame khác.
+const FF={on:false,gen:-1,start(){this.on=true;this.gen=Gen},stop(){this.on=false},active(){return this.on&&this.gen===Gen}};
 const sleep=ms=>{const g=Gen;return new Promise(r=>{
   let left=REDUCED?Math.min(ms,300):ms/Speed,t=performance.now();
-  const tick=()=>{if(g!==Gen)return;const n=performance.now();if(!Paused)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(left,100))};
+  const tick=()=>{if(g!==Gen)return;if(FF.active())return r();const n=performance.now();if(!Paused)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(left,100))};
   setTimeout(tick,Math.min(left,100));
 })};
 
@@ -1761,6 +1766,7 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
     const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.style.animation="none";caret.style.visibility="hidden";done(chunks)}; // giữ chỗ con trỏ (ẩn đi) để chữ không nhảy dòng khi gõ xong
     const step=()=>{
       if(g!==Gen)return; // đã chuyển frame: dừng gõ, không trả về
+      if(FF.active())return finish();
       const c=chunks[ci];if(!c)return finish();
       const ch=c.text[i++];c.s.textContent=c.text.slice(0,i);
       const pause=/[.!?~]/.test(ch)?280:/[,:]/.test(ch)?150:0;
@@ -1911,6 +1917,7 @@ function countUp(el,n,ms=1800,fmt=String){
     if(REDUCED||!n){el.textContent=fmt(n);return done()}
     const t0=performance.now(),tick=()=>{
       if(g!==Gen)return;
+      if(FF.active()){el.textContent=fmt(n);return done()}
       const p=Math.min(1,(performance.now()-t0)*Speed/ms),e=1-Math.pow(1-p,3);
       el.textContent=fmt(Math.round(n*e));p<1?setTimeout(tick,30):done();
     };tick();
@@ -2196,6 +2203,9 @@ async function frame7(){Nav.at("frame7");
   const got=list.reduce((s,b)=>s+b.o.filter(Boolean).length,0),all=list.reduce((s,b)=>s+b.suits.length,0);
   const nNew=BIGS.filter(b=>b.type==="new").length,nBack=BIGS.length-nNew;
   f7.hidden=false;Progress.set(stepOf("frame7"),33000);clearWhite();
+  // Nút Bỏ qua: tua hết animation (câu dẫn, đếm số, tự lướt qua từng thẻ) tới thẻ cuối; sau đó vẫn vuốt xem lại các thẻ được
+  const sk=$("#skip7");sk.onclick=()=>{FF.start();sk.classList.remove("on")};
+  setTimeout(()=>{if(!FF.active()&&!f7.hidden)sk.classList.add("on")},900);
   await sleep(1200);
 
   await typewrite($("#tw7"),[{text:`Năm 2026, Ngôi Sao Thời Trang có ${nNew} Big Event mới và ${nBack} Big Event mở lại.`}],{scale:1.5});
@@ -2241,6 +2251,7 @@ async function frame7(){Nav.at("frame7");
 
   go(0);car.classList.add("on");
   for(let k=1;k<cards.length&&auto;k++){await sleep(2800);if(auto)go(k)}
+  FF.stop();sk.classList.remove("on");
 
   if(!await hold("f7",hasNext("frame7")))return;
   removeEventListener("pointerup",release);removeEventListener("pointercancel",release);
