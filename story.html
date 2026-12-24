@@ -374,27 +374,28 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .car7.on{opacity:1}
 /* Nút sang trang: hiện khi tới thẻ BIG cuối hoặc khi người chơi đã tự lướt */
 .track7{display:flex;gap:14px;transition:transform 1.1s var(--ease);will-change:transform}
-.big{flex:none;width:76%;background:#fff;border:1.5px solid var(--c1);border-radius:20px;overflow:hidden;box-shadow:0 8px 22px #c7375c14;
+/* Thẻ BIG: ảnh banner dọc 678×806 → rộng thẻ tính theo chiều cao màn (trừ câu dẫn, dòng tổng, nút dưới) để cả thẻ vừa khung */
+.big{flex:none;width:min(76%,calc((100*var(--vh) - 372px)*.8412),330px);background:#fff;border:1.5px solid var(--c1);border-radius:20px;overflow:hidden;box-shadow:0 8px 22px #c7375c14;
   transform:scale(.92);opacity:.5;transition:transform 1.1s var(--ease),opacity 1.1s var(--ease)}
 .big.cur{transform:none;opacity:1}
-/* Ảnh BIG: assets/big/big-01.jpg… (tỉ lệ 16:9). Chưa có ảnh thì hiện nền màu + tên BIG */
-.big .art{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;text-align:center;padding:10px}
+/* Ảnh BIG: assets/big/big-01.jpg… (banner dọc 678×806, đã có sẵn tên + ngày). Chưa có ảnh thì hiện nền màu + tên BIG */
+.big .art{position:relative;aspect-ratio:678/806;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;text-align:center;padding:10px}
 .big .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .big .art .ph{font:800 13px/1 var(--f-ttl);letter-spacing:.14em;color:#fff;opacity:.9}
 .big .art .ph b{display:block;margin-top:6px;font-size:24px;letter-spacing:0;line-height:1.15;text-wrap:balance}
-.big .tag{position:absolute;left:10px;top:10px;padding:3px 9px;border-radius:999px;background:#ffffffe6;font:700 11px/1.3 var(--f-txt);color:var(--c4)}
-.big .body{padding:12px 14px 14px}
-.big .nm7{font:800 19px/1.25 var(--f-ttl);color:var(--c4)}
-.big .pct{display:flex;align-items:center;gap:10px;margin-top:8px}
-.big .bar{flex:1;height:8px;border-radius:99px;background:var(--c3);overflow:hidden}
+.big .tag{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:999px;background:#ffffffe6;font:700 10.5px/1.3 var(--f-txt);color:var(--c4)}
+.big .body{padding:8px 10px 10px}
+/* Tên đợt đã in trên banner → ẩn dòng tên (vẫn giữ cho trình đọc màn hình) */
+.big .nm7{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.big .pct{display:flex;align-items:center;gap:8px}
+.big .bar{flex:1;height:7px;border-radius:99px;background:var(--c3);overflow:hidden}
 .big .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 1.4s var(--soft-out)}
-.big .pct b{font:800 18px/1 var(--f-ttl);color:var(--c2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.big ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
-.big li{font:600 13px/1.45 var(--f-txt);color:var(--soft);display:flex;gap:6px;align-items:baseline}
-.big li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--c1);transform:translateY(-1px)}
-.big li.own{color:var(--ink)}
-.big li.own::before{background:var(--c2);border-color:var(--c2)}
-.big li small{font:700 10px/1 var(--f-txt);color:var(--c4);background:var(--c3);padding:2px 5px;border-radius:6px}
+.big .pct b{font:800 16px/1 var(--f-ttl);color:var(--c2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+/* Danh sách bộ trong đợt: dạng thẻ nhỏ xếp dòng, bộ đã sở hữu tô hồng */
+.big ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:3px}
+.big li{font:600 10.5px/1.25 var(--f-txt);color:var(--soft);display:flex;gap:3px;align-items:center;padding:2px 6px;border-radius:99px;border:1px dashed var(--c1);background:#fff;white-space:nowrap}
+.big li.own{color:var(--ink);font-weight:700;border:1px solid var(--c2);background:var(--c3)}
+.big li small{font:700 8.5px/1 var(--f-txt);color:var(--c4);background:#fff;padding:1px 3px;border-radius:4px}
 
 /* ---------- Frame Gu: trang phục 2026 theo vương quốc / Cổ Tích / bộ sưu tập khác + gu giống bao nhiêu % STAR ---------- */
 .fg{background:var(--paper);align-items:center;justify-content:center;text-align:center}
@@ -2231,7 +2232,7 @@ const BIGS=[
   {name:"Vòng Xoáy Hỗn Loạn",type:"new",suits:[{n:"Dạ Yến Phù Hoa"},{n:"Ân Phúc Sơn Hải"},{n:"Mơ Giấc Ngàn Sao"},{n:"Hoa Trong Biển Lửa"},{n:"Gương Hoa Thời Gian",l2d:1}]},
   {name:"Ánh Sáng Ngưng Tụ",type:"comeback",suits:[{n:"Dạ Tiệc Nồng Cháy"},{n:"Tuyên Ngôn Nhiệt Huyết"},{n:"Sơn Hà Vấn Kiếm"},{n:"Tinh Tú Dạo Chơi"},{n:"Cánh Kiêu Sa",l2d:1}]},
   {name:"Ánh Sáng Kỳ Tích",type:"new",suits:[{n:"Khúc Ca Mây Trời"},{n:"Âm Vang Tầng Trời"},{n:"Lạc Vào Biển Mộng"},{n:"Hồi Ức Tường Vi Ban Trưa"},{n:"Khoảnh Khắc Kỳ Tích",l2d:1}]},
-  {name:"Cảnh Vòng Xoáy",type:"comeback",suits:[{n:"Đầm Nước Thiêng"},{n:"Hồ Nước Trong Xanh"},{n:"Đèn Dẫn Sóng Biển"},{n:"Long Cẩm Dao Châu"}]},
+  {name:"Ban Mai Rung Động",type:"comeback",suits:[{n:"Đầm Nước Thiêng"},{n:"Hồ Nước Trong Xanh"},{n:"Đèn Dẫn Sóng Biển"},{n:"Long Cẩm Dao Châu"}]},
   {name:"Quyển Sách Mơ Ước",type:"comeback",suits:[{n:"Kỷ Niên Rực Rỡ"},{n:"Giấc Mộng Lang Hoàn"},{n:"Trong Xanh Thi Vị"},{n:"Sao Trời Đêm"}]},
   {name:"Theo Dấu Bóng Hình",type:"new",suits:[{n:"Giai Điệu Giấc Mơ"},{n:"Tình Ca Mộng Mơ"},{n:"Chương Thơ Xanh Ngát"},{n:"Cánh Bướm Vương Hương",l2d:1}]},
   {name:"Tâm Trí Rối Bời",type:"comeback",suits:[{n:"Yến Tiệc Cực Lạc"},{n:"Đom Đóm Rừng Đêm"},{n:"Ánh Sáng Ước Nguyện"},{n:"Phán Quyết Ánh Trăng"},{n:"Vũ Điệu Hoa Gió",l2d:1}]},
@@ -2242,6 +2243,7 @@ const BIGS=[
 // Màu nền tạm cho thẻ chưa có ảnh (xoay vòng)
 const BIG_TINTS=[["#f7b6c9","#e889a8"],["#c9b6f2","#a48bd8"],["#f5c7a9","#e99b84"],["#a9d3e8","#7fb0d6"],["#f3b8d9","#d68ab6"],["#b9dcc4","#86bf9c"]];
 
+addEventListener("resize",()=>{const c=document.getElementById("car7");if(c&&c.fit&&!document.getElementById("f7").hidden)c.fit()});
 // Frame 7: câu dẫn → tổng số bộ BIG đã sưu tầm → từng thẻ BIG lần lượt lướt sang phải tới thẻ cuối
 async function frame7(){Nav.at("frame7");
   const f7=$("#f7"),name=player.name,car=$("#car7"),track=$("#track7"),own=player.big||[];
@@ -2278,6 +2280,11 @@ async function frame7(){Nav.at("frame7");
     b.suits.forEach((s,j)=>{const li=document.createElement("li");if(b.o[j])li.className="own";li.textContent=s.n;if(s.l2d)li.insertAdjacentHTML("beforeend"," <small>Live2D</small>");ul.append(li)});
     el.pct=pct;el.got=got;track.append(el);return el;
   });
+  // Thẻ phải nằm gọn trong khung (màn thấp/hẹp chữ xuống nhiều dòng hơn) → thu nhỏ dần bề rộng thẻ tới khi thẻ cao nhất vừa
+  const fit7=()=>{cards.forEach(c=>c.style.width="");let w=cards[0].offsetWidth,n=0;
+    const H=()=>Math.max(...cards.map(c=>c.offsetHeight));
+    while(H()>car.clientHeight+1&&w>140&&n++<60){w-=4;cards.forEach(c=>c.style.width=w+"px")}};
+  fit7();car.fit=()=>{fit7();go(cur)};
   let cur=0,auto=true;
   const offset=k=>{const w=cards[0].offsetWidth;return (car.offsetWidth-w)/2-k*(w+14)};
   const go=k=>{
