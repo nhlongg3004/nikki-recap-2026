@@ -182,8 +182,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .npc2.idle{animation:f2breathe 3.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes f2breathe{50%{transform:translateY(-4px) scaleY(1.008)}}
 /* Ngày: từng chữ số hiện lên nhẹ, sau đó thỉnh thoảng nhích lên rất khẽ lần lượt */
-.bigdate .dg{margin:0 .025em}
-.bigdate .dg.sl{margin:0 .1em}
+.bigdate .dg{margin:0 .075em} /* viền dày ~8px nên giãn rộng để các số không dính nhau */
+.bigdate .dg.sl{margin:0 .15em}
 .bub2 .ago{font-weight:800;color:#e0a21a;text-shadow:0 1px 0 #fff3c4}
 .bigdate .dg{display:inline-block;animation:dgIn .55s var(--soft-out) both}
 @keyframes dgIn{from{opacity:0;transform:translateY(.25em)}}
@@ -203,7 +203,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f2head{font:700 17px/1.5 var(--f-txt);color:var(--ink);text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
 .f2head.on{opacity:1;transform:none}
 /* Viền trắng dày kiểu sticker + bóng nhẹ (giống "2026" ở frame 1) để ngày không chìm vào tóc hồng của Nikki trong video */
-.bigdate{display:inline-block;margin-top:4px;font:800 clamp(54px,calc(17*var(--vw)),70px)/1.1 var(--f-ttl);color:var(--c4);
+.bigdate{display:inline-block;margin-top:4px;font:800 clamp(44px,calc(14.2*var(--vw)),62px)/1.1 var(--f-ttl);color:var(--c4);white-space:nowrap;
   text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 16px #5a3a4040;
   opacity:0;transform:translateY(10px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
 .bigdate.on{opacity:1;transform:none}
