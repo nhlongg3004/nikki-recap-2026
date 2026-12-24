@@ -743,6 +743,9 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Số lớn có viền nằm giữa câu: viền tràn ra ~6px quanh chữ nên chừa khoảng trống hai bên và trên dưới, không dính vào chữ bên cạnh / dòng trên */
 .w5suit b,.sum7 b,.sum8 b,.twg .x,.hrs3 b,.fo .sub b,.fo .foot b{display:inline-block;margin:.22em .34em;line-height:1.1;vertical-align:-.06em}
 .days,.w5big{gap:16px} /* số lớn + đơn vị ("299 món đồ", "18 ngày") */
+/* Giãn giữa các chữ số trong số lớn (font tiêu đề + viền làm các số dính nhau, vd 0/4, 5/42); letter-spacing thêm khoảng sau ký tự cuối nên bớt lề phải tương ứng */
+.w5suit b,.sum7 b,.sum8 b,.twg .x,.hrs3 b,.fo .sub b,.fo .foot b{letter-spacing:.14em;margin-right:.2em}
+.days b,.w5big b{letter-spacing:.06em;margin-right:-.06em}
 /* Frame 2: dòng "Ngày đầu … là:" chữ trắng viền hồng */
 .f2 .f2head{color:#fff;text-shadow:1.10px 0.00px 0 #ff6996,0.78px 0.78px 0 #ff6996,0.00px 1.10px 0 #ff6996,-0.78px 0.78px 0 #ff6996,-1.10px 0.00px 0 #ff6996,-0.78px -0.78px 0 #ff6996,-0.00px -1.10px 0 #ff6996,0.78px -0.78px 0 #ff6996,2.20px 0.00px 0 #ff6996,2.15px 0.44px 0 #ff6996,2.02px 0.87px 0 #ff6996,1.81px 1.26px 0 #ff6996,1.52px 1.59px 0 #ff6996,1.16px 1.87px 0 #ff6996,0.76px 2.06px 0 #ff6996,0.33px 2.17px 0 #ff6996,-0.11px 2.20px 0 #ff6996,-0.55px 2.13px 0 #ff6996,-0.97px 1.98px 0 #ff6996,-1.35px 1.74px 0 #ff6996,-1.67px 1.43px 0 #ff6996,-1.92px 1.07px 0 #ff6996,-2.10px 0.66px 0 #ff6996,-2.19px 0.22px 0 #ff6996,-2.19px -0.22px 0 #ff6996,-2.10px -0.66px 0 #ff6996,-1.92px -1.07px 0 #ff6996,-1.67px -1.43px 0 #ff6996,-1.35px -1.74px 0 #ff6996,-0.97px -1.98px 0 #ff6996,-0.55px -2.13px 0 #ff6996,-0.11px -2.20px 0 #ff6996,0.33px -2.17px 0 #ff6996,0.76px -2.06px 0 #ff6996,1.16px -1.87px 0 #ff6996,1.52px -1.59px 0 #ff6996,1.81px -1.26px 0 #ff6996,2.02px -0.87px 0 #ff6996,2.15px -0.44px 0 #ff6996,0 3px 8px #c2416a40}
 .days b{font-size:clamp(88px,calc(28*var(--vw)),118px)}
