@@ -1814,18 +1814,20 @@ async function frame2(){Nav.at("frame2");
   // Nền đồng hồ: chạy chậm lại (0.8×) cho vừa đoạn gõ chữ, hết thì đứng ở khung cuối
   const cv=$("#clockv");cv.classList.remove("on");cv.currentTime=0;cv.playbackRate=cv.defaultPlaybackRate=.8;
   cv.play().then(()=>cv.classList.add("on")).catch(()=>{});
+  {const d=$("#dreamv");if(d.readyState<3){d.preload="auto";d.load()}} // tải sẵn video nền sau (trước đây preload=none → lúc chuyển phải chờ tải, bị khựng)
   {const c=$("#f2fx");if(!c.fx){c.fx=1;makeFx(c,f2,{petals:10,bugs:0})}} // gắn vào chính canvas (chế độ dev có thể dựng lại frame)
   Progress.set(2,9000); // hiện thẳng, không mờ dần: clip vừa phai về trắng, frame 2 cũng bắt đầu từ trắng
 
-  // 1. Đánh máy ngay trên nền trắng, nhịp chậm rãi (scale 1.7 ≈ 40ms/chữ, dừng lâu hơn ở dấu câu)
+  // 1. Đánh máy trên nền video đồng hồ, nhịp 1× như bản gốc (scale 1.7 ≈ 40ms/chữ, không nhân Speed để gõ mượt)
+  await sleepRT(500);
   await typewrite(tw,[
     {text:"Một ngày đặc biệt như vậy, "},
     {text:name,cls:"nm"},
     {text:" đã đặt chân đến Lục Địa Ảo Ảnh"}
-  ],{scale:2.1*Speed}); // gõ theo nhịp thật (không nhân Speed) ≈ 50ms/chữ, kéo dài gần hết video đồng hồ
-  // Chờ video đồng hồ chạy hết (5s ở 0.8× ≈ 6.3s thật) rồi mới chuyển cảnh; tối thiểu giữ chữ 0.6s, tối đa chờ thêm 4s
+  ],{scale:1.7*Speed});
+  // Chờ video đồng hồ gần hết (5s ở 0.8× ≈ 6.3s thật) rồi chuyển cảnh: bắt đầu mờ chữ trước ~0.7s để cảnh sau hiện lên đúng lúc video vừa xong, không đứng hình
   await sleepRT(600);
-  for(let k=0;k<40&&!FF.active()&&cv.classList.contains("on")&&!cv.ended&&!cv.error&&cv.currentTime<cv.duration-.05;k++)await sleepRT(100);
+  for(let k=0;k<40&&!FF.active()&&cv.classList.contains("on")&&!cv.ended&&!cv.error&&cv.currentTime<cv.duration-.55;k++)await sleepRT(50);
 
   // 2. Cả đoạn chữ mờ đi nhanh (0.45s); sau đó tiêu đề, ngày, video nền, Bobo và lời thoại hiện ra cùng lúc
   tw.classList.add("out");
