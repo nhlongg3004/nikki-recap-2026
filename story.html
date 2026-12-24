@@ -1471,12 +1471,10 @@ form.addEventListener("submit",async e=>{
   if(!iv.dataset.primed){iv.dataset.primed=1;iv.muted=false;iv.play().then(()=>{iv.pause();iv.currentTime=0}).catch(()=>{})}
   go.disabled=true;go.classList.add("busy");note("Mumu đang lật sổ tìm bạn…");rid.blur();
   try{
-    // data/frames.json: {roleid:{"<id khung>":"dd/MM/yyyy"}} – ai từng nhận khung Top 200 của các đợt Big 2026 (itemflow, type 242)
-    const frames=fetch("data/frames.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
-    const [p,fr]=await Promise.all([lookup(id),frames,new Promise(r=>setTimeout(r,900))]);
+    // Trang Top 200 (frame8) đã bỏ khỏi landing → không tải data/frames.json nữa
+    const [p]=await Promise.all([lookup(id),new Promise(r=>setTimeout(r,900))]);
     if(!p)return fail("Mumu lật hết sổ mà chưa thấy ID này…","Không tìm thấy nhân vật. Kiểm tra lại ID nhé");
-    player={id,...p,frames:fr[id]||null};
-    // Trang vinh danh Top 200 (frame cuối) chỉ dành cho người có khung → bớt 1 ô trên thanh tiến trình cho người còn lại
+    player={id,...p,frames:null};
     Progress.el.dataset.total=stepOf(null);Progress.init();
     try{localStorage.setItem(IDKEY,id)}catch(e){}
     note("");
@@ -2312,13 +2310,12 @@ async function frame7(){Nav.at("frame7");
 }
 
 // Thứ tự các frame sau frame 3 (Ngày đầu tiên → Số ngày ghé luôn đứng đầu), mỗi frame kèm điều kiện có dữ liệu để hiện (không có thì bỏ qua, sang frame kế).
-// Khung giờ online → 10 trang phục đầu tiên → Bộ phối mở màn → Big Event (+ Top 200 ngay sau) → Gu → Tủ đồ → Nhà Nhỏ → Tài nguyên đã tiêu → Điều thú vị → Trang kết.
+// Khung giờ online → 10 trang phục đầu tiên → Bộ phối mở màn → Big Event → Gu → Tủ đồ → Nhà Nhỏ → Tài nguyên đã tiêu → Điều thú vị → Trang kết.
 const FLOW=[
   ["frame4",()=>!!SLOTS[player.slot]],
   ["frame6",()=>(player.firstSuits||[]).length>=3], // quiz cần ít nhất 3 bộ đầu tiên của năm
   ["frameOutfit",()=>outfitItems().length>0],
   ["frame7",()=>true],
-  ["frame8",()=>ownFrames().length>0],
   ["frameGu",()=>Object.values(player.genres||{}).some(v=>v>0)],
   ["frame5",()=>true],
   ["frameNha",()=>homeRows().length>0],
@@ -2973,7 +2970,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&Share.sheet.classList.contai
 // nhảy thẳng tới frame, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
 if(q.has("dev")){
   const DEV=[["frameHome","Trang chủ (nhập ID)"],["frame2","Ngày đầu tiên"],["frame3","Đoạn dẫn + Số ngày ghé"],["frame4","Khung giờ online"],["frame6","10 trang phục đầu tiên"],["frameOutfit","Bộ phối mở màn"],
-    ["frame7","Big Event"],["frame8","Top 200 – vinh danh"],["frameGu","Gu trang phục"],["frame5","Tủ đồ 2026"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
+    ["frame7","Big Event"],["frameGu","Gu trang phục"],["frame5","Tủ đồ 2026"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
   const has=n=>{const f=FLOW.find(f=>f[0]===n);return !f||f[1]()};
   const box=document.createElement("aside");box.className="dev";
   box.innerHTML=`<div class="dvh"><b>DEV</b><span class="dvp"></span><button type="button" class="dvm" title="Thu gọn (D)">–</button></div>
@@ -2996,9 +2993,9 @@ if(q.has("dev")){
   const load=async id=>{
     id=String(id).replace(/\D/g,"");if(id.length<5){info.textContent="ID chưa đúng";return false}
     info.textContent="đang tải…";
-    const [p,fr]=await Promise.all([lookup(id),fetch("data/frames.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    const p=await lookup(id);
     if(!p){info.textContent="không thấy ID "+id;return false}
-    player={id,...p,frames:fr[id]||null};NoteOpen.clear();NoteHidden.clear();
+    player={id,...p,frames:null};NoteOpen.clear();NoteHidden.clear();
     Progress.el.dataset.total=stepOf(null);Progress.init();
     ["#f1","#bg1","#clip","#greet","#load"].forEach(s=>$(s).hidden=true);
     render();return true;
