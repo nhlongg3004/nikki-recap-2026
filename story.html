@@ -1948,19 +1948,19 @@ async function frame3(){Nav.at("frame3");
   await sleep(600);
 
   // Số giờ chơi 2026 (player.hours, ước lượng: mỗi lượt online trừ ~20 phút chờ server tự đăng xuất)
-  const hrs=+player.hours||0,h3=$("#hrs3");
-  if(hrs>0){h3.hidden=false;void h3.offsetWidth;h3.classList.add("on");await countUp($("#hrsN"),hrs,1400,fmtN);await sleep(600)}
-
-  const t3=$("#top3");
+  // Dòng giờ chơi + nhãn hạng chăm chỉ hiện ra cùng 1 lượt (hiện lần lượt từng cái nhìn rối mắt)
+  const hrs=+player.hours||0,h3=$("#hrs3"),t3=$("#top3");
   const r3=rankText(player.drank,player.dtotal);
-  if(r3){t3.innerHTML=`<b>${r3}</b> người chăm chỉ nhất`;t3.classList.add("on");await sleep(1600)}else t3.hidden=true;
+  if(r3)t3.innerHTML=`<b>${r3}</b> người chăm chỉ nhất`;else t3.hidden=true;
+  if(hrs>0){h3.hidden=false;void h3.offsetWidth;h3.classList.add("on")}
+  if(r3)t3.classList.add("on");
+  if(hrs>0)await countUp($("#hrsN"),hrs,1400,fmtN);
+  if(hrs>0||r3)await sleep(1000);
 
-  $("#npc3").classList.add("on");
-  await sleep(1000);
-  $("#bub3").classList.add("on");
-  await sleep(500);
-  await typewrite($("#bub3t"),[{text:"Tuyệt vời, ba chủy nào~"}],{speed:22,soft:true});
-  await sleep(500);
+  // Mumu + bong bóng thoại (đủ chữ) hiện ra cùng 1 lượt
+  $("#bub3t").textContent="Tuyệt vời, ba chủy nào~";
+  $("#npc3").classList.add("on");$("#bub3").classList.add("on");
+  await sleep(1200);
   await hold("f3");
 
   await toWhite();
