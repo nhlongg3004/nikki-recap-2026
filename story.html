@@ -1863,10 +1863,13 @@ const Toc={KEY:"stg26_done",
     Nav.order().forEach((n,i)=>{const li=document.createElement("li");if(n===Nav.cur)li.className="cur";
       li.innerHTML=`<button type="button"><i>${i+1}</i><span></span></button>`;li.querySelector("span").textContent=TOC_NAME[n]||n;
       li.querySelector("button").onclick=()=>{this.close();Nav.go(n)};ol.append(li)});
-    $("#bk").classList.remove("nudge");$("#tocs").classList.add("on");setTimeout(()=>{const c=ol.querySelector(".cur button")||ol.querySelector("button");if(c)c.focus()},50)},
+    $("#bk").classList.remove("nudge");$("#tocs").classList.add("on");setTimeout(()=>{const c=ol.querySelector(".cur button")||ol.querySelector("button");if(c)c.focus({preventScroll:true})},50)},
   close(){$("#tocs").classList.remove("on")}
 };
 $("#tocx").onclick=()=>Toc.close();
+// Khung .stage là overflow:hidden nhưng trình duyệt vẫn tự cuộn nó khi focus/scrollIntoView vào phần tử đang nằm lệch ra ngoài
+// (vd bảng trượt lên từ đáy) → cả frame bị đẩy lên, lộ vạch trắng ở đáy. Luôn giữ khung ở vị trí 0.
+{const st=document.getElementById("stage");st.addEventListener("scroll",()=>{if(st.scrollTop||st.scrollLeft){st.scrollTop=0;st.scrollLeft=0}})}
 $("#tocs").onclick=e=>{if(e.target.id==="tocs")Toc.close()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#tocs").classList.contains("on"))Toc.close()});
 
