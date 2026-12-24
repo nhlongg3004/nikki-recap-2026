@@ -1822,8 +1822,10 @@ async function frame2(){Nav.at("frame2");
     {text:"Một ngày đặc biệt như vậy, "},
     {text:name,cls:"nm"},
     {text:" đã đặt chân đến Lục Địa Ảo Ảnh"}
-  ],{scale:1.7});
-  await sleep(1000);
+  ],{scale:2.1*Speed}); // gõ theo nhịp thật (không nhân Speed) ≈ 50ms/chữ, kéo dài gần hết video đồng hồ
+  // Chờ video đồng hồ chạy hết (5s ở 0.8× ≈ 6.3s thật) rồi mới chuyển cảnh; tối thiểu giữ chữ 0.6s, tối đa chờ thêm 4s
+  await sleepRT(600);
+  for(let k=0;k<40&&!FF.active()&&cv.classList.contains("on")&&!cv.ended&&!cv.error&&cv.currentTime<cv.duration-.05;k++)await sleepRT(100);
 
   // 2. Cả đoạn chữ mờ đi nhanh (0.45s); sau đó tiêu đề, ngày, video nền, Bobo và lời thoại hiện ra cùng lúc
   tw.classList.add("out");
