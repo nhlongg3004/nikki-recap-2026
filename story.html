@@ -742,15 +742,17 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .f3,.f4,.f5,.f6,.f7,.fg,.f9,.fh,.fo,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
   background:var(--veil),var(--bgi) center/cover no-repeat,var(--paper)}
 .f3{--bgi:url(assets/bg/f3-meadow.webp);--veil:linear-gradient(#0000,#0000)} /* art gốc giữ nguyên màu, không phủ sáng (lớp phủ trắng làm nền bị bệch) */
-/* Frame 4: mỗi khung giờ một cảnh gốc của game, chỉ cắt khung, giữ nguyên màu (không phủ sáng, không ám màu). Đổi cảnh = thay file f4-<slot>.webp */
-.f4{--bgi:url(assets/bg/f4-street.webp);--veil:linear-gradient(#0000,#0000)}
-.f4[data-slot=sang-som]{--bgi:url(assets/bg/f4-sang-som.webp)}
-.f4[data-slot=sang]{--bgi:url(assets/bg/f4-sang.webp)}
-.f4[data-slot=trua]{--bgi:url(assets/bg/f4-trua.webp)}
-.f4[data-slot=chieu]{--bgi:url(assets/bg/f4-chieu.webp)}
-.f4[data-slot=toi]{--bgi:url(assets/bg/f4-toi.webp)}
-.f4[data-slot=khuya]{--bgi:url(assets/bg/f4-khuya.webp)}
-.f4 .f4head{text-shadow:0 0 5px #fffaf7,0 0 10px #fffaf7,0 0 16px #fffaf7}
+/* Frame 4: mỗi khung giờ một cảnh do team cung cấp (nguồn: design-src/BG khung giờ), giữ nguyên màu, không phủ sáng.
+   --bgp = góc ảnh giữ lại khi màn hẹp hơn ảnh. Đổi cảnh = thay file assets/bg/khung-gio/<slot>.webp */
+.f4{--veil:linear-gradient(#0000,#0000);background-position:0 0,var(--bgp,50% 50%),0 0}
+.f4[data-slot=sang-som]{--bgi:url(assets/bg/khung-gio/sang-som.webp);--bgp:45% 50%}
+.f4[data-slot=sang]{--bgi:url(assets/bg/khung-gio/sang.webp)}
+.f4[data-slot=trua]{--bgi:url(assets/bg/khung-gio/trua.webp);--bgp:65% 50%}
+.f4[data-slot=chieu]{--bgi:url(assets/bg/khung-gio/chieu.webp);--bgp:60% 50%}
+.f4[data-slot=toi]{--bgi:url(assets/bg/khung-gio/toi.webp);--bgp:52% 50%}
+.f4[data-slot=khuya]{--bgi:url(assets/bg/khung-gio/khuya.webp);--bgp:35% 50%}
+/* chữ dẫn nằm thẳng trên cảnh nền: viền kem mảnh quanh chữ (cùng kiểu với tên buổi); cảnh đêm thì chữ trắng */
+.f4 .f4head{text-shadow:1.5px 0 #fffaf7,-1.5px 0 #fffaf7,0 1.5px #fffaf7,0 -1.5px #fffaf7,1.1px 1.1px #fffaf7,-1.1px 1.1px #fffaf7,1.1px -1.1px #fffaf7,-1.1px -1.1px #fffaf7,0 0 7px #fffaf7,0 0 14px #fffaf7}
 .f4:is([data-slot=toi],[data-slot=khuya]) .f4head{color:#fff;text-shadow:0 1px 2px #1a1238,0 0 10px #1a1238cc}
 .f5{--bgi:url(assets/bg/f5-garden.webp)}
 .f6{--bgi:url(assets/bg/f6-roses.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7e6,#fffaf7a6 62%,#fffaf747)}
@@ -2150,7 +2152,7 @@ function countUp(el,n,ms=1800,fmt=String){
 async function frame3(){Nav.at("frame3");
   const f3=$("#f3"),name=player.name,days=+player.days||0;
   f3.hidden=false;Progress.set(3,20000);clearWhite();loadSuitPool(); // tải sẵn kho tên bộ cho quiz frame 6
-  {const o=SLOTS[player.slot];if(o){new Image().src=`assets/bg/f4-${player.slot}.webp`;new Image().src=`assets/npc/f4-${o.npc}.webp`}} // tải sẵn cảnh nền frame 4
+  {const o=SLOTS[player.slot];if(o){new Image().src=`assets/bg/khung-gio/${player.slot}.webp`;new Image().src=`assets/npc/f4-${o.npc}.webp`}} // tải sẵn cảnh nền frame 4
   Music.next(); // đổi sang nhạc 2 ngay khi vào đoạn dẫn
   await sleep(1200);
 
@@ -2212,6 +2214,7 @@ async function frame4(){Nav.at("frame4");
   // Chưa có dữ liệu khung giờ: bỏ qua frame này
   if(!s){f4.hidden=true;return goNext("frame4")}
   f4.dataset.slot=player.slot; // chọn cảnh nền theo khung giờ (CSS .f4[data-slot=…])
+  {const g=Gen;await preloadImgs([`assets/bg/khung-gio/${player.slot}.webp`]);if(g!==Gen)return} // có nền rồi mới mở cảnh (chờ tối đa 2,5 giây)
   f4.hidden=false;Progress.set(stepOf("frame4"),16000);clearWhite();
   await sleep(1000);
 
