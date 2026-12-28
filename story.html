@@ -402,7 +402,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .big li.own{color:var(--ink);font-weight:700;border:1px solid var(--c2);background:var(--c3)}
 .big li small{font:700 8.5px/1 var(--f-txt);color:var(--c4);background:#fff;padding:1px 3px;border-radius:4px}
 
-/* ---------- Frame Gu: trang phục 2026 theo vương quốc / Cổ Tích / bộ sưu tập khác + gu giống bao nhiêu % STAR ---------- */
+/* ---------- Frame Gu: trang phục 2026 theo vương quốc / Big Event (Bộ Cổ Tích) / bộ sưu tập khác + gu giống bao nhiêu % STAR ---------- */
 .fg{background:var(--paper);align-items:center;justify-content:center;text-align:center}
 .twg{margin:0;padding:0 6px;font:600 17px/1.65 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:3.3em}
 .twg .nm{font-weight:800;color:var(--c2)}.twg .x{font:800 22px/1 var(--f-ttl);color:var(--c4)}
@@ -421,7 +421,6 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .kd .bar{grid-column:1/3!important}
 .kd.zero .glg{filter:grayscale(.6);opacity:.55}
 .kd .bar{height:5px;border-radius:99px;background:var(--c3);overflow:hidden;grid-column:2}
-.ctl{display:flex;align-items:center;gap:6px}.ctl small{margin:0!important}
 .kd .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 1.2s var(--soft-out)}
 .kd b{text-align:left;font:800 14px/1 var(--f-ttl);color:var(--c4);font-variant-numeric:tabular-nums}
 .kd.zero{color:var(--soft)}
@@ -445,18 +444,16 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .mt .tx .who{display:block;margin:1px 0 2px;font:800 18px/1.25 var(--f-ttl);color:var(--c2);word-break:break-word}
 .mt .tx .who small{font:600 11px var(--f-txt);color:var(--soft);margin-left:4px}
 .mt .tx b{color:var(--c4)}
-.ctl .glg{height:28px}
 /* Màn thấp (vd 375×667): thu gọn frame Gu để đủ chỗ khi người chơi có nhiều loại trang phục */
 @media (max-height:740px){
   .twg{font-size:15px;line-height:1.55;min-height:3.1em}
   .boxg{margin-top:6px;padding:7px 12px 8px}.boxg h3{margin-bottom:4px}
   #kdl,.chips{gap:5px 6px}
-  .ctl .glg{height:24px}
   .mt{margin-top:8px;padding:8px 12px;gap:10px}.mt .pc{width:60px;height:60px}.mt .pc::before{inset:6px}.mt .pc b{font-size:17px}
   .mt .tx{font-size:12px;line-height:1.4}.mt .tx .who{font-size:16px}
 }
 /* Màn hẹp (≤360px): logo nhỏ lại để số bộ không đè lên logo khi xếp 3 cột */
-@media (max-width:360px){.kd .glg,.chips .glg{height:20px}.kd b,.chips span b{font-size:12.5px}.ctl .glg{height:22px}}
+@media (max-width:360px){.kd .glg,.chips .glg{height:20px}.kd b,.chips span b{font-size:12.5px}}
 
 /* ---------- Frame 9: tài nguyên đã tiêu trong năm 2026 (Kim Cương, Tim, Vàng, Thẻ Sao) ---------- */
 .f9{background:var(--paper);align-items:center;justify-content:center;text-align:center}
@@ -833,6 +830,14 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .suits6 li.rk2{border-color:#cfd3dc;background:#f8f9fb;box-shadow:3px 3px 0 #e3e6ec}
 .suits6 li.rk3{border-color:#e3b48e;background:#fff6ef;box-shadow:3px 3px 0 #f1d5bf}
 .mt{border-color:var(--pk)}
+/* Frame Gu trên màn rất thấp (320×568, trình duyệt trong app): thu gọn để thẻ cuối không chạm nút Tiếp tục */
+@media (max-height:620px) and (max-width:519px){
+  .fg{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .twg{font-size:15px;line-height:1.42;min-height:0;padding:0 30px}
+  .boxg{margin-top:5px;padding:5px 11px 6px}.boxg h3{margin-bottom:3px}
+  #kdl,.chips{gap:4px 6px}
+  .mt{margin-top:6px;padding:6px 10px}.mt .pc{width:54px;height:54px}.mt .tx{font-size:11.5px;line-height:1.35}
+}
 .nt.off{background:#fbf6f7}
 .suits6 .t,.big .nm7,.boxg h3,.fr8.own .nm8{color:var(--pk2)}
 /* Bong bóng thoại NPC: băng dính xanh kẻ ô ở góc như thẻ câu hỏi trong Hỏi đáp */
@@ -1185,7 +1190,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
     <p class="twg" id="twg" aria-live="polite"></p>
     <div class="boxg" id="kdg"><h3>7 Vương Quốc <span><b id="kdn">0</b><small>bộ</small></span></h3><div id="kdl"></div></div>
     <div class="rowg">
-      <div class="boxg" id="ctg"><h3 style="margin:0"><span class="ctl"><img class="glg" src="assets/genre/co-tich.png" alt="Bộ Cổ Tích"><small>(Big Event)</small></span> <span><b id="ctn">0</b><small>bộ</small></span></h3></div>
+      <div class="boxg" id="ctg"><h3>Big Event <span><b id="ctn">0</b><small>bộ</small></span></h3><div class="chips"><span><img class="glg" src="assets/genre/co-tich.png" alt="Bộ Cổ Tích"></span></div></div>
       <div class="boxg" id="otg"><h3>Bộ sưu tập khác <span><b id="otn">0</b><small>bộ</small></span></h3><div class="chips" id="otl"></div></div>
     </div>
     <div class="mt" id="mt"><div class="pc"><b>0%</b><small>ăn ý</small></div><div class="tx">STAR đồng điệu nhất với bạn<span class="who"></span><span class="cm"></span></div></div>
