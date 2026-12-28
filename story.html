@@ -720,7 +720,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nền từng frame: ảnh nền sạch tách từ design-src (bỏ nhân vật + chữ Trung), phủ lớp sáng mờ ở giữa cho chữ dễ đọc */
 .f3,.f4,.f5,.f6,.f7,.fg,.f9,.fh,.fo,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
   background:var(--veil),var(--bgi) center/cover no-repeat,var(--paper)}
-.f3{--bgi:url(assets/bg/f3-meadow.webp);--veil:radial-gradient(ellipse 90% 56% at 50% 40%,#fffaf780,#fffaf733 60%,#fffaf700)} /* nền vốn đã nhạt → chỉ phủ sáng nhẹ sau chữ */
+.f3{--bgi:url(assets/bg/f3-meadow2.webp);--veil:radial-gradient(ellipse 88% 44% at 50% 38%,#fffaf773,#fffaf72e 60%,#fffaf700)} /* ảnh đã chỉnh màu đậm lại (bản cũ trắng bệch); chỉ phủ sáng nhẹ sau chữ */
 .f4{--bgi:url(assets/bg/f4-street.webp)}
 .f5{--bgi:url(assets/bg/f5-garden.webp)}
 .f6{--bgi:url(assets/bg/f6-roses.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7e6,#fffaf7a6 62%,#fffaf747)}
@@ -796,10 +796,10 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .sum7,.sum8,.w5suit{font-size:18px}
 .end8,.end9{font-size:16.5px}
 .goe{white-space:nowrap}
-/* Thẻ kiểu Hỏi đáp: giấy trắng kẻ dòng mờ, viền hồng, bóng khối lệch */
+/* Thẻ kiểu Hỏi đáp: giấy trắng trơn (đã bỏ kẻ dòng), viền hồng, bóng khối lệch */
 .top3,.w5top,.boxg,.mt,.rs,.big,.slot4 span,.bub2,.bub3,.bub4,.bube,.nt,.hm,.suits6 li{
-  background:repeating-linear-gradient(#0000 0 21px,#ffe3eb 21px 22px),#fff;border:2px solid #ffb3c9;box-shadow:4px 5px 0 #ffd6e2}
-.big,.mt,.bub2,.bub3,.bub4,.bube{background:#fff} /* khung thoại NPC: nền trắng trơn, không kẻ dòng */
+  background:#fff;border:2px solid #ffb3c9;box-shadow:4px 5px 0 #ffd6e2}
+.big,.mt{background:#fff}
 .suits6 li{box-shadow:3px 3px 0 #ffd6e2}
 .suits6 li.sel{background:#fff5f8;border-color:var(--pk)}
 .suits6 li.rk1{border-color:#f0cf6b;background:#fffaea;box-shadow:3px 3px 0 #f7e3a6}
