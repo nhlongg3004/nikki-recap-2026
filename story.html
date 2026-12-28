@@ -830,6 +830,41 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .suits6 li.rk2{border-color:#cfd3dc;background:#f8f9fb;box-shadow:3px 3px 0 #e3e6ec}
 .suits6 li.rk3{border-color:#e3b48e;background:#fff6ef;box-shadow:3px 3px 0 #f1d5bf}
 .mt{border-color:var(--pk)}
+/* Frame Tài nguyên trên màn thấp: thu gọn để câu kết không chạm nút Tiếp tục */
+@media (max-height:680px) and (max-width:519px){
+  .f9{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .tw9{padding:0 26px;font-size:17px;line-height:1.55;min-height:4.65em}
+  .res9{gap:7px;margin-top:10px}
+  .rs{padding:8px 14px}.rs svg{width:34px;height:34px}.rs b{font-size:23px}
+  .end9{margin-top:12px;font-size:15px;line-height:1.5}
+}
+/* Đố vui 10 trang phục trên màn thấp vừa (iPhone mở Safari 390×664, 375×667…): đủ chỗ cho câu hỏi, 10 thẻ và nút Xem đáp án */
+@media (max-height:740px) and (max-width:519px){
+  .f6:not(.done){padding-top:16px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .f6:not(.done) .tw6{padding:0 28px;font-size:17px;line-height:1.5}
+  .f6 .suits6{margin-top:10px;gap:5px}
+  .f6 .suits6 li{padding-top:5px;padding-bottom:5px}
+  .f6 .go6{height:42px;margin-top:10px}
+}
+/* Big Event, Nhà Nhỏ, 10 trang phục trên màn rất thấp (iPhone SE mở Safari 375×553, máy 360×640 mở trong app): không để nội dung bị cắt hay chạm nút */
+@media (max-height:620px) and (max-width:519px){
+  .tw7{flex:none;font-size:16px;line-height:1.45;min-height:2.9em}
+  .sum7{flex:none;margin-top:2px;font-size:16px}.sum7 b{font-size:26px}
+  .car7{margin-top:8px}
+  .fh{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .twh{padding:0 28px;font-size:16px;line-height:1.5;min-height:3em}
+  .homeh{gap:7px;margin-top:9px}
+  .hm{padding:7px 12px;gap:10px}
+  .hm .ic{width:32px;height:32px;font-size:16px}
+  .f6:not(.done){padding-top:14px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .f6:not(.done) .tw6{padding:0 30px;font-size:16px;line-height:1.4}
+  .f6.flat .tw6{padding:0 30px}
+  .f6 .hint6{margin-top:2px;min-height:18px;font-size:12.5px;line-height:1.4}
+  .f6 .suits6{margin-top:7px;padding:0 10px;gap:4px}
+  .f6 .suits6 li{padding-top:3px;padding-bottom:3px}
+  .f6 .go6{height:40px;margin-top:8px}
+}
+@media (max-width:359px){.tw7{padding:0 50px}} /* chừa chỗ cho hai nút tròn ở góc (frame này không có lề hai bên) */
 /* Frame Gu trên màn rất thấp (320×568, trình duyệt trong app): thu gọn để thẻ cuối không chạm nút Tiếp tục */
 @media (max-height:620px) and (max-width:519px){
   .fg{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -932,6 +967,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 /* ---------- Frame Bộ Phối Mở Màn: bộ đồ đầu tiên người chơi lưu vào ô phối sẵn năm 2026 (SuitFlow) ---------- */
 .fo{padding-bottom:calc(86px + env(safe-area-inset-bottom));--bgi:url(assets/bg/f6-roses.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7eb,#fffaf7b3 62%,#fffaf74d);align-items:center;justify-content:center;text-align:center}
 .fo .lead{margin:0;padding:0 8px;min-height:3.3em;white-space:pre-line;font:600 17px/1.65 var(--f-txt);color:var(--ink);text-wrap:balance}
+.fo>*{flex:none} /* không cho ô chữ co lại: co là dòng cuối bị phần tử dưới đè lên */
 .fo .lead .nm,.fo .lead .dt{font-weight:800;color:var(--c4)}
 .fo .ttl{margin:8px 0 2px;font:400 40px/1.1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md),0 8px 16px #c2416a33}
 .fo .sub{margin:0;font:600 15px/1.5 var(--f-txt);color:var(--soft)}
@@ -944,16 +980,27 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .og.hero{--gx:12px}
 .og.rest{margin-top:14px}
 .og li{display:flex;flex-direction:column;align-items:center;min-width:0;width:var(--w)}
-.og .ic{width:100%;aspect-ratio:1;border-radius:14px;background:#fff;border:1.5px solid var(--c1);box-shadow:3px 3px 0 #ffd6e2;display:grid;place-items:center;overflow:hidden}
+.og .ic{width:var(--ic,100%);aspect-ratio:1;border-radius:14px;background:#fff;border:1.5px solid var(--c1);box-shadow:3px 3px 0 #ffd6e2;display:grid;place-items:center;overflow:hidden}
 .og .ic img{width:90%;height:90%;object-fit:contain}
 .og .inm{margin-top:6px;width:100%;font:700 13px/1.25 var(--f-txt);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
 .og .ty{margin-top:1px;font:600 11px/1.2 var(--f-txt);color:var(--pks)}
 .og.sm .ic{border-radius:11px;box-shadow:2px 2px 0 #ffd6e2}
 .og.sm .inm{margin-top:5px;font-size:11px;line-height:1.22}
 .og.sm .ty{font-size:9.5px}
-.og.big .inm{font-size:15px}
-.og.big .ty{font-size:12px}
+.og.few .inm{font-size:15px}
+.og.few .ty{font-size:12px}
 .fo .foot{margin:26px 0 0;font:600 15px/1.55 var(--f-txt);color:var(--ink);text-wrap:balance}
+/* Màn thấp hoặc bộ nhiều món: JS gắn .tight (gọn chữ, khoảng cách; --ic = cỡ ô hình), vẫn chưa vừa thì .tiny */
+.fo.tight{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.fo.tight .lead{padding:0 26px;min-height:3em;font-size:15px;line-height:1.5}
+.fo.tight .ttl{margin:4px 0 0;font-size:32px}
+.fo.tight .sub{font-size:14px;line-height:1.35}
+.fo.tight .og{margin-top:9px;gap:7px var(--gx,8px)}
+.fo.tight .og .inm{margin-top:4px}
+.fo.tight .foot{margin-top:11px;font-size:14px;line-height:1.4}
+.fo.tight .foot b{font-size:20px}
+.fo.tiny .og .ty{display:none}
+@media (max-width:359px){.fo .lead{padding:0 26px;min-height:3em;font-size:15px;line-height:1.5}} /* chừa chỗ cho hai nút tròn ở góc */
 /* ---------- Frame cuối: Thiệp Hành Trình 2026 ---------- */
 .fc{padding:0;background:linear-gradient(#fff4f7,#ffe7ee);--cdb:96px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
 .fc button{font-family:var(--f-txt);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2305,7 +2352,8 @@ const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
 async function frame6(){Nav.at("frame6");
   const f6=$("#f6"),name=player.name,list=(player.firstSuits||[]).slice(0,10),ol=$("#suits6"),tw=$("#tw6"),hint=$("#hint6"),btn=$("#go6");
   const quiz=list.length>=3&&!FF.active(); // mở từ mục lục: không chơi lại quiz, hiện thẳng 10 bộ
-  f6.classList.remove("done");ol.style.transform=ol.style.transition="";
+  f6.classList.toggle("done",!quiz);f6.classList.toggle("flat",!quiz); // không có quiz: dùng luôn bố cục kết quả, bỏ chỗ của gợi ý + nút
+  ol.style.transform=ol.style.transition="";
   hint.textContent="";hint.style.opacity="";
   // 7 bộ gây nhiễu: lấy ngẫu nhiên trong kho tên bộ của game, bỏ các bộ nằm trong 10 bộ đầu tiên của người chơi
   // Bộ nhiễu chỉ lấy trong các bộ có icon (bộ đã phát hành ở VN) để thẻ nào cũng có hình, không lộ đáp án
@@ -2719,31 +2767,40 @@ async function frameOutfit(){Nav.at("frameOutfit");
   const [d,tm]=String(o.t||"").split(" "),h=+String(tm||"0").slice(0,2);
   const part=h<4?"Khuya":h<11?"Sáng":h<13?"Trưa":h<18?"Chiều":"Tối";
   const hero=n<=4?n:3,heroCols=n===4?2:Math.min(hero,3),rest=n-hero,restCols=rest<=4?4:[5,4].reduce((a,c)=>((rest%c||c)/c>(rest%a||a)/a?c:a));
-  const gh=$("#ogh"),gr=$("#ogr");gh.classList.toggle("big",n<=4);
-  fo.hidden=false;const W=gh.clientWidth||340; // đo sau khi hiện frame (bề ngang thật của lưới)
+  const gh=$("#ogh"),gr=$("#ogr");gh.classList.toggle("few",n<=4); // đừng đặt tên "big": trùng class thẻ Big Event
+  fo.classList.remove("tight","tiny"); // xem lại frame ở cỡ màn khác / người chơi khác: tính lại từ đầu
+  fo.hidden=false; // đo sau khi hiện frame
+  const cs=getComputedStyle(fo),px=k=>parseFloat(cs[k])||0,W=Math.min(340,fo.clientWidth-px("paddingLeft")-px("paddingRight"))||340;
   gh.style.setProperty("--w",Math.floor((W-12*(heroCols-1)-(heroCols===2?60:12))/heroCols)+"px");
   gr.style.setProperty("--w",Math.floor((W-8*(restCols-1))/restCols)+"px");
+  const card=i=>{const [id,nm,ty]=it[i],li=document.createElement("li");li.className="up";
+    li.innerHTML=`<div class="ic"><img alt="" decoding="async"></div><div class="inm"></div><div class="ty"></div>`;
+    li.querySelector("img").src=`assets/items/${encodeURIComponent(id)}.webp`;li.querySelector(".inm").textContent=nm;li.querySelector(".ty").textContent=ty;
+    (i<hero?gh:gr).append(li);return li};
+  const lead=$("#lead_o"),sub=$("#sub_o"),ft=$("#foot_o"),many=(+o.saves||1)>1;
+  const LEAD_END=" lưu bộ phối đầu\u00a0tiên\u00a0của\u00a0năm."; // khoảng trắng dính: xuống dòng thì cả cụm cùng xuống, không để chữ "năm." lẻ loi
+  const subT=`<b>${n}</b> món đồ, lưu vào ô phối số <b>${+o.slot||1}</b>`,footT=many?`Và đó mới là lần đầu tiên trong <b>0</b> lần<br>bạn phối và lưu đồ năm nay.`:`Và đó cũng là bộ phối duy nhất<br>bạn lưu lại trong năm nay.`;
+  // Màn thấp / nhiều món: dựng thử đủ nội dung rồi thu gọn dần tới khi vừa khung (màn trắng còn che nên người chơi không thấy)
+  {fo.style.setProperty("--ic","100%");it.forEach((_,i)=>card(i));sub.innerHTML=subT;ft.innerHTML=footT;lead.textContent=`${part} ${d}, lúc ${tm},\n${name}${LEAD_END}`;
+    const over=()=>{const c=getComputedStyle(fo);return ft.offsetTop+ft.offsetHeight-lead.offsetTop>fo.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)};
+    let k=100;const cut=min=>{while(over()&&k>min)fo.style.setProperty("--ic",(k-=6)+"%")}; // co ô hình từng nấc 6%
+    if(over()){fo.classList.add("tight");cut(52);if(over()){fo.classList.add("tiny");cut(40)}}
+    gh.innerHTML=gr.innerHTML=sub.innerHTML=ft.innerHTML=lead.textContent=""}
   Progress.set(stepOf("frameOutfit"),5200+180*n);clearWhite();
   await sleep(1000);
-  await typewrite($("#lead_o"),[{text:part+" "},{text:d,cls:"dt"},{text:`, lúc ${tm},\n`},{text:name,cls:"nm"},{text:" lưu bộ phối đầu tiên của năm."}],{scale:1.2});
+  await typewrite(lead,[{text:part+" "},{text:d,cls:"dt"},{text:`, lúc ${tm},\n`},{text:name,cls:"nm"},{text:LEAD_END}],{scale:1.2});
   await sleep(400);
   $("#ttl_o").classList.add("on");
   await sleep(500);
-  $("#sub_o").innerHTML=`<b>${n}</b> món đồ, lưu vào ô phối số <b>${+o.slot||1}</b>`;$("#sub_o").classList.add("on");
+  sub.innerHTML=subT;sub.classList.add("on");
   await sleep(500);
   for(let i=0;i<n;i++){
-    const [id,nm,ty]=it[i],li=document.createElement("li");li.className="up";
-    li.innerHTML=`<div class="ic"><img alt="" decoding="async"></div><div class="inm"></div><div class="ty"></div>`;
-    li.querySelector("img").src=`assets/items/${encodeURIComponent(id)}.webp`;li.querySelector(".inm").textContent=nm;li.querySelector(".ty").textContent=ty;
-    (i<hero?gh:gr).append(li);void li.offsetWidth;li.classList.add("on");
+    const li=card(i);void li.offsetWidth;li.classList.add("on");
     await sleep(i<hero?260:120);
   }
   await sleep(700);
-  const ft=$("#foot_o");
-  if((+o.saves||1)>1){
-    ft.innerHTML=`Và đó mới là lần đầu tiên trong <b>0</b> lần<br>bạn phối và lưu đồ năm nay.`;ft.classList.add("on");
-    await countUp(ft.querySelector("b"),+o.saves,1200,fmtN);
-  }else{ft.innerHTML=`Và đó cũng là bộ phối duy nhất<br>bạn lưu lại trong năm nay.`;ft.classList.add("on");await sleep(1200)}
+  ft.innerHTML=footT;ft.classList.add("on");
+  if(many)await countUp(ft.querySelector("b"),+o.saves,1200,fmtN);else await sleep(1200);
   await sleep(800);
   if(!await hold(hasNext("frameOutfit")))return;
   await toWhite();fo.hidden=true;goNext("frameOutfit");
