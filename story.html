@@ -740,11 +740,11 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   background:var(--veil),var(--bgi) center/cover no-repeat,var(--paper)}
 .f3{--bgi:url(assets/bg/f3-meadow.webp);--veil:linear-gradient(#0000,#0000)} /* art gốc giữ nguyên màu, không phủ sáng (lớp phủ trắng làm nền bị bệch) */
 /* Frame 4: mỗi khung giờ một cảnh do team cung cấp (nguồn: design-src/BG khung giờ), giữ nguyên màu, không phủ sáng.
-   --bgp = góc ảnh giữ lại khi màn hẹp hơn ảnh. Đổi cảnh = thay file assets/bg/khung-gio/<slot>.webp */
+   --bgp = góc ảnh giữ lại khi màn hẹp hơn ảnh. Đổi cảnh = thay file assets/bg/khung-gio/<slot>.webp rồi tăng ?v= để máy người chơi không dùng ảnh cũ */
 .f4{--veil:linear-gradient(#0000,#0000);background-position:0 0,var(--bgp,50% 50%),0 0}
 .f4[data-slot=sang-som]{--bgi:url(assets/bg/khung-gio/sang-som.webp);--bgp:45% 50%}
-.f4[data-slot=sang]{--bgi:url(assets/bg/khung-gio/sang.webp)}
-.f4[data-slot=trua]{--bgi:url(assets/bg/khung-gio/trua.webp);--bgp:65% 50%}
+.f4[data-slot=sang]{--bgi:url(assets/bg/khung-gio/sang.webp?v=2);--bgp:55% 50%}
+.f4[data-slot=trua]{--bgi:url(assets/bg/khung-gio/trua.webp?v=2);--bgp:50% 50%}
 .f4[data-slot=chieu]{--bgi:url(assets/bg/khung-gio/chieu.webp);--bgp:60% 50%}
 .f4[data-slot=toi]{--bgi:url(assets/bg/khung-gio/toi.webp);--bgp:52% 50%}
 .f4[data-slot=khuya]{--bgi:url(assets/bg/khung-gio/khuya.webp);--bgp:35% 50%}
@@ -2157,7 +2157,7 @@ function countUp(el,n,ms=1800,fmt=String){
 async function frame3(){Nav.at("frame3");
   const f3=$("#f3"),name=player.name,days=+player.days||0;
   f3.hidden=false;Progress.set(3,20000);clearWhite();loadSuitPool(); // tải sẵn kho tên bộ cho quiz frame 6
-  {const o=SLOTS[player.slot];if(o){new Image().src=`assets/bg/khung-gio/${player.slot}.webp`;new Image().src=`assets/npc/f4-${o.npc}.webp`}} // tải sẵn cảnh nền frame 4
+  {const o=SLOTS[player.slot];if(o){new Image().src=slotBg(player.slot);new Image().src=`assets/npc/f4-${o.npc}.webp`}} // tải sẵn cảnh nền frame 4
   Music.next(); // đổi sang nhạc 2 ngay khi vào đoạn dẫn
   await sleep(1200);
 
@@ -2212,14 +2212,16 @@ const SLOTS={
   "khuya":   {name:"Khuya",   hours:"22h – 05h",npc:"lunar",who:"Lunar",line:"Khuya vậy vẫn còn thức, tính phối đồ đến khi nước đá tan hay đang chờ mình tới thăm vậy?"}
 };
 
+// Chọn cảnh nền frame 4 theo khung giờ (CSS .f4[data-slot=…]) và trả về đường dẫn ảnh để tải trước
+const slotBg=k=>{const f=$("#f4");f.dataset.slot=k;return (getComputedStyle(f).getPropertyValue("--bgi").match(/url\(["']?([^"')]+)/)||["",""])[1]};
+
 // Frame 4: đoạn dẫn → khung giờ hay online nhất → NPC theo khung giờ
 async function frame4(){Nav.at("frame4");
   const f4=$("#f4"),name=player.name,s=SLOTS[player.slot];
   const npc=$("#npc4");if(s){npcImg(npc,s.npc,s.who,`assets/npc/f4-${s.npc}.webp`)}
   // Chưa có dữ liệu khung giờ: bỏ qua frame này
   if(!s){f4.hidden=true;return goNext("frame4")}
-  f4.dataset.slot=player.slot; // chọn cảnh nền theo khung giờ (CSS .f4[data-slot=…])
-  {const g=Gen;await preloadImgs([`assets/bg/khung-gio/${player.slot}.webp`]);if(g!==Gen)return} // có nền rồi mới mở cảnh (chờ tối đa 2,5 giây)
+  {const g=Gen;await preloadImgs([slotBg(player.slot)]);if(g!==Gen)return} // có nền rồi mới mở cảnh (chờ tối đa 2,5 giây)
   f4.hidden=false;Progress.set(stepOf("frame4"),16000);clearWhite();
   await sleep(1000);
 
