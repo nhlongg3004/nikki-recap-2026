@@ -1581,12 +1581,12 @@ const Music={
   }
 };
 
-// Nhạc nền frame 1 (bghome3.mp3): bản gốc design-src/bghome3_original.mp3 (2:58, 7 MB). Bỏ 2.9s im lặng đầu bài, giữ tới 175.7s (bài kết tự nhiên ở đó,
-// phần sau im lặng), nén 96kbps ~2 MB. Phát hết bài → nghỉ GAP giây → phát lại từ đầu.
+// Nhạc nền frame 1 (bgm4.mp3): file gốc bgm4.m4a là 1 đoạn 80,18s lặp y hệt 3 lần và thu rất nhỏ (-35 LUFS) → cắt đúng 1 vòng, tăng 20 dB (-15 LUFS).
+// Phát hết vòng → nghỉ GAP giây (đúng nhịp nghỉ giữa 2 vòng trong bản gốc) → phát lại từ đầu.
 // Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm đầu tiên → tải sẵn, chạm vào trang là nhạc lên; bấm Bắt đầu thì nhỏ dần rồi tắt.
 const HomeMusic={
-  src:"assets/audio/bghome3.mp3",VOL:.45, // .45 ≈ cùng độ lớn với nhạc nền sau clip (bài này to hơn bgm.mp3 ~3dB; bgm.mp3 ở mức .6)
-  GAP:1.2,ctx:null,gain:null,node:null,buf:null,want:false,
+  src:"assets/audio/bgm4.mp3",VOL:.8, // .8 ≈ cùng độ lớn với bài trang chủ trước đây (bghome3 ở mức .45) và nhạc nền sau clip
+  GAP:.7,ctx:null,gain:null,node:null,buf:null,want:false,
   init(){
     if(this.ctx)return;
     try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();this.gain=this.ctx.createGain();this.gain.gain.value=0;this.gain.connect(Bgm.master(this.ctx))}catch(e){return}
