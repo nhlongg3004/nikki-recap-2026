@@ -259,14 +259,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f3.out{opacity:0;transition:opacity 1.2s var(--ease)}
 
 /* ---------- Frame 4: đoạn dẫn + khung giờ hay online ---------- */
-.f4{background:var(--paper);justify-content:center;transition:background-color 1.8s var(--ease)}
-/* Nền nhạt dần theo khung giờ (chỉ đổi màu, không hiệu ứng) */
-.f4[data-slot=sang-som]{--tint:#fdf1ec}
-.f4[data-slot=sang]{--tint:#fff8e8}
-.f4[data-slot=trua]{--tint:#fffbea}
-.f4[data-slot=chieu]{--tint:#fff0e4}
-.f4[data-slot=toi]{--tint:#f6eef8}
-.f4[data-slot=khuya]{--tint:#eef0f8}
+.f4{background:var(--paper);justify-content:center}
 .intro4{transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .intro4.out{opacity:0;transform:translateY(-6px)}
 /* Đoạn dẫn mở đầu frame 3: nằm giữa màn hình, chữ chạy xong thì mờ đi rồi mới tới phần số ngày */
@@ -598,6 +591,10 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .dvl small{font-size:10px;color:#b98f99}
 .dvl .cur button{background:#e64a72;color:#fff}.dvl .cur i{background:#fff}.dvl .cur small{color:#ffe1ea}
 .dvl .dvx span{opacity:.55}
+/* 6 nút buổi dưới dòng "Khung giờ online": thử từng cảnh nền + NPC, nút có dấu • là buổi thật của ID */
+.dvsl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 0 6px 28px}
+.dvl .dvsl button{justify-content:center;padding:5px 2px;font-size:11px;line-height:1.2;background:#fdeef3;color:#c7375c}
+.dvl .dvsl button:hover{background:#fbdbe6}.dvl .dvsl button.on{background:#7a5cc7;color:#fff}
 .dvn{display:flex;gap:6px;margin-top:8px}.dvn button{flex:1;padding:0}.dvn [data-a=again]{flex:none;width:34px;background:#fdeef3;color:#c7375c}
 .dvs{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .dvs select{height:28px;border:1px solid #f3cfda;border-radius:8px;background:#fff;padding:0 6px}
@@ -720,8 +717,17 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nền từng frame: ảnh nền sạch tách từ design-src (bỏ nhân vật + chữ Trung), phủ lớp sáng mờ ở giữa cho chữ dễ đọc */
 .f3,.f4,.f5,.f6,.f7,.fg,.f9,.fh,.fo,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
   background:var(--veil),var(--bgi) center/cover no-repeat,var(--paper)}
-.f3{--bgi:url(assets/bg/f3-meadow2.webp);--veil:radial-gradient(ellipse 88% 44% at 50% 38%,#fffaf773,#fffaf72e 60%,#fffaf700)} /* ảnh đã chỉnh màu đậm lại (bản cũ trắng bệch); chỉ phủ sáng nhẹ sau chữ */
-.f4{--bgi:url(assets/bg/f4-street.webp)}
+.f3{--bgi:url(assets/bg/f3-meadow.webp);--veil:linear-gradient(#0000,#0000)} /* art gốc giữ nguyên màu, không phủ sáng (lớp phủ trắng làm nền bị bệch) */
+/* Frame 4: mỗi khung giờ một cảnh gốc của game, chỉ cắt khung, giữ nguyên màu (không phủ sáng, không ám màu). Đổi cảnh = thay file f4-<slot>.webp */
+.f4{--bgi:url(assets/bg/f4-street.webp);--veil:linear-gradient(#0000,#0000)}
+.f4[data-slot=sang-som]{--bgi:url(assets/bg/f4-sang-som.webp)}
+.f4[data-slot=sang]{--bgi:url(assets/bg/f4-sang.webp)}
+.f4[data-slot=trua]{--bgi:url(assets/bg/f4-trua.webp)}
+.f4[data-slot=chieu]{--bgi:url(assets/bg/f4-chieu.webp)}
+.f4[data-slot=toi]{--bgi:url(assets/bg/f4-toi.webp)}
+.f4[data-slot=khuya]{--bgi:url(assets/bg/f4-khuya.webp)}
+.f4 .f4head{text-shadow:0 0 5px #fffaf7,0 0 10px #fffaf7,0 0 16px #fffaf7}
+.f4:is([data-slot=toi],[data-slot=khuya]) .f4head{color:#fff;text-shadow:0 1px 2px #1a1238,0 0 10px #1a1238cc}
 .f5{--bgi:url(assets/bg/f5-garden.webp)}
 .f6{--bgi:url(assets/bg/f6-roses.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7e6,#fffaf7a6 62%,#fffaf747)}
 .f7{--bgi:url(assets/bg/f7-water.webp)}
@@ -771,8 +777,6 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 @media (prefers-reduced-motion:reduce){.bus.on{animation:none}.busb,.bus img{animation:none!important}}
 /* Cánh hoa rơi phía sau nội dung (z-index -1 trong frame) */
 .ffx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.f4{isolation:isolate}
-.f4::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--tint,transparent);mix-blend-mode:multiply;opacity:.55;transition:background-color 1.8s var(--ease)}
 /* Chữ số lớn */
 .bigdate,.days,.slot4 b,.w5big,.w5suit b,.sum7 b,.sum8 b,.twg .x{color:var(--pk);font-weight:400;text-shadow:var(--ring-md),0 8px 16px #c2416a33}
 .bigdate{text-shadow:var(--ring-lg),0 8px 18px #c2416a40}
@@ -1980,6 +1984,7 @@ function countUp(el,n,ms=1800,fmt=String){
 async function frame3(){Nav.at("frame3");
   const f3=$("#f3"),name=player.name,days=+player.days||0;
   f3.hidden=false;Progress.set(3,20000);clearWhite();loadSuitPool(); // tải sẵn kho tên bộ cho quiz frame 6
+  if(SLOTS[player.slot])new Image().src=`assets/bg/f4-${player.slot}.webp`; // tải sẵn cảnh nền frame 4
   Music.next(); // đổi sang nhạc 2 ngay khi vào đoạn dẫn
   await sleep(1200);
 
@@ -2040,11 +2045,11 @@ async function frame4(){Nav.at("frame4");
   const npc=$("#npc4");if(s){npcImg(npc,s.npc,s.who)}
   // Chưa có dữ liệu khung giờ: bỏ qua frame này
   if(!s){f4.hidden=true;return goNext("frame4")}
+  f4.dataset.slot=player.slot; // chọn cảnh nền theo khung giờ (CSS .f4[data-slot=…])
   f4.hidden=false;Progress.set(stepOf("frame4"),16000);clearWhite();
   await sleep(1000);
 
-  // 2. Nền chuyển nhẹ sang tông của khung giờ; tiêu đề rồi tên khung giờ hiện ra
-  f4.dataset.slot=player.slot;
+  // 2. Tiêu đề rồi tên khung giờ hiện ra
   $("#f4head").textContent=`Khung giờ ${name} thường online nhất là:`;
   $("#slot4n").textContent=s.name;$("#slot4h").textContent=s.hours;
   $("#f4head").classList.add("on");
@@ -2965,7 +2970,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&Share.sheet.classList.contai
 
 // ---------- Chế độ dev: story.html?dev=1 (tuỳ chọn &roleid=<ID> &f=<tên frame> &speed=<1|2|4|10>) ----------
 // Bảng bên phải màn hình: tải ID bất kỳ, xem danh sách mọi frame (frame người này không có dữ liệu vẫn bấm vào xem được),
-// nhảy thẳng tới frame, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
+// nhảy thẳng tới frame, 6 nút buổi để thử frame 4, ‹ Trước / Sau ›, chạy lại frame, chỉnh tốc độ. Phím tắt: ← → chuyển frame, 1–9 và 0 chọn frame, D thu gọn bảng.
 if(q.has("dev")){
   const DEV=[["frameHome","Trang chủ (nhập ID)"],["frame2","Ngày đầu tiên"],["frame3","Đoạn dẫn + Số ngày ghé"],["frame4","Khung giờ online"],["frame6","10 trang phục đầu tiên"],["frameOutfit","Bộ phối mở màn"],
     ["frame7","Big Event"],["frameGu","Gu trang phục"],["frame5","Tủ đồ 2026"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
@@ -2982,10 +2987,16 @@ if(q.has("dev")){
   const inp=box.querySelector("input"),list=box.querySelector(".dvl"),info=box.querySelector(".dvp"),sel=box.querySelector("select");
   let render=()=>{
     list.innerHTML="";
+    if(player&&!("slot0" in player))player.slot0=player.slot; // nhớ buổi thật của ID trước khi thử buổi khác
     DEV.forEach(([n,label],i)=>{const li=document.createElement("li"),ok=!player||has(n);
       li.className=(Nav.cur===n?"cur ":"")+(ok?"":"dvx");
       li.innerHTML=`<button type="button"><i>${i+1}</i><span></span>${ok?"":"<small>không có dữ liệu</small>"}</button>`;
-      li.querySelector("span").textContent=label;li.querySelector("button").onclick=()=>open(n);list.append(li)});
+      li.querySelector("span").textContent=label;li.querySelector("button").onclick=()=>open(n);list.append(li);
+      if(n==="frame4"){const d=document.createElement("div");d.className="dvsl"; // 6 buổi: đổi tạm player.slot rồi mở frame 4 (tải lại ID là về buổi thật)
+        Object.entries(SLOTS).forEach(([k,s])=>{const b=document.createElement("button"),real=!!player&&k===player.slot0;
+          b.type="button";b.textContent=s.name+(real?" •":"");b.title=s.hours+(real?" · buổi thật của ID này":"");b.classList.toggle("on",!!player&&k===player.slot);
+          b.onclick=async()=>{if(!player&&!await load(inp.value))return;player.slot=k;open("frame4")};d.append(b)});
+        li.append(d)}});
     info.textContent=player?`${player.name} · ${Nav.order().length}/${DEV.length} frame`:"chưa tải ID";
   };
   const load=async id=>{
