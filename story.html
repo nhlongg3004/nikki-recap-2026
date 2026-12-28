@@ -218,6 +218,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .bub2{position:absolute;left:18px;right:46%;bottom:31%;background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 4px 18px;padding:12px 14px;
   font:600 14.5px/1.6 var(--f-txt);color:var(--ink);box-shadow:0 8px 22px #c7375c1f;opacity:0;transform:translateY(10px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
 .bub2.on{opacity:1;transform:none}
+@media (max-height:660px){.bub2{bottom:calc(84px + env(safe-area-inset-bottom))}} /* màn thấp: hạ khung thoại xuống sát trên nút, không che ngày tạo */
 .bub2 .who{display:block;font:800 13px/1 var(--f-ttl);color:var(--c4);margin-bottom:6px}
 
 /* ---------- Frame 3: số ngày ghé Lục Địa Ảo Ảnh trong năm ---------- */
@@ -1853,7 +1854,7 @@ async function frame2(){Nav.at("frame2");
   tw.classList.add("out");
   await sleep(450);
   tw.hidden=true;
-  head.textContent="";head.hidden=true; // script mới: chỉ còn ngày tạo (số lớn), không có dòng tiêu đề
+  head.textContent=`Ngày đầu ${name} đến với Lục Địa Ảo Ảnh là:`;
   // ngày: từng ký tự lăn vào lần lượt (giữ nguyên chữ để chia sẻ/đọc màn hình)
   big.innerHTML=[...day].map((c,i)=>`<span class="dg${c==="/"?" sl":""}" style="animation-delay:${.15+i*.06}s">${c.replace(/[<>&]/g,"")}</span>`).join("");big.setAttribute("aria-label",day);
   const ago=sinceText(day);
