@@ -16,3 +16,6 @@ NSTT_Recap2026_kich_ban_thoai.xlsx
 .claude/
 ~$*
 /design-src/
+
+# Ảnh NPC gốc trong game (237MB, nội bộ): chỉ đưa bản đã cắt trong assets/npc/ lên repo
+/assets/npc/NPC/
