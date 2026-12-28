@@ -243,13 +243,18 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 #f3 .hrs3,#f3 .top3{transition:opacity .9s var(--ease),transform .9s var(--ease)}
 #f3 .npc3,#f3 .bub3{transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .hrs3 .tl{margin-right:.04em}
-.npc3{position:absolute;left:14px;bottom:calc(40px + env(safe-area-inset-bottom));width:150px;opacity:0;transform:translateY(16px);
+.npc3{position:absolute;left:4px;bottom:calc(64px + env(safe-area-inset-bottom));width:190px;opacity:0;transform:translateY(16px);
   filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
   transition:opacity 1.4s var(--ease),transform 1.8s var(--soft-out)}
 .npc3.on{opacity:1;transform:none}
-.bub3{position:absolute;left:150px;right:22px;bottom:calc(150px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 18px 4px;
+.bub3{position:absolute;left:180px;right:20px;bottom:calc(150px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid var(--c1);border-radius:18px 18px 18px 4px;
   padding:12px 14px;font:600 14.5px/1.6 var(--f-txt);color:var(--ink);box-shadow:0 8px 22px #c7375c1f;opacity:0;transform:translateY(10px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
 .bub3.on{opacity:1;transform:none}
+/* màn thấp: kéo số liệu lên, thu nhỏ Mumu và hạ khung thoại để không đè lên nhãn hạng */
+@media (max-height:740px){.f3{padding-top:calc(13*var(--vh) + env(safe-area-inset-top))}
+  .npc3{width:160px;bottom:calc(60px + env(safe-area-inset-bottom))}.bub3{left:154px;bottom:calc(104px + env(safe-area-inset-bottom))}}
+@media (max-height:600px){.f3{padding-top:calc(58px + env(safe-area-inset-top))}
+  .npc3{width:118px}.bub3{left:120px;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));padding:9px 12px}}
 .bub3 .who{display:block;font:800 13px/1 var(--f-ttl);color:var(--c4);margin-bottom:6px}
 .f3.out{opacity:0;transition:opacity 1.2s var(--ease)}
 
@@ -715,7 +720,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Nền từng frame: ảnh nền sạch tách từ design-src (bỏ nhân vật + chữ Trung), phủ lớp sáng mờ ở giữa cho chữ dễ đọc */
 .f3,.f4,.f5,.f6,.f7,.fg,.f9,.fh,.fo,.f10,.f8,.fe{isolation:isolate;--veil:radial-gradient(ellipse 95% 62% at 50% 46%,#fffaf7d9,#fffaf78c 62%,#fffaf72e);
   background:var(--veil),var(--bgi) center/cover no-repeat,var(--paper)}
-.f3{--bgi:url(assets/bg/f3-meadow.webp)}
+.f3{--bgi:url(assets/bg/f3-meadow.webp);--veil:radial-gradient(ellipse 90% 56% at 50% 40%,#fffaf780,#fffaf733 60%,#fffaf700)} /* nền vốn đã nhạt → chỉ phủ sáng nhẹ sau chữ */
 .f4{--bgi:url(assets/bg/f4-street.webp)}
 .f5{--bgi:url(assets/bg/f5-garden.webp)}
 .f6{--bgi:url(assets/bg/f6-roses.webp);--veil:radial-gradient(ellipse 95% 66% at 50% 46%,#fffaf7e6,#fffaf7a6 62%,#fffaf747)}
@@ -989,7 +994,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
     <div class="days" id="days"><b id="daysN">0</b><span>ngày</span></div>
     <p class="hrs3" id="hrs3" hidden>với <b><span class="tl">~</span><span id="hrsN">0</span></b> giờ chơi</p>
     <div class="top3" id="top3"></div>
-    <img class="npc3" id="npc3" src="assets/npc/mumu.png" alt="Mumu">
+    <img class="npc3" id="npc3" src="assets/npc/mumu2.webp" alt="Mumu">
     <div class="bub3" id="bub3" aria-live="polite"><span class="who">Mumu</span><span id="bub3t"></span></div>
   </section>
 
@@ -2724,7 +2729,7 @@ function cardOf(key){
   switch(key){
     case "f2":return {kick:"Ngày đầu tiên",head:`Ngày đầu ${nm} đến với Lục Địa Ảo Ảnh là`,big:p.first||"",bigMax:170,npc:"assets/npc/bobo-full.png"};
     case "f3":{const r=rankText(p.drank,p.dtotal);
-      return {kick:"Năm 2026",head:`${nm} đã ghé Lục Địa Ảo Ảnh`,big:fmtN(+p.days||0),unit:"ngày",subs:+p.hours>0?[`với ~${fmtN(+p.hours)} giờ chơi`]:[],pill:r&&`${r} người chăm chỉ nhất`,npc:"assets/npc/mumu.png"}}
+      return {kick:"Năm 2026",head:`${nm} đã ghé Lục Địa Ảo Ảnh`,big:fmtN(+p.days||0),unit:"ngày",subs:+p.hours>0?[`với ~${fmtN(+p.hours)} giờ chơi`]:[],pill:r&&`${r} người chăm chỉ nhất`,npc:"assets/npc/mumu2.webp"}}
     case "f4":{const s=SLOTS[p.slot]||{};
       return {kick:"Khung giờ vàng",head:`Khung giờ ${nm} thường online nhất là`,big:s.name,unit:s.hours,npc:s.npc&&`assets/npc/${s.npc}.png`}}
     case "f5":{const r=rankText(p.wrank,p.wtotal);
