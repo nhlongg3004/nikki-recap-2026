@@ -1087,15 +1087,22 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .cdtp [data-p=cv],.cdtp [data-p=nk]{--w:calc(var(--c)/2 - 13px)}
   .cdtp [data-p=gt]{--w:26px;gap:11px;padding:5px 8px}.cdtp [data-p=gt] b{margin:0;font-size:16px}.cdtp [data-p=gt] small{margin-top:0;font-size:12px}
 }
-/* Thẻ Cư Dân: dãy 7 vương quốc, vùng chạm trong suốt trên thẻ */
-.cdkd{flex:none;padding:10px 12px 6px;text-align:center}
-.cdkd p{margin:0 0 9px;font:400 17px/1.2 var(--f-txt);color:var(--ink)}
-.cdkd>div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 8px}
-.cdkd button{position:relative;padding:3px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1.5px #ffd6e2;transition:transform .12s}
+/* Thẻ Cư Dân: 7 vương quốc (icon trong game + tên), vùng chạm trong suốt trên thẻ */
+.cdkd{flex:none;padding:12px 8px 6px;text-align:center}
+.cdkd p{margin:0 0 11px;font:400 17px/1.2 var(--f-txt);color:var(--ink)}
+.cdkd>div{display:flex;flex-wrap:wrap;justify-content:center;gap:11px 0}
+.cdkd button{position:relative;flex:0 0 25%;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:400 14px/1.2 var(--f-txt);transition:transform .12s}
 .cdkd button:active{transform:scale(.95)}
-.cdkd button img{width:calc(25*var(--vw) - 19px);max-width:88px;height:auto}
-.cdkd [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--pk2)}
-.cdkd [aria-pressed=true]::after{content:"✓";position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pk2);color:#fff;font:700 12px/1 Quicksand,sans-serif;box-shadow:0 0 0 2px #fff}
+.cdkd button img{display:block;width:clamp(42px,calc(13*var(--vw)),54px);height:auto;margin:0 auto 5px;padding:2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #ffd6e2}
+.cdkd button i{display:block;font-style:normal}
+.cdkd [aria-pressed=true]{color:var(--pk2)}
+.cdkd [aria-pressed=true] img{box-shadow:0 0 0 2.5px var(--pk2)}
+.cdkd [aria-pressed=true]::after{content:"✓";position:absolute;left:calc(50% + 11px);top:-5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pk2);color:#fff;font:700 12px/1 Quicksand,sans-serif;box-shadow:0 0 0 2px #fff}
+@media (max-height:619px) and (max-width:519px),(max-height:509px){ /* màn thấp: 7 icon xếp 1 hàng, tên gọn 1 dòng */
+  .cdkd{padding:8px 5px 4px}.cdkd p{margin-bottom:8px;font-size:15px}
+  .cdkd>div{flex-wrap:nowrap}.cdkd button{flex:1 1 0;font-size:clamp(11px,calc(3.05*var(--vw)),13px)}.cdkd button i{display:none}
+  .cdkd button img{width:min(calc(100% - 5px),46px);margin-bottom:4px}
+}
 .cdkd.call button{animation:cdcall .5s ease-in-out}
 @keyframes cdcall{30%{transform:translateY(-6px)}60%{transform:translateY(2px)}}
 .cdhot{position:absolute;left:0;top:0;padding:0;border:0;background:none}
@@ -1119,7 +1126,8 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .cdfit svg{width:16px;height:16px}
 .cdhint{position:absolute;left:50%;bottom:12px;width:max-content;max-width:calc(100% - 32px);margin:0;padding:9px 16px;border-radius:18px;background:#5a2c47e6;color:#fff;font:400 15px/1.4 var(--f-txt);text-align:center;text-wrap:balance;
   opacity:0;transform:translate(-50%,8px);transition:opacity .3s,transform .3s;pointer-events:none}
-.cdhint.on{opacity:1;transform:translate(-50%,0)}
+.fc.cu .cdhint{top:10px;bottom:auto;transform:translate(-50%,-8px)} /* mẫu Thẻ Cư Dân: nhắc ở phía trên để không che 7 vương quốc */
+.fc .cdhint.on{opacity:1;transform:translate(-50%,0)}
 /* Thanh công cụ */
 .cdb{position:absolute;left:0;right:0;bottom:0;height:calc(var(--cdb) + var(--sab));padding:9px 10px calc(9px + var(--sab));background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -2px 0 #ffd6e2,0 -8px 22px #c7375c17}
 .cdm{display:flex;align-items:center;height:100%}
@@ -3222,8 +3230,8 @@ const Card=(()=>{
     c.strokeStyle=ROSE;c.lineWidth=3.8;c.lineJoin="round";rr(c,-17,-37,34,26,7);c.stroke();c.beginPath();c.moveTo(-8,-37);c.lineTo(-5,-42);c.lineTo(5,-42);c.lineTo(8,-37);c.stroke();c.beginPath();c.arc(0,-24,6.5,0,7);c.stroke()};
 
   // ----- Mẫu cu và cv: phần dùng chung -----
-  // Màu theo vương quốc [màu chính, màu chữ], lấy theo màu logo vương quốc trong game. 0 = chưa chọn
-  const KDC={0:["#f5b3c5","#a43a60"],11:["#e0858f","#8e2c3e"],12:["#d09aba","#7c3a67"],13:["#83b5aa","#275b53"],14:["#a4c083","#456526"],15:["#92a5ba","#374d66"],16:["#b4998c","#67483a"],17:["#70bfca","#17636f"]};
+  // Màu theo vương quốc [màu chính, màu chữ], lấy theo màu icon vương quốc trong assets/kingdom. 0 = chưa chọn
+  const KDC={0:["#f5b3c5","#a43a60"],11:["#a9c17c","#456526"],12:["#f59aa8","#a23a55"],13:["#8db2c9","#2c5872"],14:["#cb7f86","#832f3a"],15:["#9ca886","#47543a"],16:["#efb17a","#85501c"],17:["#6a9bc3","#234f78"]};
   const mix=(a,b,t)=>{const h=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)),x=h(a),y=h(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
   // ảnh có sẵn (logo game, logo vương quốc): chưa tải xong thì bỏ qua, tải xong tự vẽ lại
   const LOGO="assets/logo-card.png",KICON=k=>`assets/kingdom/${GLOGO[k]}.png`,art=src=>{const o=raw(src);if(!o.im&&!o.w){o.w=1;o.p.then(()=>{base=null;need()})}return o.im};
@@ -3599,7 +3607,7 @@ const Card=(()=>{
     if(!here())return;const m=meas(v);if(i&&item(i.id)){commit(upd(st,i.id,m));need()}else add({t:"t",...m},z)}});
 
   // ---------- Thẻ Cư Dân: dãy 7 vương quốc dưới thẻ, chạm logo nào thẻ đổi màu theo vương quốc đó ----------
-  const kdBar=()=>{const l=$("#cdkl");l.innerHTML=KINGDOMS.map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${glogo(k)}</button>`).join("");
+  const kdBar=()=>{const l=$("#cdkl");l.innerHTML=KINGDOMS.map(k=>`<button type="button" data-k="${k}" aria-label="${GENRE[k]}" aria-pressed="false"><img src="${KICON(k)}" alt="" width="164" height="164" draggable="false">${GENRE[k].replace(/^(Liên Bang|Vương Quốc|Đảo) /,"<i>$1</i>")}</button>`).join("");
     l.onclick=e=>{const b=e.target.closest("button"),k=b&&+b.dataset.k;if(k&&k!==st.kd){commit({...st,kd:k});tip()}}};
   const callKd=()=>{const l=$("#cdkd");l.classList.remove("call");void l.offsetWidth;l.classList.add("call");tip("Chạm vào một vương quốc bên dưới thẻ để chọn nơi ở nha~")};
 
