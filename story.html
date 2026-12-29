@@ -1081,6 +1081,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .cdtp{--c:min(calc(100*var(--vw) - 58px),calc((100*var(--vh) - var(--sat) - var(--sab) - 346px)*.7566));flex:1;min-height:0;padding-top:10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(10px,calc(1.9*var(--vh)),18px) 12px;width:100%}
 .cdtp button{display:flex;flex-direction:column;align-items:center;padding:9px 9px 10px;border:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 0 0 2px #ffc2d4,0 4px 0 2px #ffd6e2;transition:transform .12s}
 .cdtp button:active{transform:translateY(2px) scale(.985)}
+.cdtp .wait{animation:busTw .6s ease-in-out infinite alternate} /* mẫu vừa chạm đang đọc lại bản nháp */
 .cdtp canvas{display:block;width:var(--w);aspect-ratio:var(--r);border-radius:8px;box-shadow:0 0 0 1px #f6d3dd}
 .cdtp b{margin-top:8px;font:400 clamp(13px,calc(var(--w)/6.9),18px)/1.25 var(--f-txt);color:var(--pk2);white-space:nowrap}
 .cdtp small{max-width:var(--w);margin-top:2px;font:400 13px/1.3 var(--f-txt);color:var(--soft);text-align:center;text-wrap:balance}
@@ -1430,7 +1431,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   <section class="frame fc pk" id="fc" hidden>
     <div class="cdpk" id="cdpk">
       <h2>Thiệp Hành Trình 2026</h2>
-      <p>Chọn một mẫu rồi làm theo ý bạn nha~</p>
+      <p aria-live="polite">Chọn một mẫu rồi làm theo ý bạn nha~</p>
       <div class="cdtp">
         <button type="button" data-p="cu"><canvas aria-hidden="true"></canvas><b>Thẻ Cư Dân</b><small>Chọn vương quốc, thêm ảnh và viết tiểu sử</small></button>
         <button type="button" data-p="cv"><canvas aria-hidden="true"></canvas><b>Hồ Sơ Xin Việc</b><small>Khoe thành tựu, viết và vẽ tùy thích</small></button>
@@ -3140,7 +3141,7 @@ function cardFeats(){
 }
 
 const Card=(()=>{
-  const DEG=Math.PI/180,INKK=1.5,MAX=40,MAXP=8; // INKK: độ nét lớp mực; MAX: số hình và chữ tối đa trên thiệp; MAXP: số ảnh dán tự do tối đa
+  const DEG=Math.PI/180,INKK=1.5,MAX=40,MAXP=20; // INKK: độ nét lớp mực; MAX: số sticker, thành tựu và chữ tối đa trên thiệp; MAXP: số ảnh dán tự do tối đa (tính riêng)
   const DARK="#4a1f38",LINE="#5a2c47",ROSE="#d94f82",SHD="#e8c8d5";
   const FT='"1FTV Naserra",Quicksand,sans-serif',FB='"DFVN Tan Harmoni","Baloo 2",serif',FN='"Nikki So",'+FB,FH='"Grape Nuts",Quicksand,sans-serif',FQ='Quicksand,sans-serif',FE='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   const FONTS={a:[400,FT],b:[400,FB],c:[400,FH],d:[700,FQ]},fnt=(k,px)=>`${FONTS[k][0]} ${px}px ${FONTS[k][1]}`;
@@ -3368,9 +3369,11 @@ const Card=(()=>{
   // Mỗi mẫu giữ riêng nội dung + lịch sử hoàn tác; swap(t): cất mẫu đang mở, lấy mẫu t ra
   const S={},swap=t=>{S[T]={st,U,V};use(t);({st,U,V}=S[t])},withT=(t,f)=>{const a=T;swap(t);try{f()}finally{swap(a)}};
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),r1=v=>Math.round(v*10)/10,item=id=>st.it.find(i=>i.id===id),at3=(l,n,v)=>l.map((x,i)=>i===n?v:x);
-  const commit=(next,from=st)=>{U.push(from);if(U.length>60)U.shift();V.length=0;st=next;after()};
+  const commit=(next,from=st)=>{U.push(from);if(U.length>60)U.shift();V.length=0;st=next;lean();after()};
+  // Ảnh nặng máy nên lịch sử hoàn tác chỉ giữ tới 30 ảnh dán khác nhau, vượt thì bỏ dần các bước cũ nhất
+  const lean=()=>{while(U.length>1){const l=new Set();[...U,st].forEach(x=>x.it.forEach(i=>i.t==="p"&&l.add(i.n)));if(l.size<=MAXP+10)return;U.shift()}};
   const after=()=>{INKS.forEach((_,k)=>{if(!st.it.includes(k)&&!st.ink.includes(k))INKS.delete(k)});base=st.kd===baseK?base:null;if(sel&&!item(sel))sel=0;if(act>=0&&!st.pic[act])act=-1;ui();need();save()};
-  const step=(a,b)=>{if(!a.length||g)return;b.push(st);st=a.pop();sel=0;after()};
+  const step=(a,b)=>{if(!a.length||g||hang())return;b.push(st);st=a.pop();sel=0;after()};
 
   // Nét vẽ: mỗi lớp mực giữ danh sách nét (bút + tẩy theo thứ tự), vẽ sẵn ra 1 ảnh vừa khít phần có nét
   const INKS=new Map();
@@ -3395,8 +3398,10 @@ const Card=(()=>{
 
   const stk=f=>pic("assets/stickers/"+f+".webp");
   // cỡ gốc (ở k=1) của 1 lớp. Sticker dáng cao hay ngang đều chiếm chỗ bằng nhau; hình gốc bé thì dán nhỏ hơn cho khỏi vỡ nét. Hình chưa tải xong thì trả về null
-  const box=i=>{if(i.t==="t"||i.t==="p")return i;if(i.t==="b")return badge(i.s);const o=stk(i.s);if(!o.ok)return null;const a=Math.sqrt(o.w*o.h),k=Math.min(275,a*1.9)/a;return {w:o.w*k,h:o.h*k,cv:o.cv,mask:o.mask}};
-  function drawIt(c,i){if(i.t==="i")return blit(c,i);const b=box(i);if(!b)return;c.save();c.translate(i.x,i.y);c.rotate(i.r);c.scale(i.k*(i.fl?-1:1),i.k);if(i.t==="t")drawText(c,i);else c.drawImage(b.cv,-b.w/2,-b.h/2,b.w,b.h);c.restore()}
+  const box=i=>{if(i.t==="t")return i;if(i.t==="p")return {w:i.w,h:i.h,mask:i.o.mask};if(i.t==="b")return badge(i.s);const o=stk(i.s);if(!o.ok)return null;const a=Math.sqrt(o.w*o.h),k=Math.min(275,a*1.9)/a;return {w:o.w*k,h:o.h*k,cv:o.cv,mask:o.mask}};
+  // Ảnh người chơi thêm (o): v = [bản đủ nét, 1/2, 1/4]. Vẽ rộng w (đơn vị đang vẽ) thì lấy bản nhỏ nhất còn đủ nét: nhẹ máy, hình nhỏ không bị răng cưa
+  const lod=(c,o,w)=>{const m=c.getTransform(),px=w*Math.hypot(m.a,m.b)*.95;return o.v[2].width>=px?o.v[2]:o.v[1].width>=px?o.v[1]:o.v[0]};
+  function drawIt(c,i){if(i.t==="i")return blit(c,i);const b=box(i);if(!b)return;c.save();c.translate(i.x,i.y);c.rotate(i.r);c.scale(i.k*(i.fl?-1:1),i.k);if(i.t==="t")drawText(c,i);else c.drawImage(i.t==="p"?lod(c,i.o,i.w):b.cv,-b.w/2,-b.h/2,b.w,b.h);c.restore()}
   const cover=(p,a)=>Math.max(a.w/p.w,a.h/p.h)*p.z;
   const keep=(n,p,a=PAN[n])=>{const k=cover(p,a),mx=(p.w*k-a.w)/2,my=(p.h*k-a.h)/2;return {...p,ox:clamp(p.ox,-mx,mx),oy:clamp(p.oy,-my,my)}};
 
@@ -3415,7 +3420,7 @@ const Card=(()=>{
       put(c,p,()=>{
         if(ph||ink||lv||p.bg&&to===n){c.save();slot(c,p,a);c.clip();
           if(!ph&&p.bg){c.fillStyle=p.bg;c.fillRect(a.x,a.y,a.w,a.h)}
-          if(ph){const k=cover(ph,a);c.drawImage(ph.cv,a.x+a.w/2+ph.ox-ph.w*k/2,a.y+a.h/2+ph.oy-ph.h*k/2,ph.w*k,ph.h*k)}
+          if(ph){const k=cover(ph,a);c.drawImage(lod(c,ph.o,ph.w*k),a.x+a.w/2+ph.ox-ph.w*k/2,a.y+a.h/2+ph.oy-ph.h*k/2,ph.w*k,ph.h*k)}
           c.rotate(-(p.r||0)*DEG);c.translate(-p.x,-p.y);if(ink)blit(c,ink);if(lv)stroke(c,live.s);c.restore()}
         else if(ui&&to!==n){c.save();c.scale(p.z||1,p.z||1);cam(c);c.font=`400 33px ${FT}`;const s=p.in?"Thêm ảnh":"Thêm ảnh hoặc tự vẽ";say(c,s,0,52,p.in?{st:[["#fff",9]],fill:ROSE}:{fill:ROSE});c.restore()}
         if(ui&&(act===n||to===n)){c.strokeStyle="#ff6996";c.lineWidth=3/vw.k;c.setLineDash([9/vw.k,6/vw.k]);slot(c,p,a);c.stroke();c.setLineDash([])}});
@@ -3479,7 +3484,7 @@ const Card=(()=>{
   const busy=on=>$("#cdv").classList.toggle("busy",on);
   const snap=r=>{r=Math.atan2(Math.sin(r),Math.cos(r));const q=Math.round(r/(Math.PI/2))*Math.PI/2;return Math.abs(r-q)<3.5*DEG?q:r}; // gần thẳng thì hút về thẳng
   const limK=(i,k)=>{const b=box(i)||{w:300,h:300},m=Math.max(b.w,b.h);return clamp(k,70/m,(i.t==="p"?3300:1500)/m)}; // ảnh được phóng to tới mức phủ kín trang để làm nền
-  const upd=(s,id,o)=>({...s,it:s.it.map(i=>i.id===id?{...i,...o}:i)});
+  const upd=(s,id,o)=>({...s,it:s.it.map(i=>i.id===id?{...i,...o,a:0}:i)}); // a: ảnh máy tự xếp, người chơi chưa đụng vào
 
   function down(e){if(e.button>0||pts.size>1||!st)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cancelAnimationFrame(anim);tip();
     const p=cp(e),[x,y]=pg(p);pts.set(e.pointerId,p);if(pts.size===2)return two();
@@ -3558,14 +3563,16 @@ const Card=(()=>{
 
   const sheet=()=>root.querySelector("#cdsh"),shut=()=>root.querySelectorAll(".sheet.on").forEach(s=>{s.classList.remove("on");if(s.contains(document.activeElement))document.activeElement.blur()});
   const show=(cls,html)=>{const s=sheet();s.className="sheet cdsh "+cls;$("#cdshb").innerHTML=html;void s.offsetWidth;s.classList.add("on");tip();return $("#cdshb")};
+  // Khung thẳng [trái, trên, phải, dưới] bao quanh 1 lớp, chừa thêm m
+  const rect=(x,m=0)=>{if(x.t==="i"){const k=inkOf(x);return [k.x-m,k.y-m,k.x+k.w+m,k.y+k.h+m]}const b=box(x)||{w:300,h:300},c=Math.abs(Math.cos(x.r)),s=Math.abs(Math.sin(x.r)),a=(b.w*c+b.h*s)*x.k/2+m,e=(b.w*s+b.h*c)*x.k/2+m;return [x.x-a,x.y-e,x.x+a,x.y+e]};
   // Chỗ đặt hình mới trong khoảng z mà không đè lên hình đã dán: thành tựu xếp thành 2 hàng ngay ngắn; hết hàng (hoặc là sticker, chữ) thì
   // tìm chỗ trống đầu tiên từ trái sang phải, trên xuống dưới, chật thì thu nhỏ dần; không vừa thì null
-  const spot=(i,z)=>{const g=6,sz=x=>box(x)||{w:300,h:300},b=sz(i),R=st.it.filter(x=>x.t!=="i").map(x=>{const b=sz(x),c=Math.abs(Math.cos(x.r)),s=Math.abs(Math.sin(x.r)),a=(b.w*c+b.h*s)*x.k/2,e=(b.w*s+b.h*c)*x.k/2;return [x.x-a-g,x.y-e-g,x.x+a+g,x.y+e+g]});
+  const spot=(i,z)=>{const b=box(i)||{w:300,h:300},R=st.it.filter(x=>x.t!=="i").map(x=>rect(x,6));
     const X0=z.x+18,X1=z.x+z.w-12,ok=(x,y,w,h)=>!R.some(q=>x<q[2]&&x+w>q[0]&&y<q[3]&&y+h>q[1]);
     if(z.t==="feat"){const H=(z.h-8)/2,k=Math.min(i.k,(H-6)/b.h),w=b.w*k,h=b.h*k;for(let r=0;r<2;r++){const cy=z.y+6+H*(r+.5);for(let x=X0;x+w<=X1;x+=6)if(ok(x,cy-h/2,w,h))return {k,x:x+w/2,y:cy}}}
     for(const f of [1,.88,.76,.64]){const k=i.k*f,w=b.w*k,h=b.h*k;for(let y=z.y+14;y+h<=z.y+z.h-4;y+=8)for(let x=X0;x+w<=X1;x+=8)if(ok(x,y,w,h))return {k,x:x+w/2,y:y+h/2}}
     return null};
-  const add=(o,z)=>{if(st.it.filter(i=>i.t!=="i").length>=MAX){const s=TPL[T].noun;return tip(s[0].toUpperCase()+s.slice(1)+" đầy rồi, bớt vài sticker rồi thêm tiếp nha.")}
+  const add=(o,z)=>{if(o.t!=="p"&&st.it.filter(i=>i.t!=="i"&&i.t!=="p").length>=MAX){const s=TPL[T].noun;return tip(s[0].toUpperCase()+s.slice(1)+" đầy rồi, bớt vài sticker rồi thêm tiếp nha.")}
     const c=pg([W/2,H/2]),n=st.it.length%5-2,d=TPL[T],i={id:seq++,r:0,k:(d.k||{b:.88,s:.88,t:1,p:1})[o.t],...o,x:clamp(c[0]+n*24,130,PW-130),y:clamp(c[1]+n*28,150,PH-150)};
     if(d.zone&&(z>=0||vw.k<k0*1.03)){const a=z>=0?z:o.t==="b"?0:1,Z=d.zone[a];Object.assign(i,spot(i,Z)||spot(i,d.zone[1-a])||{x:Z.x+Z.w/2+n*24,y:Z.y+Z.h/2+n*18})} // khoảng này hết chỗ thì sang khoảng kia
     commit({...st,it:[...st.it,i]});sel=i.id;act=-1;need();return true};
@@ -3583,22 +3590,69 @@ const Card=(()=>{
     const gd=b.querySelector(".cdg");let last="";L.forEach(f=>{if(f.grp!==last){const h=document.createElement("h4");h.textContent=last=f.grp;gd.append(h)}
       const x=document.createElement("button"),t=mkBadge(f,.85);x.type="button";x.dataset.k=f.k;x.setAttribute("aria-label",`${f.big} ${f.cap.replace("|"," ")}`);if(st.it.some(i=>i.t==="b"&&i.s===f.k))x.className="used";t.cv.style.setProperty("--h",(t.h>400?124:t.h>300?96:59)+"px");x.append(t.cv);gd.append(x)});
     b.onclick=e=>{const x=e.target.closest("[data-k]");if(x){shut();add({t:"b",s:x.dataset.k},z)}}}
-  // Chọn ảnh từ máy: n = khung ảnh thứ n, -1 = ảnh dán tự do ở trang giấy trắng
-  let pickTo=0;const pick=n=>{if(n<0&&st.it.filter(i=>i.t==="p").length>=MAXP)return tip(`Trang này dán được tối đa ${MAXP} ảnh, bớt một ảnh rồi thêm tiếp nha.`);pickTo=n;const f=$("#cdfile");f.value="";f.click()};
+  // Chọn ảnh từ máy: n = khung ảnh thứ n, -1 = ảnh dán tự do ở trang giấy trắng (chọn được nhiều tấm một lượt)
+  let pickTo=0;const left=()=>MAXP-st.it.filter(i=>i.t==="p").length;
+  const pick=n=>{if(hang())return;if(n<0&&left()<1)return tip(`Trang này dán được tối đa ${MAXP} ảnh, bớt một ảnh rồi thêm tiếp nha.`);pickTo=n;const f=$("#cdfile");f.multiple=n<0;f.value="";f.click()};
   function slotSheet(n){const b=show("",`<h3></h3><div class="cd2"><button type="button" data-a="img">${ic(I.img)}Chọn ảnh</button><button type="button" data-a="pen">${ic(I.pen)}Tự vẽ</button></div>`);b.querySelector("h3").textContent=PIC[n].cap[0].toUpperCase()+PIC[n].cap.slice(1);
     b.onclick=e=>{const a=e.target.closest("[data-a]");if(!a)return;shut();a.dataset.a==="img"?pick(n):setPen(true,n)}}
   const slotDo=(n,a)=>{if(a==="img")pick(n);else if(a==="pen")setPen(true,n);else commit({...st,pic:at3(st.pic,n,null),ink:at3(st.ink,n,null)})};
-  // Ảnh người chơi chọn: thu nhỏ, chỉ dùng trên máy. fresh = ảnh mới chọn (không phải đọc lại từ bản nháp).
-  // Ảnh trong khung: cạnh dài tối đa 1200px, nền trắng. Ảnh dán tự do (free): tối đa 1,4 triệu điểm ảnh, hình có nền trong suốt thì giữ nền trong suốt;
-  // w,h = cỡ trên trang lúc mới dán, ảnh dọc hay ngang đều chiếm chỗ bằng nhau
+  // Ảnh người chơi chọn, chỉ dùng trên máy của họ. Ảnh trong khung: cạnh dài tối đa 1200px, nền trắng. Ảnh dán tự do (free): tối đa 1,4 triệu điểm ảnh, hình có nền trong suốt thì giữ nền trong suốt;
+  // w,h = cỡ trên trang lúc mới dán, ảnh dọc hay ngang đều chiếm chỗ bằng nhau. n = mã ảnh trong kho nháp; truyền n vào là ảnh đọc lại từ kho (đã thu nhỏ sẵn)
   const seeThru=v=>{const m=mkc(200,200),c=m.getContext("2d",{willReadFrequently:true});c.drawImage(v,0,0,200,200);const d=c.getImageData(0,0,200,200).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)return true;return false};
-  const toPic=async(u,fresh,free)=>{const i=await new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=u}),a=i.naturalWidth,b=i.naturalHeight,k=Math.min(1,free?Math.sqrt(14e5/(a*b)):1200/Math.max(a,b)),v=mkc(a*k,b*k),c=v.getContext("2d");
+  const load=u=>new Promise((ok,no)=>{const m=new Image(),t=setTimeout(no,15000);m.onload=()=>{clearTimeout(t);ok(m)};m.onerror=()=>{clearTimeout(t);no()};m.src=u});
+  const half=s=>{const v=mkc(s.width/2,s.height/2);v.getContext("2d").drawImage(s,0,0,v.width,v.height);return v};
+  const toPic=async(u,free,n)=>{const i=await load(u),a=i.naturalWidth,b=i.naturalHeight,k=n?1:Math.min(1,free?Math.sqrt(14e5/(a*b)):1200/Math.max(a,b)),v=mkc(a*k,b*k),c=v.getContext("2d");
     c.drawImage(i,0,0,v.width,v.height);const clear=free&&seeThru(v);if(!clear){c.globalCompositeOperation="destination-over";c.fillStyle="#fff";c.fillRect(0,0,v.width,v.height)}
-    const d=fresh?v.toDataURL(clear?"image/webp":"image/jpeg",.85):u;if(!free)return {cv:v,w:v.width,h:v.height,d,z:1,ox:0,oy:0};
-    const q=560/Math.sqrt(v.width*v.height);return {cv:v,w:v.width*q,h:v.height*q,d,mask:clear?maskOf(v):null}};
-  async function gotFile(f){if(!f)return;const n=pickTo,t=T,u=URL.createObjectURL(f);try{const p=await toPic(u,true,n<0);if(!here()||T!==t)return;
-    if(n<0){if(add({t:"p",...p}))tip("Kéo để di chuyển, chụm 2 ngón để phóng to hoặc xoay ảnh.",4200);return}
-    commit({...st,pic:at3(st.pic,n,p)});sel=0;act=n;need();tip("Kéo để chỉnh vị trí ảnh, chụm 2 ngón để phóng to.",4200)}catch(e){tip("Chưa mở được ảnh này, bạn thử ảnh khác nha.")}finally{URL.revokeObjectURL(u)}}
+    const w=v.width,h=v.height,q=free?560/Math.sqrt(w*h):1,h1=half(v),o={v:[v,h1,half(h1)],mask:clear?maskOf(v):null};
+    if(n){o.v[0]=i;v.width=v.height=1}else{n=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);stash(n,o,clear)}
+    return {o,n,w:w*q,h:h*q}};
+  // Cất ảnh mới vào kho nháp, lần lượt từng ảnh. Cất xong thì bản đủ nét chuyển từ canvas sang ảnh nén để trình duyệt tự dọn bộ nhớ khi chưa cần tới.
+  // Dùng toDataURL vì toBlob ảnh JPEG của Chrome đợi lúc máy rảnh, có khi mất cả giây mỗi ảnh
+  let line=Promise.resolve();const stash=(n,o,clear)=>{line=line.then(async()=>{const v=o.v[0],d=v.toDataURL(clear?"image/webp":"image/jpeg",.9),t=d.slice(5,d.indexOf(";")),x=atob(d.slice(d.indexOf(",")+1)),a=new Uint8Array(x.length);for(let i=0;i<a.length;i++)a[i]=x.charCodeAt(i);
+    if(!await BOX.put(n,a.buffer,t))return;const u=URL.createObjectURL(new Blob([a],{type:t}));try{const i=await load(u);o.v[0]=i;v.width=v.height=1}finally{URL.revokeObjectURL(u)}}).catch(()=>{})};
+
+  // Xếp ảnh như một trang album trong khung b: chia thành các hàng, mỗi hàng ảnh cao bằng nhau, thử mọi số hàng rồi lấy cách cho ảnh vừa to vừa đều nhất.
+  // R = tỉ lệ ngang/cao từng ảnh → [{x,y,w,h}], x,y = tâm
+  const album=(R,b)=>{const G=22,sum=R.reduce((a,v)=>a+v,0);let best=null;if(b.w<80||b.h<80)return null;
+    for(let r=1;r<=R.length;r++){const row=Array.from({length:r},()=>[]);let at=0;R.forEach((v,i)=>{row[Math.min(r-1,Math.floor((at+v/2)/sum*r))].push(i);at+=v});
+      const L=row.filter(q=>q.length),free=b.h-G*(L.length-1);if(free<60)break;
+      const S=L.map(q=>q.reduce((a,i)=>a+R[i],0)),area=H=>H.map((h,j)=>S[j]/L[j].length*h*h); // S: tổng tỉ lệ của hàng; area: cỡ trung bình 1 ảnh của hàng
+      let H=S.map((v,j)=>(b.w-G*(L[j].length-1))/v);if(Math.min(...H)<20)continue;
+      const cap=1.7*Math.min(...area(H));H=H.map((h,j)=>Math.min(h,Math.sqrt(cap*L[j].length/S[j]))); // hàng ít ảnh thì ảnh cũng không được to vượt hẳn các hàng khác
+      const f=Math.min(1,free/H.reduce((a,h)=>a+h,0));H=H.map(h=>h*f);const a=area(H),s=a.reduce((x,v,j)=>x+v*L[j].length,0)*Math.pow(Math.min(...a)/Math.max(...a),.35);if(!best||s>best.s)best={s,L,H}}
+    if(!best)return null;const out=[],{L,H}=best;let y=b.y+(b.h-H.reduce((a,h)=>a+h,0)-G*(L.length-1))/2;
+    L.forEach((q,j)=>{const h=H[j];let x=b.x+(b.w-q.reduce((a,i)=>a+R[i]*h,0)-G*(q.length-1))/2;q.forEach(i=>{const w=R[i]*h;out[i]={x:x+w/2,y:y+h/2,w,h};x+=w+G});y+=h+G});return out};
+  // Khoảng trống chữ nhật lớn nhất trên trang, né mọi thứ đã dán và đã vẽ (dò theo ô 30px)
+  const room=()=>{const q=30,C=Math.floor(PW/q),N=Math.floor(PH/q),full=new Uint8Array(C*N),up=new Array(C).fill(0);let best=null;
+    st.it.forEach(i=>{const [a,b,c,d]=rect(i);for(let y=Math.max(0,Math.floor(b/q));y<N&&y*q<d;y++)for(let x=Math.max(0,Math.floor(a/q));x<C&&x*q<c;x++)full[y*C+x]=1});
+    for(let y=0;y<N;y++){for(let x=0;x<C;x++)up[x]=full[y*C+x]?0:up[x]+1;
+      for(let x=0;x<C;x++)for(let a=x,h=up[x];a>=0&&(h=Math.min(h,up[a]))>0;a--){const s=h*(x-a+1);if(!best||s>best.s)best={s,x:a*q,y:(y-h+1)*q,w:(x-a+1)*q,h:h*q}}}
+    return best};
+  // Chỗ cho cả lượt ảnh mới (R): trang trống thì xếp kín trang. Trang chỉ có ảnh máy đã xếp (old), chưa ai đụng vào thì xếp lại hết, ảnh cũ đứng trước.
+  // Có hình khác rồi thì xếp vào khoảng trống lớn nhất; chật quá (ảnh nhỏ hơn cỡ 200px) thì xếp nhỏ ở giữa trang, nằm trên cùng
+  const tile=(R,old)=>{const X=54,Y=70;if(!st.it.length||old.length)return album([...old.map(i=>i.w/i.h),...R],{x:X,y:Y,w:PW-X*2,h:PH-Y*2});
+    const f=room();if(f){const x=Math.max(f.x+26,X),y=Math.max(f.y+26,Y),L=album(R,{x,y,w:Math.min(f.x+f.w-26,PW-X)-x,h:Math.min(f.y+f.h-26,PH-Y)-y});if(L&&L.every(o=>o.w*o.h>=4e4))return L}
+    const L=album(R,{x:120,y:210,w:PW-240,h:PH-420});if(!L)return null;const k=Math.min(1,380/Math.sqrt(L.reduce((a,o)=>a+o.w*o.h,0)/L.length));return L.map(o=>({x:PW/2+(o.x-PW/2)*k,y:PH/2+(o.y-PH/2)*k,w:o.w*k,h:o.h*k}))};
+
+  // Nhận ảnh vừa chọn. Trang giấy trắng: làm lần lượt từng tấm cho nhẹ máy, chọn nhiều tấm thì tự xếp, cả lượt là 1 bước hoàn tác.
+  // adding: đang thêm dở → chưa cho hoàn tác, xoá hết, đổi mẫu, lưu
+  let adding=0;const hang=()=>!!adding&&(tip("Đợi xíu nha, ảnh đang được thêm vào~"),true),nap=ms=>new Promise(r=>setTimeout(r,ms));
+  async function gotFiles(l){const F=[...l],n=pickTo,t=T,p0=P,ok=()=>here()&&T===t&&P===p0;if(!F.length||adding)return;adding=1;const G=[];let bad=0,put=0,last=null;
+    const calm=async()=>{while(ok()&&(g||$("#cdv").classList.contains("busy")))await nap(60);return ok()}; // đang kéo hay vẽ dở thì đợi thả tay, không thì ảnh mới bị mất
+    try{
+      if(n>=0){const u=URL.createObjectURL(F[0]);G.push([u]);const p=await toPic(u);if(!await calm())return;commit({...st,pic:at3(st.pic,n,{...p,z:1,ox:0,oy:0})});sel=0;act=n;need();return tip("Kéo để chỉnh vị trí ảnh, chụm 2 ngón để phóng to.",4200)}
+      const mine=()=>st.it.length>0&&st.it.every(i=>i.a),again=mine(),many=F.length>1||again;
+      if(F.length>1)tip("Đang thêm ảnh…",6e4);if(many&&vw.k>k0*1.03)goView(whole());
+      for(const f of F){if(G.length>=left())break;const u=URL.createObjectURL(f);try{const m=many?await load(u):0;G.push([u,m&&m.naturalWidth/m.naturalHeight])}catch(e){bad++;URL.revokeObjectURL(u)}} // đo tỉ lệ trước để tính chỗ đặt
+      if(!ok())return;const N=G.length,over=F.length-N-bad,old=again&&mine()?st.it:[],to=many&&N?tile(G.map(x=>x[1]),old):null,mv=to?to.splice(0,old.length):[];
+      for(let q=0;q<N;q++){if(N>1){tip(`Đang thêm ảnh ${q+1}/${N}…`,6e4);await line;await nap(20)} // đợi tấm trước cất xong rồi mới làm tấm kế
+        let p;try{p=await toPic(G[q][0],true)}catch(e){bad++;continue}
+        if(!await calm())return;put++;
+        if(!to){add({t:"p",...p,a:+!st.it.length});continue}
+        const s=to[q],id=seq++,rest=mv.length?st.it.map(i=>{const m=mv[old.indexOf(i)];return m?{...i,x:m.x,y:m.y,k:m.w/i.w}:i}):st.it,next={...st,it:[...rest,{id,t:"p",r:0,...p,x:s.x,y:s.y,k:s.w/p.w,a:1}]};mv.length=0;
+        if(st===last){st=next;V.length=0;lean();after()}else commit(next);last=st;if(N===1){sel=id;act=-1;need()}}
+      tip(!put?"Chưa mở được ảnh này, bạn thử ảnh khác nha.":over>0?`Đã thêm ${put} ảnh, đủ ${MAXP} ảnh tối đa của trang rồi nha.`:bad?`Đã thêm ${put} ảnh, còn ${bad} ảnh chưa mở được.`:put>1?`Đã thêm ${put} ảnh. Chạm vào từng ảnh để kéo, xoay, phóng to nha.`:"Kéo để di chuyển, chụm 2 ngón để phóng to hoặc xoay ảnh.",4800)
+    }catch(e){tip("Chưa mở được ảnh này, bạn thử ảnh khác nha.")}finally{adding=0;G.forEach(x=>URL.revokeObjectURL(x[0]))}}
 
   // Hộp nhập chữ: dùng cho câu trả lời (chỉ ô nhập) và công cụ Chữ (thêm kiểu chữ, đậm/nghiêng/gạch chân/viền, canh lề, màu)
   let ts={f:"a",c:"#ff5c93",b:0,i:0,u:0,o:1,al:"c"};
@@ -3632,22 +3686,42 @@ const Card=(()=>{
   async function picture(){ // chờ font và hình tải đủ rồi vẽ ra ảnh gấp 4/3 khổ mẫu (1440×2160, thẻ cư dân 2160×1235)
     await Promise.race([warm(),new Promise(r=>setTimeout(r,6000))]);await Promise.all([...st.it.map(i=>i.t==="s"?stk(i.s).p:i.t==="b"&&badge(i.s)?badge(i.s).p:0),...T==="cu"?[raw(LOGO).p,st.kd&&raw(KICON(st.kd)).p]:[]]);const q=4/3,v=mkc(PW*q,PH*q),c=v.getContext("2d");c.scale(q,q);paint(c);
     const b=await new Promise((ok,no)=>v.toBlob(x=>x?ok(x):no(new Error("toBlob")),"image/jpeg",.93));v.width=v.height=1;return b}
-  async function saveIt(){const b=$("#cdsv"),t=TPL[T];if(b.disabled)return;if(T==="cu"&&!st.kd)return callKd();if(bare())return tip("Trang còn trống trơn, bạn vẽ hay dán gì đó trước nha~");b.disabled=true;b.textContent=T==="gt"?"Lưu…":"Đang lưu…";sel=0;act=-1;need();
+  async function saveIt(){const b=$("#cdsv"),t=TPL[T];if(b.disabled||hang())return;if(T==="cu"&&!st.kd)return callKd();if(bare())return tip("Trang còn trống trơn, bạn vẽ hay dán gì đó trước nha~");b.disabled=true;b.textContent=T==="gt"?"Lưu…":"Đang lưu…";sel=0;act=-1;need();
     try{const f=await picture();if(!here()||pk||TPL[T]!==t)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
       const nm=t.file+(String(P.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^\w-]+/g,"")||P.id)+".jpg";
       const e=show("save",`<h3>${t.done}</h3><img class="pv" alt="${t.alt}" src="${url}"><p class="tip">${TOUCH||IOS?"Nhấn giữ vào ảnh rồi chọn Lưu ảnh để cất vào máy nha.":"Bấm nút bên dưới để tải ảnh về máy nha."}</p><a class="cddl" href="${url}">${ic(I.dl)}Tải ảnh về máy</a>`);e.querySelector("a").download=nm;e.onclick=null}
     catch(e){tip("Chưa lưu được ảnh, bạn thử lại nha.")}finally{if(here()){b.disabled=false;b.textContent=TPL[T].save}}}
 
   // ---------- Bản nháp (chỉ trong tab đang mở) ----------
-  let sv=0;const key=t=>"stg26_card_"+P.id+(t==="nk"?"":"_"+t),flush=()=>{if(sv){clearTimeout(sv);sv=0;write()}},save=()=>{clearTimeout(sv);sv=setTimeout(flush,500)};
-  const write=()=>{const k=key(T),s=st,o={v:1,kd:s.kd,ans:s.ans,it:s.it.map(i=>i.t==="p"?{...i,cv:0,mask:0}:i),ink:s.ink.map(x=>x&&{s:x.s}),pic:s.pic.map(p=>p&&{d:p.d,z:p.z,ox:p.ox,oy:p.oy})};
-    try{isEmpty(s)?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(o))}catch(e){try{sessionStorage.setItem(k,JSON.stringify({...o,pic:s.pic.map(()=>null),it:o.it.filter(i=>i.t!=="p")}))}catch(_){}}};
+  // Chữ, sticker, nét vẽ nằm trong sessionStorage; ảnh thì nặng nên cất ở kho riêng BOX (IndexedDB), bản nháp chỉ ghi mã ảnh. Đóng tab là mất bản nháp như cũ,
+  // ảnh còn sót trong kho thì được xoá ở lần mở trang sau (quá 1 ngày). Trình duyệt không cho dùng IndexedDB thì ảnh nằm luôn trong bản nháp, hết chỗ thì bỏ ảnh.
+  const BOX=(()=>{const bad=new Set();let d=null,off=0; // bad: mã những ảnh không cất được vào kho
+    const open=()=>d||(d=new Promise((ok,no)=>{setTimeout(no,4000);const r=indexedDB.open("stg26",1);r.onupgradeneeded=()=>r.result.createObjectStore("pic");r.onsuccess=()=>{r.result.onclose=()=>d=null;ok(r.result)};r.onerror=()=>no(r.error)}).catch(e=>{off=1;throw e}));
+    const run=async(w,f)=>{if(off)throw 0;const t=(await open()).transaction("pic",w?"readwrite":"readonly"),q=f(t.objectStore("pic"));return new Promise((ok,no)=>{t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+    return {bad,
+      put:async(n,a,t)=>{try{await run(1,s=>s.put({a,t},n));try{localStorage.stg26_pic=1}catch(e){}return true}catch(e){d=null;bad.add(n);save();return false}},
+      get:async n=>{const r=await run(0,s=>s.get(n));if(!r)throw 0;return new Blob([r.a],{type:r.t})},
+      del:l=>l.length?run(1,s=>{l.forEach(n=>{s.delete(n)})}).catch(()=>{}):0,
+      // dọn ảnh của những tab đã đóng; ảnh mà bản nháp trong tab này còn nhắc tới thì giữ. Máy chưa từng thêm ảnh thì khỏi mở kho
+      sweep:async()=>{try{if(!localStorage.stg26_pic)return;const l=await run(0,s=>s.getAllKeys()),t=Object.keys(sessionStorage).filter(k=>k.startsWith("stg26_card_")).map(k=>sessionStorage.getItem(k)).join();BOX.del(l.filter(n=>!(Date.now()-parseInt(n,36)<864e5)&&!t.includes(n)))}catch(e){}}}})();
+  setTimeout(BOX.sweep,5000);
+  let was=new Set(),sv=0;const key=t=>"stg26_card_"+P.id+(t==="nk"?"":"_"+t),flush=()=>{if(sv){clearTimeout(sv);sv=0;write()}},save=()=>{clearTimeout(sv);sv=setTimeout(flush,500)};
+  const still=o=>{if(!o.d){const s=o.v[0],v=mkc(s.naturalWidth||s.width,s.naturalHeight||s.height);v.getContext("2d").drawImage(s,0,0);o.d=v.toDataURL(o.mask?"image/webp":"image/jpeg",.85)}return o.d};
+  const write=()=>{const k=key(T),s=st,slim=({o,...x})=>BOX.bad.has(x.n)?{...x,d:still(o)}:x,o={v:1,kd:s.kd,ans:s.ans,it:s.it.map(i=>i.t==="p"?slim(i):i),ink:s.ink.map(x=>x&&{s:x.s}),pic:s.pic.map(p=>p&&slim(p))};
+    try{isEmpty(s)?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(o))}catch(e){try{sessionStorage.setItem(k,JSON.stringify({...o,pic:o.pic.map(p=>p&&p.d?null:p),it:o.it.filter(i=>!i.d)}))}catch(_){}}
+    // ảnh lần ghi trước còn mà giờ không còn ở mẫu nào, kể cả trong lịch sử hoàn tác, thì xoá luôn khỏi kho
+    const on=new Set();for(const t in TPL){const x=t===T?{st,U,V}:S[t];[x.st,...x.U,...x.V].forEach(y=>[...y.it,...y.pic].forEach(i=>i&&i.n&&on.add(i.n)))}BOX.del([...was].filter(n=>!on.has(n)));was=on};
+  const old=async(x,free)=>{if(x.d)return toPic(x.d,free);const u=URL.createObjectURL(await BOX.get(x.n));try{return await toPic(u,free,x.n)}finally{URL.revokeObjectURL(u)}};
   async function draft(t){const s=blank(t);let o=null;try{o=JSON.parse(sessionStorage.getItem(key(t))||"null")}catch(e){}if(!o||o.v!==1)return s;
     if(t==="cu"&&KINGDOMS.includes(o.kd))s.kd=o.kd;
     s.ans=s.ans.map((_,n)=>String(o.ans[n]||""));s.ink=s.ink.map((_,n)=>o.ink[n]&&{id:seq++,t:"i",s:o.ink[n].s});
-    s.it=(await Promise.all(o.it.filter(i=>i.t==="i"||i.t==="t"||i.t==="p"||i.t==="s"&&STK_OK.has(i.s)||i.t==="b"&&feats().some(f=>f.k===i.s)).map(async i=>{const n={...i,id:seq++};if(i.t!=="p")return n;
-      try{const p=await toPic(i.d,false,true);return {...n,cv:p.cv,mask:p.mask}}catch(e){return null}}))).filter(Boolean);
-    s.pic=await Promise.all(s.pic.map(async(_,n)=>{const p=o.pic[n];if(!p)return null;try{return keep(n,{...await toPic(p.d),z:p.z,ox:p.ox,oy:p.oy},TPL[t].pan[n])}catch(e){return null}}));return s}
+    for(const i of o.it){if(i.t==="p")try{const {d,cv,mask,...x}=i,p=await old(i,true);s.it.push({...x,id:seq++,o:p.o,n:p.n})}catch(e){} // ảnh đọc lại từng tấm cho nhẹ máy
+      else if(i.t==="i"||i.t==="t"||i.t==="s"&&STK_OK.has(i.s)||i.t==="b"&&feats().some(f=>f.k===i.s))s.it.push({...i,id:seq++})}
+    for(let n=0;n<s.pic.length;n++){const p=o.pic[n];if(p)try{s.pic[n]=keep(n,{...await old(p),z:p.z,ox:p.ox,oy:p.oy},TPL[t].pan[n])}catch(e){}}
+    return s}
+  // Nạp bản nháp của mẫu t, mỗi mẫu 1 lần cho mỗi người chơi (got: true = xong). Rời trang giữa chừng vẫn nạp tiếp; mở mẫu chưa nạp xong thì start() đợi, để thao tác mới không đè mất bản nháp
+  const saved=t=>{try{return !!sessionStorage.getItem(key(t))}catch(e){return false}};
+  let got={};const prep=t=>{const me=P,l=got;return l[t]||(l[t]=draft(t).catch(()=>null).then(o=>{if(P!==me)return;if(o&&!isEmpty(o))withT(t,()=>st=o);l[t]=true;need()}))};
 
   // ---------- Vào trang ----------
   // Tải sẵn font vẽ trên thiệp (trang kết gọi trước để vào trang này là có ngay)
@@ -3657,13 +3731,13 @@ const Card=(()=>{
     cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=up;cv.addEventListener("wheel",wheel,{passive:false});cv.oncontextmenu=e=>e.preventDefault();
     $("#cdpk").onclick=e=>{const b=e.target.closest("[data-p]");if(b)start(b.dataset.p)};$("#cdT").onclick=gallery;kdBar();
     $("#cdU").onclick=()=>step(U,V);$("#cdR").onclick=()=>step(V,U);
-    $("#cdX").onclick=()=>{if(isEmpty(st))return;commit(blank(T));if(mode==="pen")setPen(false);tip("Đã xoá hết. Bấm mũi tên hoàn tác ở trên để lấy lại nha.",4200)};
+    $("#cdX").onclick=()=>{if(isEmpty(st)||hang())return;commit(blank(T));if(mode==="pen")setPen(false);tip("Đã xoá hết. Bấm mũi tên hoàn tác ở trên để lấy lại nha.",4200)};
     $("#cdfit").onclick=()=>goView(whole());
     $("#cdm").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;sel=0;act=-1;need();({pen:()=>setPen(true),text:()=>textDlg(null),stk:()=>stkSheet(),feat:()=>featSheet(),img:()=>pick(T==="gt"?-1:0),bio:()=>askDlg(0)})[b.dataset.t]()};
     $("#cdsv").onclick=saveIt;$("#cdpx").onclick=()=>setPen(false);
     $("#cdseg").onclick=e=>{const b=e.target.closest("button");if(b){pen.e=+b.dataset.e;penUI()}};$("#cdw").oninput=e=>{pen.w=+e.target.value;penUI()};
     swatches($("#cdcol"),pen.c,c=>{pen.c=c;pen.e=0;penUI()});
-    $("#cdfile").onchange=e=>gotFile(e.target.files[0]);
+    $("#cdfile").onchange=e=>gotFiles(e.target.files);
     root.querySelectorAll(".sheet").forEach(s=>s.onclick=e=>{if(e.target===s||e.target.closest("[data-x]"))shut()})}
   function rig(){const o=$("#cdo");o.innerHTML=PIC.map((p,n)=>`<div class="cdn" data-n="${n}"><button type="button" data-a="img" aria-label="Chọn ảnh cho khung ${p.cap}">${ic(I.img)}</button>${p.only?"":`<button type="button" data-a="pen" aria-label="Tự vẽ vào khung ${p.cap}">${ic(I.pen)}</button>`}<button type="button" class="del" data-a="del" aria-label="Xoá khung ${p.cap}">${ic(I.bin)}</button></div>`).join("")
       +`<div class="cdsel" hidden></div>`+[["del","x","Xoá"],["","up","Đưa lên trên hoặc xuống dưới"],["","flip","Lật hình"],["","turn","Kéo để xoay, phóng to, thu nhỏ"]].map(([c,i,t])=>`<button type="button" class="cdk ${c}" aria-label="${t}" hidden>${ic(I[i])}</button>`).join("")
@@ -3681,16 +3755,19 @@ const Card=(()=>{
   // Màn chọn mẫu ⇄ màn trang trí. Đổi mẫu không mất nội dung: mỗi mẫu giữ riêng trong S và bản nháp
   const face=c=>{cancelAnimationFrame(anim);root.classList.remove("pk",...Object.keys(TPL));root.classList.add(c);pk=c==="pk";base=null;Nav.at("frameCard")}; // Nav.at: cập nhật nút góc trái và bảng DEV
   const sheetOn=()=>root.querySelector(".sheet.on");
-  function gallery(){if(mode==="pen")setPen(false);flush();shut();tip();sel=0;act=-1;face("pk");need()}
-  function start(t){swap(t);face(t);rig();if(t==="cu")KINGDOMS.forEach(k=>raw(KICON(k)));const d=TPL[t];cv.setAttribute("aria-label",d.alt);$("#cdsv").textContent=d.save;sel=0;act=-1;W=0;layout();ui();penUI();
-    const g0=Gen;setTimeout(()=>{if(g0===Gen&&!pk&&T===t&&isEmpty(st)&&!U.length&&!mode&&!sheetOn())tip(d.tip,5200)},700)}
-  async function enter(){const g0=Gen,p=player,fresh=!P||P.id!==p.id;
-    if(fresh){P={id:p.id,name:p.name,vip:p.vip,collect:p.collect,first:p.first};FT0=null;BD.clear();INKS.clear();for(const t in TPL)S[t]={st:blank(t),U:[],V:[]};({st,U,V}=S[T])}
+  function gallery(){if(hang())return;if(mode==="pen")setPen(false);flush();shut();tip();sel=0;act=-1;face("pk");need()}
+  let turn=0;
+  async function start(t){const k=++turn;if(got[t]!==true){const g0=Gen,b=$(`#cdpk [data-p="${t}"]`),p=$("#cdpk>p");p.textContent="Đang mở lại thiệp đang làm dở…";b.classList.add("wait");await prep(t);b.classList.remove("wait");if(k===turn)p.textContent="Chọn một mẫu rồi làm theo ý bạn nha~";if(g0!==Gen||k!==turn||!pk)return}
+    flush();swap(t);face(t);rig();if(t==="cu")KINGDOMS.forEach(k=>raw(KICON(k)));const d=TPL[t];cv.setAttribute("aria-label",d.alt);$("#cdsv").textContent=d.save;sel=0;act=-1;W=0;layout();ui();penUI();
+    const g0=Gen;setTimeout(()=>{if(g0===Gen&&!pk&&T===t&&isEmpty(st)&&!U.length&&!mode&&!adding&&!sheetOn())tip(d.tip,5200)},700)}
+  async function enter(){const p=player,fresh=!P||P.id!==p.id;
+    if(fresh){flush();was=new Set();P={id:p.id,name:p.name,vip:p.vip,collect:p.collect,first:p.first};FT0=null;BD.clear();INKS.clear();got={};for(const t in TPL){S[t]={st:blank(t),U:[],V:[]};if(!saved(t))got[t]=true}({st,U,V}=S[T])}
     bind();root.hidden=false;Progress.set(stepOf("frameCard"),600);clearWhite();face("pk");need();hold(false);
     if(!fontOk)warm().then(()=>{fontOk=true;base=null;BD.clear();for(const t in TPL)withT(t,()=>{st={...st,it:st.it.map(i=>i.t==="t"?meas(i):i)}});need()}); // font tải xong thì vẽ lại, chữ không kẹt ở font thay thế
     if(Card.next){const t=Card.next;Card.next="";if(TPL[t])start(t)} // bảng DEV mở thẳng 1 mẫu
-    if(fresh)for(const t in TPL){const old=await draft(t);if(g0!==Gen)return;if(!isEmpty(old))withT(t,()=>{if(isEmpty(st)&&!U.length)st=old});if(t===T&&!pk){base=null;ui()}need()}}
+    if(fresh){const me=P;for(const t in TPL){if(P!==me)return;await prep(t)}}}
   addEventListener("resize",()=>{if(here())layout()});
+  addEventListener("pagehide",()=>P&&flush());document.addEventListener("visibilitychange",()=>{if(P&&document.hidden)flush()}); // rời trang, chuyển ứng dụng: ghi ngay bản nháp, không đợi nửa giây
   addEventListener("keydown",e=>{if(!here()||pk)return;const on=sheetOn(),typing=e.target.closest&&e.target.closest("input,textarea,select");
     if(e.key==="Escape"){if(on)shut();else if(mode==="pen")setPen(false);else if(sel||act>=0){sel=0;act=-1;need()}return}
     if(on||typing)return;
