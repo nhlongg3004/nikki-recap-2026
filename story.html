@@ -3226,7 +3226,7 @@ const Card=(()=>{
   const KDC={0:["#f5b3c5","#a43a60"],11:["#e0858f","#8e2c3e"],12:["#d09aba","#7c3a67"],13:["#83b5aa","#275b53"],14:["#a4c083","#456526"],15:["#92a5ba","#374d66"],16:["#b4998c","#67483a"],17:["#70bfca","#17636f"]};
   const mix=(a,b,t)=>{const h=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)),x=h(a),y=h(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
   // ảnh có sẵn (logo game, logo vương quốc): chưa tải xong thì bỏ qua, tải xong tự vẽ lại
-  const LOGO="assets/logo-card.png",art=src=>{const o=raw(src);if(!o.im&&!o.w){o.w=1;o.p.then(()=>{base=null;need()})}return o.im};
+  const LOGO="assets/logo-card.png",KICON=k=>`assets/kingdom/${GLOGO[k]}.png`,art=src=>{const o=raw(src);if(!o.im&&!o.w){o.w=1;o.p.then(()=>{base=null;need()})}return o.im};
   // 1 dòng thông tin: nhãn rồi tới giá trị, giá trị dài thì tự thu nhỏ cho vừa mw
   const field=(c,label,val,x,y,mw,{lp=42,vp=54,lc,vc,f=FB,gap=.34}={})=>{c.font=`400 ${lp}px ${FT}`;say(c,label,x,y,{al:"left",fill:lc});const lw=c.measureText(label).width+lp*gap;
     const px=fit(c,val,vp,mw-lw,s=>`400 ${s}px ${f}`,.02);say(c,val,x+lw,y+(vp-px)*-.08,{al:"left",ls:px*.02,fill:vc})};
@@ -3247,11 +3247,11 @@ const Card=(()=>{
     // tên thẻ
     const t=(txt,y,px,lw)=>{px=fit(c,txt,px,760,z=>`400 ${z}px ${FB}`,.03);say(c,txt,274,y,{al:"left",ls:px*.03,st:[["#fff",lw]],fill:d})};
     t("Thẻ Cư Dân",150,112,20);t("Lục Địa Ảo Ảnh 2026",232,60,14);
-    // con dấu tròn: logo vương quốc trong game, chưa chọn thì nhắc chọn
-    put(c,{x:152,y:150},()=>{c.fillStyle=mix(a,"#000000",.16);c.globalAlpha=.3;c.beginPath();c.arc(5,7,102,0,7);c.fill();c.globalAlpha=1;scallop(c,94,26,"#fff");c.fillStyle=lt(kd?.1:.5);c.beginPath();c.arc(0,0,88,0,7);c.fill();c.fillStyle="#fffefb";c.beginPath();c.arc(0,0,74,0,7);c.fill();
-      if(kd){for(let i=0;i<24;i++){const r=i*15*DEG;i%2?(c.fillStyle="#fff",c.beginPath(),c.arc(Math.cos(r)*81,Math.sin(r)*81,2.6,0,7),c.fill()):spark(c,Math.cos(r)*81,Math.sin(r)*81,6.5,"#fff")}
-        [-46,46].forEach(y=>{spark(c,0,y,13,a);[-20,20].forEach(x=>spark(c,x,y*.93,7,lt(.35)))});const im=art(`assets/genre/${GLOGO[kd]}.png`),w=190,h=w*49/148;if(im)c.drawImage(im,-w/2,-h/2,w,h)}
-      else{c.strokeStyle=lt(.2);c.lineWidth=3;c.setLineDash([9,8]);c.beginPath();c.arc(0,0,81,0,7);c.stroke();c.setLineDash([]);c.font=`400 35px ${FT}`;["Chọn","Vương","Quốc"].forEach((x,i)=>say(c,x,0,-23+i*36,{fill:d}))}});
+    // con dấu tròn: icon vương quốc trong game (giữ nguyên hình), chưa chọn thì nhắc chọn
+    put(c,{x:152,y:150},()=>{c.fillStyle=mix(a,"#000000",.16);c.globalAlpha=.3;c.beginPath();c.arc(5,7,102,0,7);c.fill();c.globalAlpha=1;scallop(c,94,26,"#fff");const im=kd&&art(KICON(kd));
+      if(im){const w=186;c.save();c.imageSmoothingQuality="high";c.drawImage(im,-w/2,-w/2,w,w);c.restore();return}
+      c.fillStyle=lt(kd?.1:.5);c.beginPath();c.arc(0,0,88,0,7);c.fill();if(kd)return;c.fillStyle="#fffefb";c.beginPath();c.arc(0,0,74,0,7);c.fill();
+      c.strokeStyle=lt(.2);c.lineWidth=3;c.setLineDash([9,8]);c.beginPath();c.arc(0,0,81,0,7);c.stroke();c.setLineDash([]);c.font=`400 35px ${FT}`;["Chọn","Vương","Quốc"].forEach((x,i)=>say(c,x,0,-23+i*36,{fill:d}))});
     [[1010,96,20],[1052,146,11],[968,150,9],[1016,226,15],[934,82,8]].forEach(([x,y,r])=>spark(c,x,y,r,"#fffffff2"));
     // logo game
     {const im=art(LOGO),w=344,h=w*101/288;if(im)c.drawImage(im,1323-w/2,46,w,h)}
@@ -3607,7 +3607,7 @@ const Card=(()=>{
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,TOUCH=matchMedia("(hover:none)").matches;
   let url="";
   async function picture(){ // chờ font và hình tải đủ rồi vẽ ra ảnh gấp 4/3 khổ mẫu (1440×2160, thẻ cư dân 2160×1235)
-    await Promise.race([warm(),new Promise(r=>setTimeout(r,6000))]);await Promise.all([...st.it.map(i=>i.t==="s"?stk(i.s).p:i.t==="b"&&badge(i.s)?badge(i.s).p:0),...T==="cu"?[raw(LOGO).p,st.kd&&raw(`assets/genre/${GLOGO[st.kd]}.png`).p]:[]]);const q=4/3,v=mkc(PW*q,PH*q),c=v.getContext("2d");c.scale(q,q);paint(c);
+    await Promise.race([warm(),new Promise(r=>setTimeout(r,6000))]);await Promise.all([...st.it.map(i=>i.t==="s"?stk(i.s).p:i.t==="b"&&badge(i.s)?badge(i.s).p:0),...T==="cu"?[raw(LOGO).p,st.kd&&raw(KICON(st.kd)).p]:[]]);const q=4/3,v=mkc(PW*q,PH*q),c=v.getContext("2d");c.scale(q,q);paint(c);
     const b=await new Promise((ok,no)=>v.toBlob(x=>x?ok(x):no(new Error("toBlob")),"image/jpeg",.93));v.width=v.height=1;return b}
   async function saveIt(){const b=$("#cdsv"),t=TPL[T];if(b.disabled)return;if(T==="cu"&&!st.kd)return callKd();if(bare())return tip("Trang còn trống trơn, bạn vẽ hay dán gì đó trước nha~");b.disabled=true;b.textContent=T==="gt"?"Lưu…":"Đang lưu…";sel=0;act=-1;need();
     try{const f=await picture();if(!here()||pk||TPL[T]!==t)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
@@ -3659,7 +3659,7 @@ const Card=(()=>{
   const face=c=>{cancelAnimationFrame(anim);root.classList.remove("pk",...Object.keys(TPL));root.classList.add(c);pk=c==="pk";base=null;Nav.at("frameCard")}; // Nav.at: cập nhật nút góc trái và bảng DEV
   const sheetOn=()=>root.querySelector(".sheet.on");
   function gallery(){if(mode==="pen")setPen(false);flush();shut();tip();sel=0;act=-1;face("pk");need()}
-  function start(t){swap(t);face(t);rig();const d=TPL[t];cv.setAttribute("aria-label",d.alt);$("#cdsv").textContent=d.save;sel=0;act=-1;W=0;layout();ui();penUI();
+  function start(t){swap(t);face(t);rig();if(t==="cu")KINGDOMS.forEach(k=>raw(KICON(k)));const d=TPL[t];cv.setAttribute("aria-label",d.alt);$("#cdsv").textContent=d.save;sel=0;act=-1;W=0;layout();ui();penUI();
     const g0=Gen;setTimeout(()=>{if(g0===Gen&&!pk&&T===t&&isEmpty(st)&&!U.length&&!mode&&!sheetOn())tip(d.tip,5200)},700)}
   async function enter(){const g0=Gen,p=player,fresh=!P||P.id!==p.id;
     if(fresh){P={id:p.id,name:p.name,vip:p.vip,collect:p.collect,first:p.first};FT0=null;BD.clear();INKS.clear();for(const t in TPL)S[t]={st:blank(t),U:[],V:[]};({st,U,V}=S[T])}
