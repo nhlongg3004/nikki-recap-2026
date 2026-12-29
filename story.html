@@ -315,8 +315,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .tw6 .nm{font-weight:800;color:var(--c2)}
 .f2 .tw .nm,.tw8 .nm,.tw10 .nm{font-weight:800;color:var(--c2)}
 /* Danh sách 10 trang phục: thẻ trắng gọn có số thứ tự, hiện lần lượt; chiều cao co theo màn hình để vừa cả máy nhỏ (667px) */
-.suits6{list-style:none;margin:18px 0 0;padding:0 30px;width:100%;display:flex;flex-direction:column;gap:min(7px,calc(1*var(--vh)))}
-.suits6 li{display:flex;align-items:center;gap:10px;padding:min(7px,calc(.9*var(--vh))) 14px;border-radius:14px;background:#fff;border:1.5px solid var(--c1);
+.suits6{list-style:none;margin:18px 0 0;padding:0 30px;width:100%;display:flex;flex-direction:column;--gs:clamp(5px,calc(1.92*var(--vh) - 9.2px),7px);gap:var(--gs)} /* 5px ở màn cao 740px → 7px ở 844px, co đều để không chỗ nào bị chật */
+.suits6 li{display:flex;align-items:center;gap:10px;padding:var(--gs) 14px;border-radius:14px;background:#fff;border:1.5px solid var(--c1);
   box-shadow:0 4px 12px #c7375c12;text-align:left;opacity:0;transform:translateY(8px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .suits6 li.on{opacity:1;transform:none}
 .suits6 .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font:800 12px/1 var(--f-ttl);color:var(--c4)}
@@ -354,10 +354,14 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f6.done{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .f6.done .hint6,.f6.done .go6{display:none}
 .f6.done .tw6{font-size:min(19px,calc(2.6*var(--vh)));line-height:1.6}
-/* Kết quả quiz: Deobby nói (ảnh nhỏ + bong bóng) */
-.db6{display:flex;align-items:center;gap:8px;margin:0 auto 2px;width:min(290px,calc(100% - 60px));text-align:left} /* chừa chỗ nút góc trái */
-.db6 img{flex:none;width:min(44px,calc(6*var(--vh)));height:auto;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #ffc2d4;object-fit:cover;object-position:top;aspect-ratio:1}
-.db6t{flex:1;background:#fff;border-radius:12px;padding:3px 10px;box-shadow:0 0 0 2px #ffd6e2;line-height:1.35}
+/* Kết quả quiz: Deobby nói (ảnh tròn có tên bên dưới + bong bóng), rồi tới câu dẫn .ln6 cách ra một quãng */
+.db6{display:flex;align-items:center;gap:12px;margin:0 auto;width:min(300px,calc(100% - 24px));text-align:left} /* chừa chỗ hai nút tròn ở góc */
+.db6a{flex:none;display:flex;flex-direction:column;align-items:center;gap:min(8px,calc(.9*var(--vh)))}
+.db6a .pf{display:block;width:min(80px,calc(10*var(--vh)));aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #ffc2d4}
+.db6a .pf img{display:block;width:114%;margin:-2% 0 0 -7%}
+.db6a .who{font:400 min(17px,calc(2.3*var(--vh)))/1 var(--f-ttl);color:var(--pk);letter-spacing:.03em}
+.db6t{flex:1;min-width:0;background:#fff;border-radius:14px;padding:min(8px,calc(.8*var(--vh))) 12px;box-shadow:0 0 0 2px #ffd6e2;line-height:1.35;overflow-wrap:anywhere}
+.ln6{display:block;margin-top:min(16px,calc(1.8*var(--vh)));letter-spacing:.05em;word-spacing:.06em;line-height:1.7}
 .f6.done .suits6{margin-top:min(18px,calc(1.8*var(--vh)))}
 /* Máy rất thấp (≤620px, vd 320×568): thẻ mỏng hơn, chữ dẫn sát hơn */
 @media (max-height:620px){
@@ -846,6 +850,15 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .f6 .suits6 li{padding-top:5px;padding-bottom:5px}
   .f6 .go6{height:42px;margin-top:10px}
 }
+/* Màn kết quả trên máy thấp hơn nữa (375×667, 360×640): thẻ mỏng thêm chút để phần Deobby nói (tên dài thì thoại 4 dòng) không đẩy thẻ cuối xuống nút Tiếp tục */
+@media (max-height:680px) and (max-width:519px){
+  .f6.done .suits6 li{padding-top:4px;padding-bottom:4px}
+}
+@media (max-height:655px) and (max-width:519px){
+  .f6.done .suits6 li{padding-top:3px;padding-bottom:3px}
+  .db6t{padding-top:4px;padding-bottom:4px}
+  .ln6{margin-top:9px;line-height:1.55}
+}
 /* Big Event, Nhà Nhỏ, 10 trang phục trên màn rất thấp (iPhone SE mở Safari 375×553, máy 360×640 mở trong app): không để nội dung bị cắt hay chạm nút */
 @media (max-height:620px) and (max-width:519px){
   .tw7{flex:none;font-size:16px;line-height:1.45;min-height:2.9em}
@@ -861,8 +874,11 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .f6.flat .tw6{padding:0 30px}
   .f6 .hint6{margin-top:2px;min-height:18px;font-size:12.5px;line-height:1.4}
   .f6 .suits6{margin-top:7px;padding:0 10px;gap:4px}
-  .f6 .suits6 li{padding-top:3px;padding-bottom:3px}
+  .f6 .suits6 li,.f6.done .suits6 li{padding-top:2.5px;padding-bottom:2.5px}
   .f6 .go6{height:40px;margin-top:8px}
+  .db6{gap:9px}.db6a{gap:4px}.db6a .pf{width:calc(9.2*var(--vh))}
+  .db6t{padding:3px 9px}
+  .ln6{margin-top:7px;line-height:1.5}
 }
 @media (max-width:359px){.tw7{padding:0 50px}} /* chừa chỗ cho hai nút tròn ở góc (frame này không có lề hai bên) */
 /* Frame Gu trên màn rất thấp (320×568, trình duyệt trong app): thu gọn để thẻ cuối không chạm nút Tiếp tục */
@@ -2349,11 +2365,11 @@ const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
   "Đúng 1/3 bộ, cũng không tệ đâu nha~",
   "Giỏi quá, đúng 2/3 bộ rồi!",
   "Trí nhớ siêu đỉnh! Đúng cả 3/3 bộ luôn~"];
+const DB6="assets/npc/end/deobby.webp"; // ảnh Deobby ở phần kết quả (cùng file với trang kết)
 async function frame6(){Nav.at("frame6");
   const f6=$("#f6"),name=player.name,list=(player.firstSuits||[]).slice(0,10),ol=$("#suits6"),tw=$("#tw6"),hint=$("#hint6"),btn=$("#go6");
   const quiz=list.length>=3&&!FF.active(); // mở từ mục lục: không chơi lại quiz, hiện thẳng 10 bộ
   f6.classList.toggle("done",!quiz);f6.classList.toggle("flat",!quiz); // không có quiz: dùng luôn bố cục kết quả, bỏ chỗ của gợi ý + nút
-  ol.style.transform=ol.style.transition="";
   hint.textContent="";hint.style.opacity="";
   // 7 bộ gây nhiễu: lấy ngẫu nhiên trong kho tên bộ của game, bỏ các bộ nằm trong 10 bộ đầu tiên của người chơi
   // Bộ nhiễu chỉ lấy trong các bộ có icon (bộ đã phát hành ở VN) để thẻ nào cũng có hình, không lộ đáp án
@@ -2372,7 +2388,7 @@ async function frame6(){Nav.at("frame6");
   ol.innerHTML="";
   const ic=await iconP,decoyNames=quiz?await decoyP:[];
   const icSrc=t=>ic[t]?`assets/suits/${ic[t]}.webp`:"";
-  await preloadImgs([...list,...decoyNames].map(icSrc).filter(Boolean));
+  await preloadImgs([...[...list,...decoyNames].map(icSrc).filter(Boolean),...(quiz?[DB6]:[])]);
   const mk=(t,i)=>{const li=document.createElement("li");li.dataset.i=i;
     li.innerHTML=`<span class="n">${i+1}</span>${ic[t]?`<img class="si" src="${icSrc(t)}" alt="">`:""}<span class="t"></span><span class="ck"></span>`;li.querySelector(".t").textContent=t;return li};
   const items=list.map(mk);
@@ -2408,14 +2424,13 @@ async function frame6(){Nav.at("frame6");
     // 3 bộ đúng mà user không chọn: viền nét đứt để lộ đáp án
     items.slice(0,3).forEach(li=>{if(!picked.has(li))li.classList.add("miss")});
     tw.classList.add("out");await sleep(650);
-    // Chuyển sang bố cục kết quả (gọn hơn); danh sách trượt mượt từ chỗ cũ về chỗ mới thay vì nhảy
-    const y0=ol.getBoundingClientRect().top;
+    // Chuyển sang bố cục kết quả (gọn hơn); từng thẻ trượt mượt từ chỗ cũ về chỗ mới thay vì nhảy
+    const y0=order.map(li=>li.getBoundingClientRect().top);
     f6.classList.add("done");
-    tw.innerHTML=`<span class="db6"><img src="assets/npc/deobby.png" alt="Deobby"><span class="db6t"><span class="nm"></span> ${QUIZ6_RESULT[score]}</span></span>Đây là 10 trang phục đầu tiên của năm&nbsp;2026:`;tw.querySelector(".nm").textContent=name;
-    const dy=(y0-ol.getBoundingClientRect().top)/Fit.s;
-    ol.style.transition="none";ol.style.transform=`translateY(${dy}px)`;void ol.offsetWidth;
-    ol.style.transition="transform .8s var(--ease)";ol.style.transform="";
-    setTimeout(()=>{ol.style.transition=""},900);
+    tw.innerHTML=`<span class="db6"><span class="db6a"><span class="pf"><img src="${DB6}" alt=""></span><span class="who">Deobby</span></span><span class="db6t"><span class="nm"></span> ${QUIZ6_RESULT[score]}</span></span><span class="ln6">Đây là 10 trang phục đầu tiên của năm&nbsp;2026:</span>`;tw.querySelector(".nm").textContent=name;
+    const dy=order.map((li,k)=>(y0[k]-li.getBoundingClientRect().top)/Fit.s);
+    order.forEach((li,k)=>{li.style.transition="none";li.style.transform=`translateY(${dy[k]}px)`});void ol.offsetWidth;
+    order.forEach(li=>{li.style.transition="";li.style.transform=""});
     tw.classList.remove("out");
     await sleep(1800);
     // Bộ nhiễu mờ đi → 3 bộ đúng trượt lên đầu (FLIP) → bộ 4–10 hiện lần lượt bên dưới
