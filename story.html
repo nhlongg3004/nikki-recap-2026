@@ -2960,7 +2960,7 @@ async function frameIt(){Nav.at("frameIt");
   const fn=$("#fn"),bye=farewell(fn,{npc:"mumu",who:"Mumu",line:"Mumu sẽ giữ những trang này cho bạn. Năm 2027 ghé chơi nhiều hơn để mình cùng viết tiếp nha!"});
   fn.hidden=false;Progress.set(stepOf("frameIt"),9000);clearWhite();
   await sleep(500);
-  await typewrite($("#twn"),[{text:"Năm 2026, "},{text:player.name,cls:"nm"},{text:" mới ghé Lục Địa Ảo Ảnh một chút thôi, nên Sách Thời Gian vẫn còn nhiều trang để trống lắm~"}],{scale:1.4});
+  await typewrite($("#twn"),[{text:"Năm 2026, "},{text:player.name,cls:"nm"},{text:" mới ghé Lục Địa Ảo Ảnh một chút thôi, nên Ngôi Sao Thời Gian vẫn còn nhiều trang để trống lắm~"}],{scale:1.4});
   await sleep(700);
   bye();
 }
@@ -2985,7 +2985,7 @@ async function frameEnd(){const first=!Toc.done();Toc.mark();Nav.at("frameEnd");
   {const v=$("#fekv");v.addEventListener("playing",()=>v.classList.add("on"),{once:true});v.preload="auto";if(!REDUCED)v.play().catch(()=>{})}
   fe.hidden=false;Progress.set(stepOf("frameEnd"),11000);clearWhite();
   await sleep(500);
-  await typewrite($("#twe"),[{text:"Vậy là Sách Thời Gian 2026 của "},{text:player.name,cls:"nm"},{text:" đã lật đến trang cuối rồi đó. Có phải có nhiều cảm xúc lắm đúng không? Năm vừa qua đã có thật nhiều sự kiện, thật lòng cảm ơn bạn đã cùng Mumu du hí khắp Lục Địa Ảo Ảnh nha~"}],{scale:1.4});
+  await typewrite($("#twe"),[{text:"Vậy là Ngôi Sao Thời Gian 2026 của "},{text:player.name,cls:"nm"},{text:" đã đi đến trang cuối rồi đó. Có phải có nhiều cảm xúc lắm đúng không? Năm vừa qua đã có thật nhiều sự kiện, thật lòng cảm ơn bạn đã cùng Mumu du hí khắp Lục Địa Ảo Ảnh nha~"}],{scale:1.4});
   await sleep(700);
   bye();
 }
