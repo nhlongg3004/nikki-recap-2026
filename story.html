@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sách Thời Gian 2026</title>
-<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=2">
 <style>
 :root{--paper:#fffbf4;--ink:#7d4a5a;--soft:#b07d8c;--c1:#ffc2d4;--c2:#ff6996;--c3:#fff0f4;--c4:#ff437b;--ok:#3aa57a;
-  --f-ttl:"DFVN Tan Harmoni","Baloo 2",serif;--f-txt:"1FTV Naserra",Quicksand,sans-serif;--pk:#ff6996;--pk2:#ff437b;--pk3:#ff5787;--pkl:#ff88a7;--cr:#fffbb4;--pks:#d77a95}
+  --f-ttl:"DFVN Tan Harmoni","Baloo 2",serif;--f-txt:"1FTV Naserra",Quicksand,sans-serif;--f-num:"Nikki So",var(--f-ttl);--f-nut:"Nikki So Chu",var(--f-txt);--pk:#ff6996;--pk2:#ff437b;--pk3:#ff5787;--pkl:#ff88a7;--cr:#fffbb4;--pks:#d77a95}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior:none}
 body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(--ink);display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -185,8 +185,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .npc2.idle{animation:f2breathe 3.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes f2breathe{50%{transform:translateY(-4px) scaleY(1.008)}}
 /* Ngày: từng chữ số hiện lên nhẹ, sau đó thỉnh thoảng nhích lên rất khẽ lần lượt */
-.bigdate .dg{margin:0 .075em} /* viền dày ~8px nên giãn rộng để các số không dính nhau */
-.bigdate .dg.sl{margin:0 .15em}
+.bigdate .dg{margin:0 .03em} /* viền dày nên giãn thêm chút để các số không dính nhau */
+.bigdate .dg.sl{margin:0 .05em}
 .bub2 .ago{font-weight:800;color:#e0a21a;text-shadow:0 1px 0 #fff3c4}
 .bigdate .dg{display:inline-block;animation:dgIn .55s var(--soft-out) both}
 @keyframes dgIn{from{opacity:0;transform:translateY(.25em)}}
@@ -206,7 +206,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f2head{font:700 17px/1.5 var(--f-txt);color:var(--ink);text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
 .f2head.on{opacity:1;transform:none}
 /* Viền trắng dày kiểu sticker + bóng nhẹ (giống "2026" ở frame 1) để ngày không chìm vào tóc hồng của Nikki trong video */
-.bigdate{display:inline-block;margin-top:4px;font:800 clamp(44px,calc(14.2*var(--vw)),62px)/1.1 var(--f-ttl);color:var(--c4);white-space:nowrap;
+.bigdate{display:inline-block;margin-top:9px;font:800 clamp(38px,calc(12.7*var(--vw)),56px)/1.1 var(--f-ttl);color:var(--c4);white-space:nowrap;
   text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 16px #5a3a4040;
   opacity:0;transform:translateY(10px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
 .bigdate.on{opacity:1;transform:none}
@@ -242,7 +242,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Giờ chơi + nhãn hạng hiện cùng 1 lượt; Mumu + bong bóng thoại hiện cùng 1 lượt → mỗi cặp dùng chung đúng 1 nhịp mờ/trượt */
 #f3 .hrs3,#f3 .top3{transition:opacity .9s var(--ease),transform .9s var(--ease)}
 #f3 .npc3,#f3 .bub3{transition:opacity 1s var(--ease),transform 1s var(--ease)}
-.hrs3 .tl{margin-right:.04em}
+.hrs3 .tl{margin-right:.14em}
 .npc3{position:absolute;left:4px;bottom:calc(64px + env(safe-area-inset-bottom));width:190px;opacity:0;transform:translateY(16px);
   filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 18px #c7375c22);
   transition:opacity 1.4s var(--ease),transform 1.8s var(--soft-out)}
@@ -421,7 +421,9 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .glt{font:600 11.5px/1.3 var(--f-txt);color:var(--ink)}
 #kdl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 6px}
 .kd{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 4px;align-items:center;column-gap:4px;row-gap:3px;white-space:nowrap;min-width:0}
-.kd .glg{height:26px}
+/* Logo tự co theo bề ngang màn và số chữ số lớn nhất trong thẻ (--nd), để số không lấn sang cột bên cạnh */
+#kdl,.chips{--gl:calc(((min(100*var(--vw) - 44px,350px) - 43px)/3 - 4px - var(--nd,2)*9.6px)/3.03)}
+.kd .glg{height:min(26px,var(--gl))}
 .kd .bar{grid-column:1/3!important}
 .kd.zero .glg{filter:grayscale(.6);opacity:.55}
 .kd .bar{height:5px;border-radius:99px;background:var(--c3);overflow:hidden;grid-column:2}
@@ -432,7 +434,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .chips span{display:flex;min-width:0;align-items:center;gap:4px;white-space:nowrap;font:600 11.5px/1.5 var(--f-txt);color:var(--ink)}
-.chips .glg{height:25px}
+.chips .glg{height:min(25px,var(--gl))}
 .chips span b{font:800 14px/1 var(--f-ttl);color:var(--c4);font-variant-numeric:tabular-nums}
 /* Thẻ ghép đôi: người chơi có bộ sưu tập 2026 trùng nhiều nhất (Jaccard) */
 .mt{width:100%;max-width:350px;margin-top:12px;padding:12px 14px;border-radius:16px;display:flex;align-items:center;gap:12px;text-align:left;
@@ -453,11 +455,11 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
   .twg{font-size:15px;line-height:1.55;min-height:3.1em}
   .boxg{margin-top:6px;padding:7px 12px 8px}.boxg h3{margin-bottom:4px}
   #kdl,.chips{gap:5px 6px}
-  .mt{margin-top:8px;padding:8px 12px;gap:10px}.mt .pc{width:60px;height:60px}.mt .pc::before{inset:6px}.mt .pc b{font-size:17px}
+  .mt{margin-top:8px;padding:8px 12px;gap:10px}.mt .pc{width:60px;height:60px}.mt .pc::before{inset:6px}.mt .pc b{font-size:16px}
   .mt .tx{font-size:12px;line-height:1.4}.mt .tx .who{font-size:16px}
 }
-/* Màn hẹp (≤360px): logo nhỏ lại để số bộ không đè lên logo khi xếp 3 cột */
-@media (max-width:360px){.kd .glg,.chips .glg{height:20px}.kd b,.chips span b{font-size:12.5px}}
+/* Màn rất hẹp: số nhỏ lại chút để nhường chỗ cho logo */
+@media (max-width:349px){#kdl,.chips{--gl:calc(((100*var(--vw) - 87px)/3 - 3px - var(--nd,2)*8.8px)/3.03)}.kd{column-gap:3px}.chips span{gap:3px}.kd b,.chips span b{font-size:12.8px}}
 
 /* ---------- Frame 9: tài nguyên đã tiêu trong năm 2026 (Kim Cương, Tim, Vàng, Thẻ Sao) ---------- */
 .f9{background:var(--paper);align-items:center;justify-content:center;text-align:center}
@@ -808,9 +810,15 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 /* Số lớn có viền nằm giữa câu: viền tràn ra ~6px quanh chữ nên chừa khoảng trống hai bên và trên dưới, không dính vào chữ bên cạnh / dòng trên */
 .w5suit b,.sum7 b,.sum8 b,.twg .x,.hrs3 b,.fo .sub b,.fo .foot b{display:inline-block;margin:.22em .34em;line-height:1.1;vertical-align:-.06em}
 .days,.w5big{gap:16px} /* số lớn + đơn vị ("299 món đồ", "18 ngày") */
-/* Giãn giữa các chữ số trong số lớn (font tiêu đề + viền làm các số dính nhau, vd 0/4, 5/42); letter-spacing thêm khoảng sau ký tự cuối nên bớt lề phải tương ứng */
-.w5suit b,.sum7 b,.sum8 b,.twg .x,.hrs3 b,.fo .sub b,.fo .foot b{letter-spacing:.14em;margin-right:.2em}
-.days b,.w5big b{letter-spacing:.06em;margin-right:-.06em}
+/* Giãn nhẹ giữa các chữ số trong số lớn vì có viền; letter-spacing thêm khoảng sau ký tự cuối nên bớt lề phải tương ứng */
+.w5suit b,.sum7 b,.sum8 b,.twg .x,.hrs3 b,.fo .sub b,.fo .foot b{letter-spacing:.05em;margin-right:.29em}
+.days b,.w5big b{letter-spacing:.02em;margin-right:-.02em}
+/* ---------- Font số ----------
+   Số liệu (ngày tháng, số ngày, số bộ, %, hạng, ID…) dùng bộ số Baloo 2 giống bảng DEV cho dễ đọc.
+   Câu dẫn đầu frame và tiêu đề có "2026" giữ nguyên số của font cũ (không thêm vào đây). Chữ đi kèm số vẫn là font cũ. */
+.bigdate,.days b,.hrs3 b,.top3 b,.suits6 .n,.sum7 b,.big .pct b,.boxg h3 b,.kd b,.chips span b,.mt .pc b,.w5big b,.w5suit b,.w5top b,.hm b,.rs b,.nt b,
+.fo .sub b,.fo .foot b,.idbox,.uid code,.tocl i{font-family:var(--f-num)!important}
+.nu,.bub2 .ago,.slot4 span,.mt .tx .who small,.mt .tx b,.rs .rk,.hm .rk,.hint6,.load p b{font-family:var(--f-nut)!important} /* .nu: số lẻ nằm trong câu */
 /* Frame 2: dòng "Ngày đầu … là:" chữ trắng viền hồng */
 .f2 .f2head{color:#fff;text-shadow:1.10px 0.00px 0 #ff6996,0.78px 0.78px 0 #ff6996,0.00px 1.10px 0 #ff6996,-0.78px 0.78px 0 #ff6996,-1.10px 0.00px 0 #ff6996,-0.78px -0.78px 0 #ff6996,-0.00px -1.10px 0 #ff6996,0.78px -0.78px 0 #ff6996,2.20px 0.00px 0 #ff6996,2.15px 0.44px 0 #ff6996,2.02px 0.87px 0 #ff6996,1.81px 1.26px 0 #ff6996,1.52px 1.59px 0 #ff6996,1.16px 1.87px 0 #ff6996,0.76px 2.06px 0 #ff6996,0.33px 2.17px 0 #ff6996,-0.11px 2.20px 0 #ff6996,-0.55px 2.13px 0 #ff6996,-0.97px 1.98px 0 #ff6996,-1.35px 1.74px 0 #ff6996,-1.67px 1.43px 0 #ff6996,-1.92px 1.07px 0 #ff6996,-2.10px 0.66px 0 #ff6996,-2.19px 0.22px 0 #ff6996,-2.19px -0.22px 0 #ff6996,-2.10px -0.66px 0 #ff6996,-1.92px -1.07px 0 #ff6996,-1.67px -1.43px 0 #ff6996,-1.35px -1.74px 0 #ff6996,-0.97px -1.98px 0 #ff6996,-0.55px -2.13px 0 #ff6996,-0.11px -2.20px 0 #ff6996,0.33px -2.17px 0 #ff6996,0.76px -2.06px 0 #ff6996,1.16px -1.87px 0 #ff6996,1.52px -1.59px 0 #ff6996,1.81px -1.26px 0 #ff6996,2.02px -0.87px 0 #ff6996,2.15px -0.44px 0 #ff6996,0 3px 8px #c2416a40}
 .days b{font-size:clamp(88px,calc(28*var(--vw)),118px)}
@@ -855,6 +863,8 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .f6.done .suits6 li{padding-top:4px;padding-bottom:4px}
 }
 @media (max-height:655px) and (max-width:519px){
+  .homeh.dense{gap:6px}.homeh.dense .hm{padding:6px 11px}
+  .boxg{margin-top:5px}.mt{margin-top:6px}
   .f6.done .suits6 li{padding-top:3px;padding-bottom:3px}
   .db6t{padding-top:4px;padding-bottom:4px}
   .ln6{margin-top:9px;line-height:1.55}
@@ -869,6 +879,11 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .homeh{gap:7px;margin-top:9px}
   .hm{padding:7px 12px;gap:10px}
   .hm .ic{width:32px;height:32px;font-size:16px}
+  .homeh.dense{gap:5px;margin-top:7px} /* nhiều dòng (6–7 thẻ) */
+  .homeh.dense .hm{padding:4px 10px;gap:9px}
+  .homeh.dense .hm .ic{width:26px;height:26px;font-size:13px}
+  .homeh.dense .hm .tx{font-size:12.5px;line-height:1.35}
+  .homeh.dense .hm .rk{margin-top:3px;padding:1px 9px}
   .f6:not(.done){padding-top:14px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
   .f6:not(.done) .tw6{padding:0 30px;font-size:16px;line-height:1.4}
   .f6.flat .tw6{padding:0 30px}
@@ -887,7 +902,15 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .twg{font-size:15px;line-height:1.42;min-height:0;padding:0 30px}
   .boxg{margin-top:5px;padding:5px 11px 6px}.boxg h3{margin-bottom:3px}
   #kdl,.chips{gap:4px 6px}
-  .mt{margin-top:6px;padding:6px 10px}.mt .pc{width:54px;height:54px}.mt .tx{font-size:11.5px;line-height:1.35}
+  .kd .glg,.chips .glg{height:min(21px,var(--gl))}
+  .mt{margin-top:6px;padding:6px 10px}.mt .pc{width:54px;height:54px}.mt .pc b{font-size:14.5px}.mt .tx{font-size:11.5px;line-height:1.35}
+}
+/* Thấp hơn nữa (máy 360×640 mở trong app, còn chừng 512): logo Big Event nằm cùng hàng với tiêu đề */
+@media (max-height:560px) and (max-width:519px){
+  #ctg{position:relative}#ctg h3{margin:0}
+  #ctg .chips{position:absolute;left:80px;top:50%;transform:translateY(-50%)}
+  .res9{gap:5px;margin-top:7px}.rs{padding:5px 14px}.rs .rk{margin-top:3px;padding:1px 9px}
+  .end9{margin-top:8px;line-height:1.45}
 }
 .nt.off{background:#fbf6f7}
 .suits6 .t,.big .nm7,.boxg h3,.fr8.own .nm8{color:var(--pk2)}
@@ -987,7 +1010,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .fo .lead .nm,.fo .lead .dt{font-weight:800;color:var(--c4)}
 .fo .ttl{margin:8px 0 2px;font:400 40px/1.1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md),0 8px 16px #c2416a33}
 .fo .sub{margin:0;font:600 15px/1.5 var(--f-txt);color:var(--soft)}
-.fo .sub b,.fo .foot b{margin:0 3px;font:400 20px/1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md);font-variant-numeric:tabular-nums}
+.fo .sub b,.fo .foot b{margin:0 .3em 0 .35em;font:400 20px/1 var(--f-ttl);color:var(--pk);text-shadow:var(--ring-md);font-variant-numeric:tabular-nums}
 .fo .foot b{font-size:24px}
 .fo .up{opacity:0;transform:translateY(10px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
 .fo .up.on{opacity:1;transform:none}
@@ -2362,9 +2385,9 @@ const loadSuitIcons=()=>suitIconP||(suitIconP=fetch("data/suit_icons.json").then
 const preloadImgs=srcs=>Promise.race([Promise.all(srcs.map(s=>{const im=new Image();im.src=s;return im.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);
 const QUIZ6_RESULT=[ // nháp – sẽ biên tập cùng toàn bộ text
   "Ơ, quên hết rồi sao~ Không sao, cùng xem lại nhé!",
-  "Đúng 1/3 bộ, cũng không tệ đâu nha~",
-  "Giỏi quá, đúng 2/3 bộ rồi!",
-  "Trí nhớ siêu đỉnh! Đúng cả 3/3 bộ luôn~"];
+  `Đúng <span class="nu">1/3</span> bộ, cũng không tệ đâu nha~`,
+  `Giỏi quá, đúng <span class="nu">2/3</span> bộ rồi!`,
+  `Trí nhớ siêu đỉnh! Đúng cả <span class="nu">3/3</span> bộ luôn~`];
 const DB6="assets/npc/end/deobby.webp"; // ảnh Deobby ở phần kết quả (cùng file với trang kết)
 async function frame6(){Nav.at("frame6");
   const f6=$("#f6"),name=player.name,list=(player.firstSuits||[]).slice(0,10),ol=$("#suits6"),tw=$("#tw6"),hint=$("#hint6"),btn=$("#go6");
@@ -2598,8 +2621,8 @@ async function frameGu(){Nav.at("frameGu");
   await sleep(500);
 
   // 7 vương quốc: thanh dài theo vương quốc nhiều nhất
-  const mx=Math.max(1,...KINGDOMS.map(n));
-  $("#kdl").innerHTML="";
+  const mx=Math.max(1,...KINGDOMS.map(n)),nd=(el,a)=>el.style.setProperty("--nd",Math.max(2,...a.map(v=>String(v).length)));
+  $("#kdl").innerHTML="";nd($("#kdl"),KINGDOMS.map(n));
   const bars=KINGDOMS.map(k=>{const r=document.createElement("div");r.className="kd"+(n(k)?"":" zero");
     r.innerHTML=`${glogo(k)}<b>${n(k)}</b><div class="bar"><i></i></div>`;$("#kdl").append(r);return r});
   $("#kdg").classList.add("on");
@@ -2612,7 +2635,7 @@ async function frameGu(){Nav.at("frameGu");
   await sleep(700);
   $("#otl").innerHTML="";
   // Gộp các nhóm dùng chung 1 logo, hiện đủ tất cả (không cắt bớt)
-  const og=new Map();others.forEach(k=>{const key=GLOGO[k]||("g"+k),o=og.get(key)||{k,c:0};o.c+=g[k];og.set(key,o)});
+  const og=new Map();others.forEach(k=>{const key=GLOGO[k]||("g"+k),o=og.get(key)||{k,c:0};o.c+=g[k];og.set(key,o)});nd($("#otl"),[...og.values()].map(o=>o.c));
   [...og.values()].sort((a,b)=>b.c-a.c).forEach(o=>{const s=document.createElement("span");s.innerHTML=`${glogo(o.k)}<b>${o.c}</b>`;$("#otl").append(s)});
   $("#otg").classList.add("on");await countUp($("#otn"),otTot,900);
   await sleep(1000);
@@ -3018,7 +3041,7 @@ function cardFeats(){
 const Card=(()=>{
   const PW=1080,PH=1620,DEG=Math.PI/180,INKK=1.5,MAX=40; // INKK: độ nét lớp mực; MAX: số sticker/chữ tối đa trên thiệp
   const DARK="#4a1f38",LINE="#5a2c47",ROSE="#d94f82",SHD="#e8c8d5";
-  const FT='"1FTV Naserra",Quicksand,sans-serif',FB='"DFVN Tan Harmoni","Baloo 2",serif',FH='"Grape Nuts",Quicksand,sans-serif',FQ='Quicksand,sans-serif',FE='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const FT='"1FTV Naserra",Quicksand,sans-serif',FB='"DFVN Tan Harmoni","Baloo 2",serif',FN='"Nikki So",'+FB,FH='"Grape Nuts",Quicksand,sans-serif',FQ='Quicksand,sans-serif',FE='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   const FONTS={a:[400,FT],b:[400,FB],c:[400,FH],d:[700,FQ]},fnt=(k,px)=>`${FONTS[k][0]} ${px}px ${FONTS[k][1]}`;
   const COLORS=["#4a1f38","#ff5c93","#ef4b56","#ff9a3d","#ffd04a","#5cc07a","#4fc3d9","#5a8fee","#9a7be0","#9b6a4f","#ffffff"];
 
@@ -3124,7 +3147,7 @@ const Card=(()=>{
     const v=mkc(w*S,h*S),c=v.getContext("2d");c.scale(S,S);c.translate(w/2,h/2);const o={cv:v,w,h};
     const shadow=on=>{c.shadowColor=on?"#8a3a584d":"transparent";c.shadowBlur=on?7*S:0;c.shadowOffsetX=on?3*S:0;c.shadowOffsetY=on?4*S:0};
     if(kind==="round"){c.translate(0,-10);shadow(1);scallop(c,126,18,"#fff");shadow(0);scallop(c,115,18,grad(c,-130,130,a,b));c.strokeStyle="#ffffffd0";c.lineWidth=2.6;c.setLineDash([8,6]);c.beginPath();c.arc(0,0,104,0,7);c.stroke();c.setLineDash([]);
-      c.font=`46px ${FE}`;say(c,f.ic,0,-52);const px=fit(c,f.big,94,184,s=>`400 ${s}px ${FB}`,.04);say(c,f.big,0,14+px*.35,{ls:px*.04,st:[[d,px*.17]],fill:"#fff"});
+      c.font=`46px ${FE}`;say(c,f.ic,0,-52);const px=fit(c,f.big,94,184,s=>`400 ${s}px ${FN}`,.04);say(c,f.big,0,14+px*.35,{ls:px*.04,st:[[d,px*.17]],fill:"#fff"});
       let cz=31,L;for(;cz>20;cz--){c.font=`400 ${cz}px ${FT}`;L=bal(c,f.cap,190);if(Math.max(...L.map(s=>c.measureText(s).width))<=236)break}
       const lw=Math.max(...L.map(s=>c.measureText(s).width)),bh=L.length*33+15,y0=66;shadow(1);c.fillStyle="#fff";rr(c,-lw/2-22,y0,lw+44,bh,bh/2>26?24:bh/2);c.fill();shadow(0);c.strokeStyle=b;c.lineWidth=3;c.stroke();
       L.forEach((s,i)=>say(c,s,0,y0+33+i*33,{fill:d}))}
@@ -3132,11 +3155,11 @@ const Card=(()=>{
       c.strokeStyle="#ffffffd0";c.lineWidth=2.6;c.setLineDash([8,6]);rr(c,-W/2+17,-Hh/2+17,W-34,Hh-34,21);c.stroke();c.setLineDash([]);
       c.fillStyle="#fff";c.beginPath();c.arc(-W/2+72,0,43,0,7);c.fill();c.font=`50px ${FE}`;say(c,f.ic,-W/2+72,18);
       const x=48,mw=W-162;let cp=31,L;for(;cp>20;cp--){c.font=`400 ${cp}px ${FT}`;L=bal(c,f.cap,mw);if(Math.max(...L.map(s=>c.measureText(s).width))<=mw)break}if(L.length>1)cp=Math.min(cp,28);
-      const px=fit(c,f.big,L.length>1?58:74,mw,s=>`400 ${s}px ${FB}`,.04),gp=px*.2,tot=px*.72+gp+L.length*(cp+3)+4,y0=-tot/2;say(c,f.big,x,y0+px*.72,{ls:px*.04,st:[[d,px*.17]],fill:"#fff"});
+      const px=fit(c,f.big,L.length>1?58:74,mw,s=>`400 ${s}px ${FN}`,.04),gp=px*.2,tot=px*.72+gp+L.length*(cp+3)+4,y0=-tot/2;say(c,f.big,x,y0+px*.72,{ls:px*.04,st:[[d,px*.17]],fill:"#fff"});
       c.font=`400 ${cp}px ${FT}`;L.forEach((s,i)=>say(c,s,x,y0+px*.72+gp+cp+i*(cp+3),{fill:d}))}
     else{const W=w-18,Hh=h-22,ph0=raw(f.img);c.translate(-2,-3);const face=()=>{shadow(1);c.fillStyle="#fff";rr(c,-W/2,-Hh/2,W,Hh,14);c.fill();shadow(0);c.strokeStyle="#ffc2d4";c.lineWidth=2;c.stroke();
         const x=-W/2+13,y=-Hh/2+13,pw=W-26,ph=pw*806/678;c.fillStyle=a;c.fillRect(x,y,pw,ph);if(ph0.im)c.drawImage(ph0.im,x,y,pw,ph);
-        const px=fit(c,"Trọn bộ "+f.big,42,pw-8,s=>`400 ${s}px ${FB}`,.04);say(c,"Trọn bộ "+f.big,0,Hh/2-19,{ls:px*.04,fill:"#ff437b"})};
+        const px=fit(c,"Trọn bộ "+f.big,42,pw-8,s=>`400 ${s}px ${FN}`,.04);say(c,"Trọn bộ "+f.big,0,Hh/2-19,{ls:px*.04,fill:"#ff437b"})};
       face();if(!ph0.im)o.p=ph0.p.then(()=>{c.clearRect(-w,-h,w*2,h*2);face();need()})}
     return o}
 
@@ -3376,7 +3399,7 @@ const Card=(()=>{
 
   // ---------- Vào trang ----------
   // Tải sẵn font vẽ trên thiệp (trang kết gọi trước để vào trang này là có ngay)
-  let warming=null,fontOk=false;const warm=()=>warming||(warming=Promise.all([`400 40px ${FT}`,`400 40px ${FB}`,`400 40px ${FH}`,`800 40px "Baloo 2"`].map(f=>document.fonts.load(f,"Thiệp Hành Trình 2026 ăâđêôơưẠ").catch(()=>{}))));
+  let warming=null,fontOk=false;const warm=()=>warming||(warming=Promise.all([`400 40px ${FT}`,`400 40px ${FN}`,`400 40px ${FH}`,`800 40px "Baloo 2"`].map(f=>document.fonts.load(f,"Thiệp Hành Trình 2026 ăâđêôơưẠ").catch(()=>{}))));
   function bind(){root=$("#fc");if(cv)cv.width=cv.height=1;cv=$("#cdc");cx=cv.getContext("2d");pts.clear();g=null;live=null;raf=0;mode="";to=-1;sel=0;act=-1;W=0;
     cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=up;cv.addEventListener("wheel",wheel,{passive:false});cv.oncontextmenu=e=>e.preventDefault();
     // nút của 3 khung ảnh, khung chọn, 4 nút góc

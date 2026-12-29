@@ -150,3 +150,22 @@
   font-display: swap;
   src: url(naserra.woff2) format('woff2');
 }
+
+/* Font số: 0–9 % / + cắt từ Baloo 2 (font số của bảng DEV), phóng cho cao vừa với chữ bên cạnh. Chỉ có các ký tự này nên luôn đứng TRƯỚC một font chữ:
+   "Nikki So" (đậm 800) đi với DFVN Tan Harmoni, "Nikki So Chu" (đậm 600) đi với 1FTV Naserra. Dùng ở đâu: khối "Font số" trong story.html */
+@font-face {
+  font-family: 'Nikki So';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(so-tieu-de.woff2) format('woff2');
+  unicode-range: U+0025, U+002B, U+002F-0039;
+}
+@font-face {
+  font-family: 'Nikki So Chu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(so-chu.woff2) format('woff2');
+  unicode-range: U+0025, U+002B, U+002F-0039;
+}
