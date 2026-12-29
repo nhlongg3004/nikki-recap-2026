@@ -1147,6 +1147,16 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .cdg button{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:6px;border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 2px #ffd6e2}
 .cdg button:active{transform:scale(.96)}
 .cdg img{width:100%;height:100%;object-fit:contain;min-height:0;pointer-events:none}
+/* Bảng sticker: hàng nút nhóm ở trên, bảng cao cố định để đổi nhóm không bị nhảy */
+.cdsh.stk .pnl{height:min(max(calc(68*var(--vh)),380px),calc(88*var(--vh)),600px);max-height:none}
+.cdsh.stk .cdg{flex:1;align-content:start}
+.cdtb{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:7px clamp(5px,calc(1.8*var(--vw)),8px);margin:4px -4px 12px}
+.cdtb button{position:relative;height:32px;padding:0 clamp(9px,calc(3.2*var(--vw)),14px);border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1.5px #ffc2d4;color:var(--ink);font:400 clamp(13px,calc(3.9*var(--vw)),15px)/1 var(--f-txt);white-space:nowrap}
+.cdtb button::after{content:"";position:absolute;inset:-4px -3px} /* vùng chạm rộng hơn hình */
+.cdtb [aria-pressed=true]{background:var(--pk);box-shadow:none;color:#fff}
+.cdg.nm button{aspect-ratio:auto;padding:6px 3px 7px;gap:4px}
+.cdg.nm img{height:auto;aspect-ratio:1}
+.cdg span{font:400 clamp(11px,calc(3.4*var(--vw)),14px)/1.15 var(--f-txt);color:var(--ink);white-space:nowrap}
 .cdg.ft{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px}
 .cdg.ft button{aspect-ratio:auto;padding:1px;background:none;box-shadow:none}
 .cdg canvas{display:block;height:var(--h);width:auto;pointer-events:none}
@@ -3053,11 +3063,12 @@ function guStats(){
 // Màn hình và ảnh lưu dùng chung 1 hàm paint() nên ảnh lưu ra giống hệt lúc trang trí.
 // Mọi thứ nằm trên máy người chơi, không gửi đi đâu. Mỗi mẫu có bản nháp riêng, giữ trong tab đang mở (sessionStorage), đóng tab là hết.
 
-// Sticker: bỏ file PNG/WebP nền trong suốt vào assets/stickers/ rồi thêm 1 dòng [tên file, tên gọi]. Thêm số 1 ở cuối nếu file chưa có viền trắng (code tự thêm viền).
-// Bộ đang dùng là BỘ TẠM, cắt từ art có sẵn, chờ sticker chính thức.
-const STICKERS=[["mumu-chao.webp","Mumu",1],["mumu-cuoi.webp","Mumu",1],["mumu-phao-hoa.webp","Mumu pháo hoa",1],["chibi-nikki.webp","Nikki",1],
-  ["nikki-hoc-duong.webp","Nikki",1],["nikki-dam-hoa.webp","Nikki",1],["bobo.webp","Bobo",1],["kimi.webp","Kimi",1],["lunar.webp","Lunar",1],["suri.webp","Suri",1],
-  ["allie.webp","Allie",1],["deobby.webp","Deobby",1],["lansa.webp","Lansa",1],["nathalie.webp","Nathalie",1],["royce.webp","Royce",1],["yvette.webp","Yvette",1]];
+// Sticker: art gốc của game, chỉ cắt gọn và thu nhỏ, không tô sửa gì. Mỗi nhóm là [tên nhóm, tên file, số hình]; muốn ghi tên dưới từng hình thì thay số hình bằng danh sách tên.
+// Hình để dán: assets/stickers/<tên file>-<số>.webp (cạnh dài tối đa 640px). Hình nhỏ cho bảng chọn: assets/stickers/nho/ cùng tên (tối đa 200px).
+// Thêm hình: bỏ đủ 2 file vào cuối nhóm rồi tăng số hình. Đừng chèn vào giữa, vì bản nháp nhớ sticker theo tên file.
+const STICKERS=[["Cung hoàng đạo","cung",["Bạch Dương","Kim Ngưu","Song Tử","Cự Giải","Sư Tử","Xử Nữ","Thiên Bình","Bọ Cạp","Nhân Mã","Ma Kết","Bảo Bình","Song Ngư"]],
+  ["NPC","npc",26],["Nikki","nikki",67],["Mumu","mumu",27],["Nikki & Mumu","doi",10],["Sinh nhật","sinh-nhat",32],["Lễ Tết","le-tet",7]];
+const stkIds=([,f,n])=>Array.from({length:n.length||n},(_,i)=>f+"-"+(i+1)),STK_OK=new Set(STICKERS.flatMap(stkIds));
 
 // Thành tựu: lấy từ số liệu của chính người chơi, mỗi dòng thành 1 sticker. Chỉ khoe thứ hạng từ nửa trên trở lên; các mục kém vui (đứt chuỗi thắng, đổi tên) không đưa vào.
 function cardFeats(){
@@ -3266,16 +3277,13 @@ const Card=(()=>{
       c.fillStyle=a;c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w-20,y+h/2);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();say(c,s,x+30,y+43,{al:"left",ls:1,fill:"#fff"})});
     c.restore()}
 
-  // ---------- Hình: sticker (tự thêm viền trắng nếu cần) và bảng dò chạm theo phần có hình ----------
+  // ---------- Hình sticker (giữ nguyên art) và bảng dò chạm theo phần có hình ----------
   const IM=new Map();
   const maskOf=v=>{const m=mkc(40,40),c=m.getContext("2d",{willReadFrequently:true});c.drawImage(v,0,0,40,40);const d=c.getImageData(0,0,40,40).data;return Uint8Array.from({length:1600},(_,i)=>d[i*4+3]>24?1:0)};
-  const pic=(src,edge)=>{let o=IM.get(src);if(o)return o;o={ok:false};IM.set(src,o);
+  const pic=src=>{let o=IM.get(src);if(o)return o;o={ok:false};IM.set(src,o);
     o.p=new Promise(done=>{const i=new Image();i.onerror=()=>{IM.delete(src);done(o)};i.onload=()=>{
-      const e=edge?8:0,m=e+7,w=i.naturalWidth,h=i.naturalHeight,v=mkc(w+m*2,h+m*2),c=v.getContext("2d");
-      if(e){const s=mkc(w+m*2,h+m*2),q=s.getContext("2d");for(let a=0;a<28;a++)q.drawImage(i,m+Math.cos(a/28*6.2832)*e,m+Math.sin(a/28*6.2832)*e);
-        q.globalCompositeOperation="source-in";q.fillStyle="#9c5f7a";q.fillRect(0,0,s.width,s.height);c.globalAlpha=.3;c.drawImage(s,4,5);c.globalAlpha=1; // bóng nhẹ
-        q.fillStyle="#fff";q.fillRect(0,0,s.width,s.height);c.drawImage(s,0,0)}
-      c.drawImage(i,m,m);o.cv=v;o.w=v.width;o.h=v.height;o.mask=maskOf(v);o.ok=true;need();done(o)};i.src=src});return o};
+      const m=2,v=mkc(i.naturalWidth+m*2,i.naturalHeight+m*2);v.getContext("2d").drawImage(i,m,m); // chừa 2px trong suốt quanh hình để lúc xoay mép vẫn mịn
+      o.cv=v;o.w=v.width;o.h=v.height;o.mask=maskOf(v);o.ok=true;need();done(o)};i.src=src});return o};
 
   // ---------- Sticker thành tựu ----------
   const TONE={y:["#ffe69a","#ffc04a","#935400"],p:["#ffbcd0","#ff7aa4","#a81f52"],m:["#b9f0db","#66cfaa","#0f6546"],b:["#bfe4ff","#74bbf4","#1c5789"],v:["#dfd2fd","#ac94ec","#4d3197"],o:["#ffd0bb","#ff9a7d","#98371b"]};
@@ -3341,9 +3349,9 @@ const Card=(()=>{
     if(i.o){c.strokeStyle=i.c==="#ffffff"?"#ff6996":"#fff";c.lineWidth=TS*(i.b?.3:.25);each((s,x,y,w)=>{c.strokeText(s,x,y);if(i.u)c.strokeRect(x,y+TS*.15,w,TS*.02)})}
     c.fillStyle=c.strokeStyle=i.c;c.lineWidth=TS*.055;each((s,x,y,w)=>{if(i.b)c.strokeText(s,x,y);c.fillText(s,x,y);if(i.u)c.fillRect(x,y+TS*.13,w,TS*.065)})}
 
-  const stk=f=>{const s=STICKERS.find(x=>x[0]===f);return pic("assets/stickers/"+f,s&&s[2])};
-  // cỡ gốc (ở k=1) của 1 lớp; hình chưa tải xong thì trả về null
-  const box=i=>{if(i.t==="t")return i;if(i.t==="b")return badge(i.s);const o=stk(i.s);if(!o.ok)return null;const k=(o.h>o.w*1.5?440:310)/Math.max(o.w,o.h);return {w:o.w*k,h:o.h*k,cv:o.cv,mask:o.mask}};
+  const stk=f=>pic("assets/stickers/"+f+".webp");
+  // cỡ gốc (ở k=1) của 1 lớp. Sticker dáng cao hay ngang đều chiếm chỗ bằng nhau; hình gốc bé thì dán nhỏ hơn cho khỏi vỡ nét. Hình chưa tải xong thì trả về null
+  const box=i=>{if(i.t==="t")return i;if(i.t==="b")return badge(i.s);const o=stk(i.s);if(!o.ok)return null;const a=Math.sqrt(o.w*o.h),k=Math.min(275,a*1.9)/a;return {w:o.w*k,h:o.h*k,cv:o.cv,mask:o.mask}};
   function drawIt(c,i){if(i.t==="i")return blit(c,i);const b=box(i);if(!b)return;c.save();c.translate(i.x,i.y);c.rotate(i.r);c.scale(i.k*(i.fl?-1:1),i.k);if(i.t==="t")drawText(c,i);else c.drawImage(b.cv,-b.w/2,-b.h/2,b.w,b.h);c.restore()}
   const cover=(p,a)=>Math.max(a.w/p.w,a.h/p.h)*p.z;
   const keep=(n,p,a=PAN[n])=>{const k=cover(p,a),mx=(p.w*k-a.w)/2,my=(p.h*k-a.h)/2;return {...p,ox:clamp(p.ox,-mx,mx),oy:clamp(p.oy,-my,my)}};
@@ -3513,8 +3521,12 @@ const Card=(()=>{
     commit({...st,it:[...st.it,i]});sel=i.id;act=-1;need()};
   const freeSheet=z=>{const b=show("",`<h3>Kinh Nghiệm Cá Nhân</h3><p class="sub">Kể chiến tích của bạn theo cách nào cũng được nha~</p><div class="cd2 cd3"><button type="button" data-a="text">${ic('<path d="M5 7V5h14v2M12 5v14M9 19h6"/>')}Viết chữ</button><button type="button" data-a="pen">${ic(I.pen)}Vẽ</button><button type="button" data-a="stk">${ic('<path d="M13.5 20.5A8.6 8.6 0 1 1 20.5 13.5c-3.8-.2-7.2 3.2-7 7z"/><path d="M13.5 20.5c2.8-.7 6.3-4.2 7-7"/>')}Sticker</button></div>`);
     b.onclick=e=>{const a=e.target.closest("[data-a]");if(!a)return;shut();({text:()=>textDlg(null,z),pen:()=>setPen(true),stk:()=>stkSheet(z)})[a.dataset.a]()}};
-  function stkSheet(z){const b=show("",`<h3>Sticker</h3><p class="sub">Chạm để dán lên ${TPL[T].noun}.</p><div class="cdg">${STICKERS.map(([f,n],i)=>`<button type="button" data-i="${i}" aria-label="${n}"><img loading="lazy" alt="" src="assets/stickers/${f}"></button>`).join("")}</div>`);
-    b.onclick=e=>{const x=e.target.closest("[data-i]");if(!x)return;const f=STICKERS[x.dataset.i][0];shut();stk(f).p.then(o=>{if(here()&&!pk)o.ok?add({t:"s",s:f},z):tip("Chưa tải được hình này, bạn thử lại nha.")})}}
+  let stkG=0; // nhóm sticker xem gần nhất, mở bảng lần sau vẫn ở nhóm đó
+  function stkSheet(z){const b=show("stk",`<h3>Sticker</h3><div class="cdtb">${STICKERS.map(([n],i)=>`<button type="button" data-g="${i}">${n}</button>`).join("")}</div><div class="cdg"></div>`),gd=b.querySelector(".cdg");
+    const open=k=>{stkG=k;const [n,,l]=STICKERS[k];b.querySelectorAll("[data-g]").forEach((x,i)=>x.setAttribute("aria-pressed",i===k));gd.scrollTop=0;gd.classList.toggle("nm",!!l.length);
+      gd.innerHTML=stkIds(STICKERS[k]).map((f,i)=>`<button type="button" data-f="${f}" aria-label="${l[i]||n+" "+(i+1)}"><img loading="lazy" alt="" src="assets/stickers/nho/${f}.webp">${l[i]?`<span>${l[i]}</span>`:""}</button>`).join("")};
+    open(stkG);
+    b.onclick=e=>{const t=e.target.closest("[data-g]"),x=e.target.closest("[data-f]");if(t)return open(+t.dataset.g);if(!x)return;const f=x.dataset.f;shut();stk(f).p.then(o=>{if(here()&&!pk)o.ok?add({t:"s",s:f},z):tip("Chưa tải được hình này, bạn thử lại nha.")})}}
   function featSheet(z){const L=feats(),b=show("",`<h3></h3><p class="sub">${L.length?`Chạm vào thành tựu để dán lên ${TPL[T].noun}.`:"Năm nay chưa có thành tựu để dán, hẹn bạn năm sau nha~"}</p><div class="cdg ft"></div>`);b.querySelector("h3").textContent="Thành tựu của "+P.name;
     const gd=b.querySelector(".cdg");let last="";L.forEach(f=>{if(f.grp!==last){const h=document.createElement("h4");h.textContent=last=f.grp;gd.append(h)}
       const x=document.createElement("button"),t=mkBadge(f,.85);x.type="button";x.dataset.k=f.k;x.setAttribute("aria-label",`${f.big} ${f.cap.replace("|"," ")}`);if(st.it.some(i=>i.t==="b"&&i.s===f.k))x.className="used";t.cv.style.setProperty("--h",(t.h>400?124:t.h>300?96:59)+"px");x.append(t.cv);gd.append(x)});
@@ -3573,7 +3585,7 @@ const Card=(()=>{
   async function draft(t){const s=blank(t);let o=null;try{o=JSON.parse(sessionStorage.getItem(key(t))||"null")}catch(e){}if(!o||o.v!==1)return s;
     if(t==="cu"&&KINGDOMS.includes(o.kd))s.kd=o.kd;
     s.ans=s.ans.map((_,n)=>String(o.ans[n]||""));s.ink=s.ink.map((_,n)=>o.ink[n]&&{id:seq++,t:"i",s:o.ink[n].s});
-    s.it=o.it.filter(i=>i.t==="i"||i.t==="t"||i.t==="s"&&STICKERS.some(x=>x[0]===i.s)||i.t==="b"&&feats().some(f=>f.k===i.s)).map(i=>({...i,id:seq++}));
+    s.it=o.it.filter(i=>i.t==="i"||i.t==="t"||i.t==="s"&&STK_OK.has(i.s)||i.t==="b"&&feats().some(f=>f.k===i.s)).map(i=>({...i,id:seq++}));
     s.pic=await Promise.all(s.pic.map(async(_,n)=>{const p=o.pic[n];if(!p)return null;try{return keep(n,{...await toPic(p.d),z:p.z,ox:p.ox,oy:p.oy},TPL[t].pan[n])}catch(e){return null}}));return s}
 
   // ---------- Vào trang ----------
