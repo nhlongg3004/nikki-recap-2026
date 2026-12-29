@@ -406,7 +406,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .big li.own{color:var(--ink);font-weight:700;border:1px solid var(--c2);background:var(--c3)}
 .big li small{font:700 8.5px/1 var(--f-txt);color:var(--c4);background:#fff;padding:1px 3px;border-radius:4px}
 
-/* ---------- Frame Gu: trang phục 2026 theo vương quốc / Big Event (Bộ Cổ Tích) / bộ sưu tập khác + gu giống bao nhiêu % STAR ---------- */
+/* ---------- Frame Gu: trang phục 2026 theo vương quốc / Big Event & Linh Cảm Không Gian (Bộ Cổ Tích) / nhóm khác + gu giống bao nhiêu % STAR ---------- */
 .fg{background:var(--paper);align-items:center;justify-content:center;text-align:center}
 .twg{margin:0;padding:0 6px;font:600 17px/1.65 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:3.3em}
 .twg .nm{font-weight:800;color:var(--c2)}.twg .x{font:800 22px/1 var(--f-ttl);color:var(--c4)}
@@ -419,23 +419,12 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Logo loại trang phục (ảnh 148×49 có sẵn chữ) */
 .glg{display:block;height:30px;width:auto;flex:none}
 .glt{font:600 11.5px/1.3 var(--f-txt);color:var(--ink)}
-#kdl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 6px}
-.kd{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 4px;align-items:center;column-gap:4px;row-gap:3px;white-space:nowrap;min-width:0}
-/* Logo tự co theo bề ngang màn và số chữ số lớn nhất trong thẻ (--nd), để số không lấn sang cột bên cạnh */
-#kdl,.chips{--gl:calc(((min(100*var(--vw) - 44px,350px) - 43px)/3 - 4px - var(--nd,2)*9.6px)/3.03)}
-.kd .glg{height:min(26px,var(--gl))}
-.kd .bar{grid-column:1/3!important}
-.kd.zero .glg{filter:grayscale(.6);opacity:.55}
-.kd .bar{height:5px;border-radius:99px;background:var(--c3);overflow:hidden;grid-column:2}
-.kd .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 1.2s var(--soft-out)}
-.kd b{text-align:left;font:800 14px/1 var(--f-ttl);color:var(--c4);font-variant-numeric:tabular-nums}
-.kd.zero{color:var(--soft)}
-.rowg{display:contents}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+/* Lưới logo 3 cột. Logo tự co theo bề ngang màn và số chữ số lớn nhất trong thẻ (--nd), để số không lấn sang cột bên cạnh */
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;--gl:calc(((min(100*var(--vw) - 44px,350px) - 43px)/3 - 4px - var(--nd,2)*9.6px)/3.03)}
 .chips span{display:flex;min-width:0;align-items:center;gap:4px;white-space:nowrap;font:600 11.5px/1.5 var(--f-txt);color:var(--ink)}
-.chips .glg{height:min(25px,var(--gl))}
+.chips .glg{height:min(26px,var(--gl))}
 .chips span b{font:800 14px/1 var(--f-ttl);color:var(--c4);font-variant-numeric:tabular-nums}
+.chips .zero .glg{filter:grayscale(.6);opacity:.55}.chips .zero b{color:var(--soft)} /* vương quốc chưa có bộ nào */
 /* Thẻ ghép đôi: người chơi có bộ sưu tập 2026 trùng nhiều nhất (Jaccard) */
 .mt{width:100%;max-width:350px;margin-top:12px;padding:12px 14px;border-radius:16px;display:flex;align-items:center;gap:12px;text-align:left;
   background:linear-gradient(135deg,#fff,#fdeef3);border:1.5px solid var(--c2);box-shadow:0 8px 22px #c7375c1f;
@@ -454,12 +443,12 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 @media (max-height:740px){
   .twg{font-size:15px;line-height:1.55;min-height:3.1em}
   .boxg{margin-top:6px;padding:7px 12px 8px}.boxg h3{margin-bottom:4px}
-  #kdl,.chips{gap:5px 6px}
+  .chips{gap:6px}
   .mt{margin-top:8px;padding:8px 12px;gap:10px}.mt .pc{width:60px;height:60px}.mt .pc::before{inset:6px}.mt .pc b{font-size:16px}
   .mt .tx{font-size:12px;line-height:1.4}.mt .tx .who{font-size:16px}
 }
 /* Màn rất hẹp: số nhỏ lại chút để nhường chỗ cho logo */
-@media (max-width:349px){#kdl,.chips{--gl:calc(((100*var(--vw) - 87px)/3 - 3px - var(--nd,2)*8.8px)/3.03)}.kd{column-gap:3px}.chips span{gap:3px}.kd b,.chips span b{font-size:12.8px}}
+@media (max-width:349px){.chips{--gl:calc(((100*var(--vw) - 87px)/3 - 3px - var(--nd,2)*8.8px)/3.03)}.chips span{gap:3px}.chips span b{font-size:12.8px}}
 
 /* ---------- Frame 9: tài nguyên đã tiêu trong năm 2026 (Kim Cương, Tim, Vàng, Thẻ Sao) ---------- */
 .f9{background:var(--paper);align-items:center;justify-content:center;text-align:center}
@@ -816,7 +805,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 /* ---------- Font số ----------
    Số liệu (ngày tháng, số ngày, số bộ, %, hạng, ID…) dùng bộ số Baloo 2 giống bảng DEV cho dễ đọc.
    Câu dẫn đầu frame và tiêu đề có "2026" giữ nguyên số của font cũ (không thêm vào đây). Chữ đi kèm số vẫn là font cũ. */
-.bigdate,.days b,.hrs3 b,.top3 b,.suits6 .n,.sum7 b,.big .pct b,.boxg h3 b,.kd b,.chips span b,.mt .pc b,.w5big b,.w5suit b,.w5top b,.hm b,.rs b,.nt b,
+.bigdate,.days b,.hrs3 b,.top3 b,.suits6 .n,.sum7 b,.big .pct b,.boxg h3 b,.chips span b,.mt .pc b,.w5big b,.w5suit b,.w5top b,.hm b,.rs b,.nt b,
 .fo .sub b,.fo .foot b,.idbox,.uid code,.tocl i{font-family:var(--f-num)!important}
 .nu,.bub2 .ago,.slot4 span,.mt .tx .who small,.mt .tx b,.rs .rk,.hm .rk,.hint6,.load p b{font-family:var(--f-nut)!important} /* .nu: số lẻ nằm trong câu */
 /* Frame 2: dòng "Ngày đầu … là:" chữ trắng viền hồng */
@@ -901,14 +890,13 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .fg{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .twg{font-size:15px;line-height:1.42;min-height:0;padding:0 30px}
   .boxg{margin-top:5px;padding:5px 11px 6px}.boxg h3{margin-bottom:3px}
-  #kdl,.chips{gap:4px 6px}
-  .kd .glg,.chips .glg{height:min(21px,var(--gl))}
+  .chips{gap:4px 6px}
+  .chips .glg{height:min(21px,var(--gl))}
   .mt{margin-top:6px;padding:6px 10px}.mt .pc{width:54px;height:54px}.mt .pc b{font-size:14.5px}.mt .tx{font-size:11.5px;line-height:1.35}
 }
-/* Thấp hơn nữa (máy 360×640 mở trong app, còn chừng 512): logo Big Event nằm cùng hàng với tiêu đề */
+/* Thấp hơn nữa (máy 360×640 mở trong app, còn chừng 512): thu gọn thêm frame Gu và Tài nguyên */
 @media (max-height:560px) and (max-width:519px){
-  #ctg{position:relative}#ctg h3{margin:0}
-  #ctg .chips{position:absolute;left:80px;top:50%;transform:translateY(-50%)}
+  .boxg{margin-top:4px}.mt{margin-top:4px}
   .res9{gap:5px;margin-top:7px}.rs{padding:5px 14px}.rs .rk{margin-top:3px;padding:1px 9px}
   .end9{margin-top:8px;line-height:1.45}
 }
@@ -1271,14 +1259,12 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
     <button class="skip skip7" id="skip7" type="button">Bỏ qua ›</button>
   </section>
 
-  <!-- Frame Gu (sau frame 7, ai cũng xem): trang phục 2026 chia theo 7 vương quốc, Bộ Cổ Tích, bộ sưu tập khác; gu giống bao nhiêu % STAR -->
+  <!-- Frame Gu (sau frame 7, ai cũng xem): trang phục 2026 chia theo 7 vương quốc, Bộ Cổ Tích, nhóm khác; gu giống bao nhiêu % STAR -->
   <section class="frame fg" id="fg" hidden>
     <p class="twg" id="twg" aria-live="polite"></p>
-    <div class="boxg" id="kdg"><h3>7 Vương Quốc <span><b id="kdn">0</b><small>bộ</small></span></h3><div id="kdl"></div></div>
-    <div class="rowg">
-      <div class="boxg" id="ctg"><h3>Big Event <span><b id="ctn">0</b><small>bộ</small></span></h3><div class="chips"><span><img class="glg" src="assets/genre/co-tich.png" alt="Bộ Cổ Tích"></span></div></div>
-      <div class="boxg" id="otg"><h3>Bộ sưu tập khác <span><b id="otn">0</b><small>bộ</small></span></h3><div class="chips" id="otl"></div></div>
-    </div>
+    <div class="boxg" id="kdg"><h3>7 Vương Quốc <span><b id="kdn">0</b><small>bộ</small></span></h3><div class="chips" id="kdl"></div></div>
+    <div class="boxg" id="ctg"><h3>Big Event &amp; Linh Cảm Không Gian <span><b id="ctn">0</b><small>bộ</small></span></h3><div class="chips"><span><img class="glg" src="assets/genre/co-tich.png" alt="Bộ Cổ Tích"></span></div></div>
+    <div class="boxg" id="otg"><h3>Khác <span><b id="otn">0</b><small>bộ</small></span></h3><div class="chips" id="otl"></div></div>
     <div class="mt" id="mt"><div class="pc"><b>0%</b><small>ăn ý</small></div><div class="tx">STAR đồng điệu nhất với bạn<span class="who"></span><span class="cm"></span></div></div>
   </section>
 
@@ -2608,7 +2594,7 @@ const GLOGO_NAME={"bao-tang":"Bảo Tàng Kỳ Diệu","quy-gia":"Vô Cùng Quý
 const glogo=(k,cls="")=>{const key=GLOGO[k],alt=GLOGO_NAME[key]||GENRE[k]||("Nhóm "+k);
   return key?`<img class="glg ${cls}" src="assets/genre/${key}.png" alt="${alt}" title="${alt}">`:`<span class="glt">${alt}</span>`};
 
-// Frame Gu: câu dẫn → 7 vương quốc (thanh) → Bộ Cổ Tích + bộ sưu tập khác → ghép đôi với người chơi ăn ý nhất
+// Frame Gu: câu dẫn → 7 vương quốc → Bộ Cổ Tích + nhóm khác → ghép đôi với người chơi ăn ý nhất. Logo trong mỗi thẻ xếp từ nhiều bộ tới ít theo từng người chơi
 async function frameGu(){Nav.at("frameGu");
   const fg=$("#fg"),name=player.name,{g,n,total,ft,others,otTot}=guStats();
   const kdTot=KINGDOMS.reduce((a,k)=>a+n(k),0);
@@ -2620,23 +2606,20 @@ async function frameGu(){Nav.at("frameGu");
   await typewrite($("#twg"),[{text:"Ú òa! Mumu biết nhiều về gu trang phục của "},{text:name,cls:"nm"},{text:" hơn bạn nghĩ đó nha~"}],{scale:1.3});
   await sleep(500);
 
-  // 7 vương quốc: thanh dài theo vương quốc nhiều nhất
-  const mx=Math.max(1,...KINGDOMS.map(n)),nd=(el,a)=>el.style.setProperty("--nd",Math.max(2,...a.map(v=>String(v).length)));
-  $("#kdl").innerHTML="";nd($("#kdl"),KINGDOMS.map(n));
-  const bars=KINGDOMS.map(k=>{const r=document.createElement("div");r.className="kd"+(n(k)?"":" zero");
-    r.innerHTML=`${glogo(k)}<b>${n(k)}</b><div class="bar"><i></i></div>`;$("#kdl").append(r);return r});
+  // Xếp từ nhiều bộ tới ít (bằng nhau thì giữ thứ tự gốc); vương quốc chưa có bộ nào nằm cuối, logo mờ
+  const fill=(el,a)=>{el.innerHTML="";el.style.setProperty("--nd",Math.max(2,...a.map(o=>String(o.c).length)));
+    a.sort((x,y)=>y.c-x.c).forEach(o=>{const s=document.createElement("span");if(!o.c)s.className="zero";s.innerHTML=`${glogo(o.k)}<b>${o.c}</b>`;el.append(s)})};
+  fill($("#kdl"),KINGDOMS.map(k=>({k,c:n(k)})));
   $("#kdg").classList.add("on");
   await sleep(300);
-  bars.forEach((r,i)=>{const set=()=>r.querySelector("i").style.width=n(KINGDOMS[i])/mx*100+"%";FF.active()?set():setTimeout(set,i*120)});
   await countUp($("#kdn"),kdTot,1200);
   await sleep(500);
 
   $("#ctg").classList.add("on");countUp($("#ctn"),ft,900);
   await sleep(700);
-  $("#otl").innerHTML="";
   // Gộp các nhóm dùng chung 1 logo, hiện đủ tất cả (không cắt bớt)
-  const og=new Map();others.forEach(k=>{const key=GLOGO[k]||("g"+k),o=og.get(key)||{k,c:0};o.c+=g[k];og.set(key,o)});nd($("#otl"),[...og.values()].map(o=>o.c));
-  [...og.values()].sort((a,b)=>b.c-a.c).forEach(o=>{const s=document.createElement("span");s.innerHTML=`${glogo(o.k)}<b>${o.c}</b>`;$("#otl").append(s)});
+  const og=new Map();others.forEach(k=>{const key=GLOGO[k]||("g"+k),o=og.get(key)||{k,c:0};o.c+=g[k];og.set(key,o)});
+  fill($("#otl"),[...og.values()]);
   $("#otg").classList.add("on");await countUp($("#otn"),otTot,900);
   await sleep(1000);
 
