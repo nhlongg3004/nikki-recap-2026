@@ -1055,7 +1055,38 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .cdtop button:active{transform:scale(.92)}
 .cdtop button:disabled{color:#e5c3cd;box-shadow:0 0 0 2px #ffe1e9;cursor:default;transform:none}
 .cdtop svg{width:18px;height:18px}
-.cdv{position:absolute;left:0;right:0;top:calc(62px + var(--sat));bottom:calc(var(--cdb) + var(--sab));overflow:hidden}
+.cdtop .cdtm{display:flex;align-items:center;gap:6px;width:auto;padding:0 13px 0 9px;border-radius:999px;color:var(--pk2);font-size:14px;white-space:nowrap}
+/* Khoảng giữa thanh trên và thanh công cụ: trang thiệp, thêm dãy vương quốc ở mẫu Thẻ Cư Dân */
+.cdw{position:absolute;left:0;right:0;top:calc(62px + var(--sat));bottom:calc(var(--cdb) + var(--sab));display:flex;flex-direction:column;justify-content:center}
+.cdv{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.fc.cu .cdv{flex:0 1 calc(58.5*var(--vw))}
+.fc:not(.cu) :is(.cdkd,.cdt.k1),.fc.cu .cdt:not(.k1),.fc.pk>:not(.cdpk),.fc:not(.pk) .cdpk{display:none}
+/* Màn chọn mẫu */
+.cdpk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(20px + var(--sat)) 14px calc(18px + var(--sab))}
+.cdpk h2{margin:0;height:34px;font:400 min(26px,calc(6.7*var(--vw)))/34px var(--f-ttl);letter-spacing:.03em;color:var(--pk);white-space:nowrap}
+.cdpk>p{margin:8px 0 0;font:400 17px/1.4 var(--f-txt);color:var(--ink);text-align:center}
+.cdtp{flex:1;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:clamp(10px,calc(1.9*var(--vh)),18px) 12px;width:100%}
+.cdtp button{display:flex;flex-direction:column;align-items:center;padding:9px 9px 10px;border:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 0 0 2px #ffc2d4,0 4px 0 2px #ffd6e2;transition:transform .12s}
+.cdtp button:active{transform:translateY(2px) scale(.985)}
+.cdtp canvas{display:block;width:var(--w);aspect-ratio:var(--r);border-radius:8px;box-shadow:0 0 0 1px #f6d3dd}
+.cdtp b{margin-top:8px;font:400 18px/1.25 var(--f-txt);color:var(--pk2)}
+.cdtp small{max-width:var(--w);margin-top:2px;font:400 13px/1.3 var(--f-txt);color:var(--soft);text-align:center;text-wrap:balance}
+.cdtp [data-p=cu]{--w:min(calc(100*var(--vw) - 58px),calc(40*var(--vh)));--r:1620/926}
+.cdtp [data-p=cv]{--w:min(calc(50*var(--vw) - 40px),calc(19*var(--vh)));--r:1080/1524}
+.cdtp [data-p=nk]{--w:min(calc(50*var(--vw) - 40px),calc(19*var(--vh)));--r:1080/1620}
+@media (max-height:540px){.cdtp small{display:none}.cdtp button{padding:7px 8px 6px}.cdtp b{margin-top:5px;font-size:16px}.cdpk>p{margin-top:4px;font-size:15px}.cdtp{gap:9px 10px}}
+/* Thẻ Cư Dân: dãy 7 vương quốc, vùng chạm trong suốt trên thẻ */
+.cdkd{flex:none;padding:10px 12px 6px;text-align:center}
+.cdkd p{margin:0 0 9px;font:400 17px/1.2 var(--f-txt);color:var(--ink)}
+.cdkd>div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 8px}
+.cdkd button{position:relative;padding:3px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1.5px #ffd6e2;transition:transform .12s}
+.cdkd button:active{transform:scale(.95)}
+.cdkd button img{width:calc(25*var(--vw) - 19px);max-width:88px;height:auto}
+.cdkd [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--pk2)}
+.cdkd [aria-pressed=true]::after{content:"✓";position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pk2);color:#fff;font:700 12px/1 Quicksand,sans-serif;box-shadow:0 0 0 2px #fff}
+.cdkd.call button{animation:cdcall .5s ease-in-out}
+@keyframes cdcall{30%{transform:translateY(-6px)}60%{transform:translateY(2px)}}
+.cdhot{position:absolute;left:0;top:0;padding:0;border:0;background:none}
 .cdv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
 .cdv.pen canvas{cursor:crosshair}
 /* 3 nút tròn trên mỗi khung ảnh: chọn ảnh, tự vẽ, xoá (chỉ có trên màn hình, không vào ảnh lưu) */
@@ -1125,6 +1156,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .cd2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 6px 8px}
 .cd2 button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:18px 8px 15px;border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 2px #ffc2d4,0 3px 0 2px #ffd6e2;color:var(--ink);font-size:16px}
 .cd2 svg{width:32px;height:32px;color:var(--pk)}
+.cd2.cd3{grid-template-columns:repeat(3,1fr)}
 .cdsh.save{background:#2a141ab8}
 .cdsh.save .pnl{max-height:calc(94*var(--vh))}
 .cdsh.save .pv{flex:0 1 auto;width:auto;height:auto;min-height:0;max-width:86%;max-height:calc(64*var(--vh));margin:4px auto 0;border-radius:10px;box-shadow:0 6px 22px #8a3a5838;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto} /* nhấn giữ ảnh để lưu */
@@ -1144,7 +1176,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .cdtx .cnt{flex:1;color:var(--soft);font-size:14px}
 .cdtx .cdok{height:40px;padding:0 24px}
 .sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:359px){.cdt i{width:40px;height:40px}.cdt{font-size:12px}.cdsv{padding:0 12px;font-size:15px}.cdseg button{padding:0 8px}}
+@media (max-width:359px){.cdtop .cdtm{width:34px;padding:0;justify-content:center}.cdtm span{display:none}.cdt i{width:40px;height:40px}.cdt{font-size:12px}.cdsv{padding:0 12px;font-size:15px}.cdseg button{padding:0 8px}}
 </style>
 <script>
 // DEV, xem theo cỡ màn (story.html?dev=1&size=375x667): trang này chỉ làm khung, landing thật chạy trong iframe đúng cỡ đó
@@ -1349,21 +1381,36 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
     </div>
   </section>
 
-  <!-- Frame cuối: Thiệp Hành Trình 2026. Trang trí 1 trang sổ rồi lưu ảnh về máy; code ở phần "Thiệp Hành Trình 2026" trong script -->
-  <section class="frame fc" id="fc" hidden>
+  <!-- Frame cuối: Thiệp Hành Trình 2026. Chọn 1 trong 3 mẫu, trang trí rồi lưu ảnh về máy; code ở phần "Thiệp Hành Trình 2026" trong script -->
+  <section class="frame fc pk" id="fc" hidden>
+    <div class="cdpk" id="cdpk">
+      <h2>Thiệp Hành Trình 2026</h2>
+      <p>Chọn một mẫu rồi làm theo ý bạn nha~</p>
+      <div class="cdtp">
+        <button type="button" data-p="cu"><canvas aria-hidden="true"></canvas><b>Thẻ Cư Dân</b><small>Chọn vương quốc, thêm ảnh và viết tiểu sử</small></button>
+        <button type="button" data-p="cv"><canvas aria-hidden="true"></canvas><b>Hồ Sơ Xin Việc</b><small>Khoe thành tựu, viết và vẽ tùy thích</small></button>
+        <button type="button" data-p="nk"><canvas aria-hidden="true"></canvas><b>Nhật Kí Hành Trình</b><small>Trang sổ để bạn tự do trang trí</small></button>
+      </div>
+    </div>
     <div class="cdtop">
+      <button type="button" class="cdtm" id="cdT" aria-label="Đổi mẫu thiệp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6.5" rx="1.8"/><rect x="4" y="14" width="6.6" height="6" rx="1.6"/><rect x="13.4" y="14" width="6.6" height="6" rx="1.6"/></svg><span>Đổi mẫu</span></button>
       <button type="button" id="cdU" aria-label="Hoàn tác" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
       <button type="button" id="cdR" aria-label="Làm lại" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5l4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
       <button type="button" id="cdX" aria-label="Xoá hết, làm lại từ đầu" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/></svg></button>
     </div>
+    <div class="cdw">
     <div class="cdv" id="cdv">
       <canvas id="cdc" role="img" aria-label="Thiệp Hành Trình 2026"></canvas>
       <div id="cdo"></div>
       <button type="button" class="cdfit" id="cdfit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Xem cả trang</button>
-      <p class="cdhint" id="cdhint" role="status"></p>
+    </div>
+    <div class="cdkd" id="cdkd"><p id="cdkh">Chọn vương quốc</p><div id="cdkl" role="group" aria-labelledby="cdkh"></div></div>
+    <p class="cdhint" id="cdhint" role="status"></p>
     </div>
     <div class="cdb">
       <div class="cdm" id="cdm">
+        <button type="button" class="cdt k1" data-t="img" style="--a:#bfe4fb;--b:#1f6a9c;--d:#93cbee"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.4"/><path d="M5 17l5-4 3 2.5 2.5-2 3.5 3"/></svg></i>Thêm ảnh</button>
+        <button type="button" class="cdt k1" data-t="bio" style="--a:#dccffb;--b:#5b3fa6;--d:#bba7ee"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5h14M5 11h14M5 15.5h6"/><path d="M13.5 19.5l.6-2.6 4-4a1.4 1.4 0 0 1 2 2l-4 4z"/></svg></i>Viết tiểu sử</button>
         <button type="button" class="cdt" data-t="pen" style="--a:#ffe08a;--b:#9a5a00;--d:#f0c45a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.2 4.3a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14 6.5l3.5 3.5"/></svg></i>Bút vẽ</button>
         <button type="button" class="cdt" data-t="text" style="--a:#dccffb;--b:#5b3fa6;--d:#bba7ee"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></i>Chữ</button>
         <button type="button" class="cdt" data-t="stk" style="--a:#ffc3d5;--b:#c22b62;--d:#f79ab7"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 20.5A8.6 8.6 0 1 1 20.5 13.5c-3.8-.2-7.2 3.2-7 7z"/><path d="M13.5 20.5c2.8-.7 6.3-4.2 7-7"/><path d="M8.5 10h.01M14 9h.01M8.2 13.6c1 1.2 2.4 1.7 3.9 1.5"/></svg></i>Sticker</button>
@@ -2223,7 +2270,7 @@ const Nav={cur:null,
   },
   back(){const o=this.order(),i=o.indexOf(this.cur);if(i>0)this.go(o[i-1])}
 };
-$("#bk").onclick=()=>Toc.on()?Toc.open():Nav.back();
+$("#bk").onclick=()=>{if(Toc.on())Toc.open();else if(Nav.cur!=="frameCard"||!Card.back())Nav.back()};
 
 async function toWhite(){$("#nxt").classList.remove("on","show");const w=$("#wipe");w.className="wipe";void w.offsetWidth;w.classList.add("go-in");await sleep(1300)}
 function clearWhite(){const w=$("#wipe");if(FF.active()){w.className="wipe";return} // tua nhanh: bỏ lớp trắng mờ dần
@@ -2999,9 +3046,12 @@ function guStats(){
 }
 
 // ================= Frame cuối: Thiệp Hành Trình 2026 =================
-// Người chơi trang trí 1 trang sổ khổ 1080×1620: trả lời 3 câu hỏi, 3 khung ảnh (chọn ảnh hoặc tự vẽ), bút vẽ, chữ, sticker, thành tựu → Lưu thiệp thành ảnh.
+// Vào trang là màn chọn mẫu, có 3 mẫu (TPL). Số liệu của người chơi điền sẵn, xong thì lưu thành ảnh:
+//   cu  Thẻ Cư Dân Lục Địa Ảo Ảnh: chọn vương quốc (thẻ đổi màu theo), thêm ảnh, viết tiểu sử. Không có bút vẽ, chữ, sticker.
+//   cv  Hồ Sơ Xin Việc: ảnh, tiểu sử và 2 khoảng trống để dán thành tựu, sticker, viết chữ, vẽ.
+//   nk  Nhật Kí Hành Trình: trang sổ 3 câu hỏi, 3 khung ảnh (chọn ảnh hoặc tự vẽ), bút vẽ, chữ, sticker, thành tựu.
 // Màn hình và ảnh lưu dùng chung 1 hàm paint() nên ảnh lưu ra giống hệt lúc trang trí.
-// Mọi thứ nằm trên máy người chơi, không gửi đi đâu. Bản nháp giữ trong tab đang mở (sessionStorage), đóng tab là hết.
+// Mọi thứ nằm trên máy người chơi, không gửi đi đâu. Mỗi mẫu có bản nháp riêng, giữ trong tab đang mở (sessionStorage), đóng tab là hết.
 
 // Sticker: bỏ file PNG/WebP nền trong suốt vào assets/stickers/ rồi thêm 1 dòng [tên file, tên gọi]. Thêm số 1 ở cuối nếu file chưa có viền trắng (code tự thêm viền).
 // Bộ đang dùng là BỘ TẠM, cắt từ art có sẵn, chờ sticker chính thức.
@@ -3040,24 +3090,40 @@ function cardFeats(){
 }
 
 const Card=(()=>{
-  const PW=1080,PH=1620,DEG=Math.PI/180,INKK=1.5,MAX=40; // INKK: độ nét lớp mực; MAX: số sticker/chữ tối đa trên thiệp
+  const DEG=Math.PI/180,INKK=1.5,MAX=40; // INKK: độ nét lớp mực; MAX: số sticker/chữ tối đa trên thiệp
   const DARK="#4a1f38",LINE="#5a2c47",ROSE="#d94f82",SHD="#e8c8d5";
   const FT='"1FTV Naserra",Quicksand,sans-serif',FB='"DFVN Tan Harmoni","Baloo 2",serif',FN='"Nikki So",'+FB,FH='"Grape Nuts",Quicksand,sans-serif',FQ='Quicksand,sans-serif',FE='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   const FONTS={a:[400,FT],b:[400,FB],c:[400,FH],d:[700,FQ]},fnt=(k,px)=>`${FONTS[k][0]} ${px}px ${FONTS[k][1]}`;
   const COLORS=["#4a1f38","#ff5c93","#ef4b56","#ff9a3d","#ffd04a","#5cc07a","#4fc3d9","#5a8fee","#9a7be0","#9b6a4f","#ffffff"];
 
-  // ---------- Bố cục trang (toạ độ theo khổ 1080×1620; x,y = tâm, r = độ nghiêng) ----------
-  const ASK=[
-    {x:307,y:405,w:418,h:358,r:-1.9,q:["Nếu tả phong cách của bạn","bằng 3 từ, đó sẽ là…"],lx:166,ly:234,lr:-4.6},
-    {x:791,y:887,w:404,h:356,r:2,q:["Bộ trang phục bạn tự hào","nhất trong tủ đồ là…","vì sao?"],lx:672,ly:706,lr:-1.2},
-    {x:306,y:1346,w:419,h:358,r:-1.6,q:["Sự kiện bạn từng dốc sức","“cày” và nhớ nhất là…"],lx:167,ly:1173,lr:-4.6}];
-  const PIC=[
-    {x:781,y:403,w:425,h:360,r:2.6,cap:"đây là mình",bx:724,by:188,tape:{x:952,y:221,r:30,c:"#f2a7c0"}},
-    {x:314,y:892,w:437,h:360,r:-2.5,cap:"niềm tự hào",bx:326,by:676,tape:{x:128,y:716,r:-31,c:"#f9cf5c"}},
-    {x:782,y:1351,w:423,h:352,r:2.6,cap:"sự kiện khó quên",bx:724,by:1141,tape:{x:950,y:1176,r:29,c:"#c6b3ea"}}];
-  const PAN=PIC.map(p=>({x:-p.w/2+19,y:-p.h/2+19,w:p.w-38,h:p.h-95})); // ô ảnh bên trong khung, toạ độ theo khung
+  // ---------- 3 mẫu (toạ độ theo khổ w×h của từng mẫu; x,y = tâm, r = độ nghiêng) ----------
+  // ask: ô chữ người chơi tự nhập (bio = tiểu sử); pic: khung ảnh, in = lề ảnh trong khung, bx,by = chỗ đặt nút của khung, bg = nền khi tự vẽ (che hình bóng người); zone: khoảng trống để dán, viết, vẽ;
+  // uk: tỉ lệ thu nhỏ thường gặp trên điện thoại (để cỡ nút hợp với từng mẫu); k: cỡ thành tựu, sticker, chữ lúc mới thêm; tw: bề ngang tối đa của 1 dòng chữ (ở k = 1)
+  const TPL={
+    cu:{name:"Thẻ Cư Dân",alt:"Thẻ Cư Dân Lục Địa Ảo Ảnh 2026",w:1620,h:926,base:baseCu,uk:.2,
+      save:"Lưu thẻ",done:"Thẻ của bạn xong rồi nè!",file:"The-Cu-Dan-2026-",tip:"Chọn vương quốc, thêm ảnh và viết tiểu sử cho thẻ của bạn nha~",
+      ask:[{x:554,y:736,w:924,h:224,bio:1,px:56,pad:30}],
+      pic:[{x:1323,y:533,w:478,h:674,cap:"ảnh đại diện",in:[12,12,12,12],rad:16,z:2,only:1,bx:1323,by:858}]},
+    cv:{name:"Hồ Sơ Xin Việc",noun:"hồ sơ",alt:"Hồ Sơ Xin Việc 2026",w:1080,h:1524,base:baseCv,uk:.31,k:{b:.53,s:.6,t:.62},tw:1380,
+      save:"Lưu hồ sơ",done:"Hồ sơ của bạn xong rồi nè!",file:"Ho-So-Xin-Viec-2026-",tip:"Chạm vào từng ô để điền hồ sơ, rồi dán thành tựu, viết, vẽ tùy thích nha~",
+      ask:[{x:697,y:421,w:606,h:132,bio:1,px:38,pad:20}],
+      pic:[{x:214,y:304,w:272,h:272,cap:"ảnh đại diện",in:[14,14,14,14],round:1,z:1,bg:"#fdeaf0",bx:214,by:436}],
+      zone:[{x:76,y:622,w:928,h:368,t:"feat"},{x:76,y:1096,w:928,h:354,t:"free"}]},
+    nk:{name:"Nhật Kí Hành Trình",noun:"thiệp",alt:"Nhật Kí Hành Trình 2026",w:1080,h:1620,base:baseNk,uk:.31,
+      save:"Lưu thiệp",done:"Thiệp của bạn xong rồi nè!",file:"Nhat-Ki-Hanh-Trinh-2026-",tip:"Chạm vào từng ô để viết hoặc thêm ảnh, rồi trang trí tùy thích nha~",
+      ask:[
+        {x:307,y:405,w:418,h:358,r:-1.9,q:["Nếu tả phong cách của bạn","bằng 3 từ, đó sẽ là…"],lx:166,ly:234,lr:-4.6},
+        {x:791,y:887,w:404,h:356,r:2,q:["Bộ trang phục bạn tự hào","nhất trong tủ đồ là…","vì sao?"],lx:672,ly:706,lr:-1.2},
+        {x:306,y:1346,w:419,h:358,r:-1.6,q:["Sự kiện bạn từng dốc sức","“cày” và nhớ nhất là…"],lx:167,ly:1173,lr:-4.6}],
+      pic:[
+        {x:781,y:403,w:425,h:360,r:2.6,cap:"đây là mình",bx:724,by:188,tape:{x:952,y:221,r:30,c:"#f2a7c0"}},
+        {x:314,y:892,w:437,h:360,r:-2.5,cap:"niềm tự hào",bx:326,by:676,tape:{x:128,y:716,r:-31,c:"#f9cf5c"}},
+        {x:782,y:1351,w:423,h:352,r:2.6,cap:"sự kiện khó quên",bx:724,by:1141,tape:{x:950,y:1176,r:29,c:"#c6b3ea"}}]}};
   const LH=42; // khoảng cách dòng kẻ trên thẻ câu hỏi
-  ASK.forEach(a=>{a.q0=-a.h/2+101;a.ln=[];for(let y=a.q0+(a.q.length-1)*40+62;y<a.h/2-22;y+=LH)a.ln.push(y)});
+  Object.values(TPL).forEach(d=>{[...d.ask,...d.pic].forEach(o=>o.r=o.r||0);d.pan=d.pic.map(p=>{const [l,t,r,b]=p.in||[19,19,19,76];return {x:-p.w/2+l,y:-p.h/2+t,w:p.w-l-r,h:p.h-t-b}}); // ô ảnh bên trong khung, toạ độ theo khung
+    d.ask.forEach(a=>{if(a.bio)return;a.q0=-a.h/2+101;a.ln=[];for(let y=a.q0+(a.q.length-1)*40+62;y<a.h/2-22;y+=LH)a.ln.push(y)})});
+  let T="nk",PW,PH,ASK,PIC,PAN; // mẫu đang mở; khổ, ô chữ, khung ảnh, ô ảnh của mẫu đó
+  const use=t=>{T=t;({w:PW,h:PH,ask:ASK,pic:PIC,pan:PAN}=TPL[t])};use(T);
 
   // ---------- Hàm vẽ nhỏ ----------
   const rr=(c,x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
@@ -3085,7 +3151,8 @@ const Card=(()=>{
     c.bezierCurveTo(x+s*1.1,y+s*1.35,x+s*.35,y+s*2.35,x-s*.55,y+s*2.45);c.closePath();if(edge){c.lineJoin="round";c.lineWidth=7;c.strokeStyle="#fffdf8";c.stroke()}else{c.fillStyle="#f4b438";c.fill()}}
   function heart(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.5,y-s*.1,x-s*.8,y-s*1.1,x,y-s*.35);c.bezierCurveTo(x+s*.8,y-s*1.1,x+s*1.5,y-s*.1,x,y+s*.9);c.closePath()}
   function spark(c,x,y,s,col){c.fillStyle=col;c.beginPath();for(let i=0;i<4;i++){const a=i*90*DEG-90*DEG,b=a+45*DEG;c[i?"lineTo":"moveTo"](x+Math.cos(a)*s,y+Math.sin(a)*s);c.lineTo(x+Math.cos(b)*s*.24,y+Math.sin(b)*s*.24)}c.closePath();c.fill()}
-  function paintBase(c){
+  // ----- Mẫu nk: trang sổ -----
+  function baseNk(c){
     c.save();c.beginPath();c.rect(0,0,PW,PH);c.clip();
     c.fillStyle="#f9e8ed";c.fillRect(0,0,PW,PH);c.strokeStyle="#f0d9df";c.lineWidth=1.5;c.beginPath();for(let i=-PH;i<PW;i+=18){c.moveTo(i,0);c.lineTo(i+PH,PH)}c.stroke();
     // 3 tab màu thò ra bên phải
@@ -3099,10 +3166,10 @@ const Card=(()=>{
     // khoen sổ bên trái
     [300,352,1252,1304].forEach(y=>{c.fillStyle="#c08fa3";c.beginPath();c.arc(16,y,11,0,7);c.fill();c.fillStyle="#8d5a72";c.beginPath();c.arc(18,y,8,0,7);c.fill();
       const g=c.createLinearGradient(0,y-8,0,y+8);g.addColorStop(0,"#f1d8e3");g.addColorStop(.35,"#fff4f9");g.addColorStop(1,"#cfa3b7");c.fillStyle=g;rr(c,14,y-8,96,16,8);c.fill();c.strokeStyle="#6d3f57";c.lineWidth=2.6;c.stroke()});
-    // đầu trang: nhãn tên người chơi + tên thiệp
+    // đầu trang: nhãn tên người chơi + tên mẫu
     c.font=`400 31px ${FT}`;let nm=String(P&&P.name||"").trim()||"STAR";while(c.measureText(nm).width>210&&[...nm].length>2)nm=[...nm].slice(0,-2).join("")+"…";
     const tw=Math.max(120,wid(c,nm,1)+38);tag(c,102,100,tw,48,nm,31);
-    const tx=102+tw+26,px=fit(c,"Thiệp Hành Trình 2026",74,980-tx,s=>`400 ${s}px ${FB}`,.035);say(c,"Thiệp Hành Trình 2026",tx,100+24+px*.33,{al:"left",ls:px*.035,fill:DARK});
+    const tx=102+tw+26,px=fit(c,"Nhật Kí Hành Trình 2026",74,980-tx,s=>`400 ${s}px ${FB}`,.035);say(c,"Nhật Kí Hành Trình 2026",tx,100+24+px*.33,{al:"left",ls:px*.035,fill:DARK});
     // hoạ tiết nhỏ
     heart(c,77,1124,13);c.strokeStyle=ROSE;c.lineWidth=2.4;c.stroke();spark(c,965,1112,15,"#e0598b");spark(c,560,664,17,"#fbd15b");
     // thẻ câu hỏi
@@ -3122,6 +3189,82 @@ const Card=(()=>{
     c.save();c.clip();c.fillStyle="#ffffffb8";c.fillRect(-w/2,-h/2,w,h);c.strokeStyle=t.c;c.globalAlpha=.92;c.lineWidth=9.5;c.beginPath();for(let x=-w;x<w;x+=15){c.moveTo(x-6,h);c.lineTo(x+30,-h)}c.stroke();c.restore()})}
   const cam=c=>{c.fillStyle=SHD;c.beginPath();c.arc(2,-22,36,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(0,-26,35,0,7);c.fill();c.strokeStyle=LINE;c.lineWidth=2.5;c.stroke();
     c.strokeStyle=ROSE;c.lineWidth=3.8;c.lineJoin="round";rr(c,-17,-37,34,26,7);c.stroke();c.beginPath();c.moveTo(-8,-37);c.lineTo(-5,-42);c.lineTo(5,-42);c.lineTo(8,-37);c.stroke();c.beginPath();c.arc(0,-24,6.5,0,7);c.stroke()};
+
+  // ----- Mẫu cu và cv: phần dùng chung -----
+  // Màu theo vương quốc [màu chính, màu chữ], lấy theo màu logo vương quốc trong game. 0 = chưa chọn
+  const KDC={0:["#f5b3c5","#a43a60"],11:["#e0858f","#8e2c3e"],12:["#d09aba","#7c3a67"],13:["#83b5aa","#275b53"],14:["#a4c083","#456526"],15:["#92a5ba","#374d66"],16:["#b4998c","#67483a"],17:["#70bfca","#17636f"]};
+  const mix=(a,b,t)=>{const h=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)),x=h(a),y=h(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
+  // ảnh có sẵn (logo game, logo vương quốc): chưa tải xong thì bỏ qua, tải xong tự vẽ lại
+  const LOGO="assets/logo-card.png",art=src=>{const o=raw(src);if(!o.im&&!o.w){o.w=1;o.p.then(()=>{base=null;need()})}return o.im};
+  // 1 dòng thông tin: nhãn rồi tới giá trị, giá trị dài thì tự thu nhỏ cho vừa mw
+  const field=(c,label,val,x,y,mw,{lp=42,vp=54,lc,vc,f=FB,gap=.34}={})=>{c.font=`400 ${lp}px ${FT}`;say(c,label,x,y,{al:"left",fill:lc});const lw=c.measureText(label).width+lp*gap;
+    const px=fit(c,val,vp,mw-lw,s=>`400 ${s}px ${f}`,.02);say(c,val,x+lw,y+(vp-px)*-.08,{al:"left",ls:px*.02,fill:vc})};
+  const info=()=>({name:String(P&&P.name||"").trim()||"STAR",vip:String(+(P&&P.vip)||0),collect:fmtN(+(P&&P.collect)||0),first:P&&P.first||"…"});
+  // ô tiểu sử: chữ to nhất có thể mà vẫn nằm gọn trong ô; xuống dòng nhiều quá không vừa thì nối lại thành đoạn liền để không mất chữ
+  const bio=(c,a,t,col)=>{const mw=a.w-a.pad*2,mh=a.h-a.pad*1.1;let px=a.px,L,N;for(;;px-=1){c.font=`400 ${px}px ${FT}`;L=wrap(c,t,mw);N=Math.floor(mh/(px*1.26));if(L.length<=N||px<=a.px*.55)break}
+    if(L.length>N&&t.includes("\n"))return bio(c,a,t.replace(/\s*\n\s*/g," "),col);L=L.slice(0,N);const lh=px*1.26,y0=-L.length*lh/2+px*.94;L.forEach((x,k)=>say(c,x,-a.w/2+a.pad,y0+k*lh,{al:"left",fill:col}))};
+  // hình người chờ sẵn trong khung ảnh đại diện khi chưa có ảnh
+  const person=(c,x,y,s,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y-s*.42,s*.36,0,7);c.fill();c.beginPath();c.ellipse(x,y+s*.78,s*.74,s*.66,0,Math.PI,0);c.lineTo(x+s*.74,y+s*4);c.lineTo(x-s*.74,y+s*4);c.closePath();c.fill()};
+
+  // ----- Mẫu cu: Thẻ Cư Dân, màu cả thẻ đi theo vương quốc đã chọn -----
+  function baseCu(c){const kd=st.kd,[a,d]=KDC[kd]||KDC[0],lt=t=>mix(a,"#ffffff",t),I0=info(),lab=mix(d,"#ffffff",.22);
+    c.save();c.beginPath();c.rect(0,0,PW,PH);c.clip();
+    // nền chuyển màu + vân lượn mảnh như giấy tờ tùy thân
+    let g=c.createLinearGradient(0,0,PW,PH);g.addColorStop(0,lt(.06));g.addColorStop(.42,lt(.46));g.addColorStop(1,lt(.02));c.fillStyle=g;c.fillRect(0,0,PW,PH);
+    c.strokeStyle="#ffffff66";c.lineWidth=1.7;for(let i=-3;i<37;i++){c.beginPath();for(let x=0;x<=PW+20;x+=20){const y=i*27+Math.sin(x/170+i*.2)*36+Math.sin(x/61-i*.11)*8;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+    c.strokeStyle="#fff";c.lineWidth=6;rr(c,20,20,PW-40,PH-40,42);c.stroke();c.strokeStyle="#ffffffb3";c.lineWidth=2;rr(c,32,32,PW-64,PH-64,32);c.stroke();
+    // tên thẻ
+    const t=(txt,y,px,lw)=>{px=fit(c,txt,px,760,z=>`400 ${z}px ${FB}`,.03);say(c,txt,274,y,{al:"left",ls:px*.03,st:[["#fff",lw]],fill:d})};
+    t("Thẻ Cư Dân",150,112,20);t("Lục Địa Ảo Ảnh 2026",232,60,14);
+    // con dấu tròn: logo vương quốc trong game, chưa chọn thì nhắc chọn
+    put(c,{x:152,y:150},()=>{c.fillStyle=mix(a,"#000000",.16);c.globalAlpha=.3;c.beginPath();c.arc(5,7,102,0,7);c.fill();c.globalAlpha=1;scallop(c,94,26,"#fff");c.fillStyle=lt(kd?.1:.5);c.beginPath();c.arc(0,0,88,0,7);c.fill();c.fillStyle="#fffefb";c.beginPath();c.arc(0,0,74,0,7);c.fill();
+      if(kd){for(let i=0;i<24;i++){const r=i*15*DEG;i%2?(c.fillStyle="#fff",c.beginPath(),c.arc(Math.cos(r)*81,Math.sin(r)*81,2.6,0,7),c.fill()):spark(c,Math.cos(r)*81,Math.sin(r)*81,6.5,"#fff")}
+        [-46,46].forEach(y=>{spark(c,0,y,13,a);[-20,20].forEach(x=>spark(c,x,y*.93,7,lt(.35)))});const im=art(`assets/genre/${GLOGO[kd]}.png`),w=190,h=w*49/148;if(im)c.drawImage(im,-w/2,-h/2,w,h)}
+      else{c.strokeStyle=lt(.2);c.lineWidth=3;c.setLineDash([9,8]);c.beginPath();c.arc(0,0,81,0,7);c.stroke();c.setLineDash([]);c.font=`400 35px ${FT}`;["Chọn","Vương","Quốc"].forEach((x,i)=>say(c,x,0,-23+i*36,{fill:d}))}});
+    [[1010,96,20],[1052,146,11],[968,150,9],[1016,226,15],[934,82,8]].forEach(([x,y,r])=>spark(c,x,y,r,"#fffffff2"));
+    // logo game
+    {const im=art(LOGO),w=344,h=w*101/288;if(im)c.drawImage(im,1323-w/2,46,w,h)}
+    // bảng thông tin
+    c.fillStyle=mix(a,"#000000",.18);c.globalAlpha=.32;rr(c,64,284,996,598,30);c.fill();c.globalAlpha=1;c.fillStyle="#fffefb";rr(c,56,274,996,598,30);c.fill();c.strokeStyle=lt(.3);c.lineWidth=2.5;rr(c,66,284,976,578,22);c.stroke();
+    spark(c,996,330,26,lt(.62));spark(c,946,304,12,lt(.7));spark(c,1004,596,18,lt(.62));
+    const o={lc:lab,vc:d,lp:47,vp:60};field(c,"Tên:",I0.name,96,358,440,o);field(c,"VIP:",I0.vip,96,436,440,{...o,f:FN,vp:54});field(c,"Sưu tầm:",I0.collect,96,514,440,{...o,f:FN,vp:54});
+    c.font=`400 44px ${FT}`;say(c,"Nơi ở hiện tại:",566,342,{al:"left",fill:lab});say(c,"Ngày nhập cư:",566,460,{al:"left",fill:lab});
+    {const v=kd?GENRE[kd]:"…",px=fit(c,v,58,456,z=>`400 ${z}px ${FB}`,.02);say(c,v,566,400,{al:"left",ls:px*.02,fill:d});c.font=`400 50px ${FN}`;say(c,I0.first,566,520,{al:"left",ls:1,fill:d})}
+    c.strokeStyle=lt(.35);c.lineWidth=2.5;c.setLineDash([11,9]);c.beginPath();c.moveTo(96,550);c.lineTo(1012,550);c.stroke();c.setLineDash([]);
+    c.font=`400 47px ${FT}`;say(c,"Tiểu sử:",96,606,{al:"left",fill:lab});
+    put(c,ASK[0],()=>{const {w,h}=ASK[0];c.fillStyle=lt(.82);rr(c,-w/2,-h/2,w,h,20);c.fill();c.strokeStyle=lt(.25);c.lineWidth=2.5;c.stroke()});
+    // khung ảnh đại diện
+    put(c,PIC[0],()=>{const {w,h}=PIC[0],q=PAN[0];c.fillStyle=mix(a,"#000000",.18);c.globalAlpha=.32;rr(c,-w/2+8,-h/2+10,w,h,26);c.fill();c.globalAlpha=1;c.fillStyle="#fffefb";rr(c,-w/2,-h/2,w,h,26);c.fill();
+      c.save();rr(c,q.x,q.y,q.w,q.h,16);c.clip();c.fillStyle=lt(.7);c.fillRect(q.x,q.y,q.w,q.h);person(c,0,120,190,lt(.4));c.restore();c.strokeStyle=lt(.2);c.lineWidth=2.5;rr(c,q.x,q.y,q.w,q.h,16);c.stroke()});
+    c.restore()}
+
+  // ----- Mẫu cv: Hồ Sơ Xin Việc -----
+  function baseCv(c){const I0=info(),lab="#a5647f",ln="#5a2c47";
+    c.save();c.beginPath();c.rect(0,0,PW,PH);c.clip();
+    c.fillStyle="#f9e8ed";c.fillRect(0,0,PW,PH);c.strokeStyle="#f0d9df";c.lineWidth=1.5;c.beginPath();for(let i=-PH;i<PW;i+=18){c.moveTo(i,0);c.lineTo(i+PH,PH)}c.stroke();
+    c.fillStyle="#d9b3bf";rr(c,44,44,1004,1452,28);c.fill();c.fillStyle="#fffdf8";rr(c,36,34,1004,1452,28);c.fill();
+    c.save();rr(c,36,34,1004,1452,28);c.clip();
+    // giấy kẻ ô + phần đầu hồ sơ màu hồng, mép dưới lượn tròn
+    c.strokeStyle="#f3ebe3";c.lineWidth=1.6;c.beginPath();for(let x=58;x<1040;x+=36){c.moveTo(x,500);c.lineTo(x,1490)}for(let y=524;y<1490;y+=36){c.moveTo(36,y);c.lineTo(1040,y)}c.stroke();
+    c.fillStyle="#f3cbd6";for(let x=36+20;x<1060;x+=40){c.beginPath();c.arc(x,516,21,0,7);c.fill()}const g=c.createLinearGradient(0,34,0,520);g.addColorStop(0,"#ffb9cb");g.addColorStop(1,"#ffe1e8");c.fillStyle=g;c.fillRect(36,34,1004,478);
+    c.fillStyle="#ffe1e8";for(let x=36+20;x<1060;x+=40){c.beginPath();c.arc(x,508,21,0,7);c.fill()}
+    c.fillStyle="#ffffff73";for(let y=58,k=0;y<510;y+=30,k++)for(let x=52+(k%2)*22;x<1036;x+=44){c.beginPath();c.arc(x,y,3,0,7);c.fill()}
+    c.restore();c.strokeStyle="#ecc4d0";c.lineWidth=2.5;rr(c,36,34,1004,1452,28);c.stroke();
+    // tên hồ sơ
+    {const px=fit(c,"Hồ Sơ Xin Việc",70,560,z=>`400 ${z}px ${FB}`,.04);say(c,"Hồ Sơ Xin Việc",82,124,{al:"left",ls:px*.04,st:[["#fff",16]],fill:ROSE});c.font=`400 70px ${FB}`}
+    spark(c,980,96,19,"#fff");spark(c,936,126,11,"#fff");heart(c,900,88,12);c.fillStyle="#fff";c.fill();
+    // ảnh đại diện
+    put(c,PIC[0],()=>{const r=PIC[0].w/2;c.fillStyle="#e9a4b8";c.beginPath();c.arc(6,9,r,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle=ln;c.lineWidth=2.5;c.stroke();
+      c.save();c.beginPath();c.arc(0,0,PAN[0].w/2,0,7);c.clip();c.fillStyle="#fdeaf0";c.fillRect(-r,-r,r*2,r*2);person(c,0,30,92,"#f7c9d6");c.restore()});
+    // thông tin
+    const o={lc:lab,vc:DARK,lp:40,vp:48};field(c,"Tên:",I0.name,394,214,390,o);field(c,"VIP:",I0.vip,808,214,192,{...o,f:FN,vp:44});field(c,"Sưu tầm:",I0.collect,394,280,600,{...o,f:FN,vp:44});c.font=`400 40px ${FT}`;say(c,"Tiểu sử:",394,342,{al:"left",fill:lab});
+    put(c,ASK[0],()=>{const {w,h}=ASK[0];c.fillStyle="#eeb3c4";rr(c,-w/2+6,-h/2+7,w,h,16);c.fill();c.fillStyle="#fffefb";rr(c,-w/2,-h/2,w,h,16);c.fill();c.strokeStyle=ln;c.lineWidth=2.5;c.stroke()});
+    // 2 khoảng để người chơi tự trang trí
+    [["Thành Tựu Nổi Bật","#ff8fae","#e0598b"],["Kinh Nghiệm Cá Nhân","#b7a1ec","#8468c9"]].forEach(([s,a,b],i)=>{const z=TPL.cv.zone[i];
+      c.fillStyle="#fffefbcc";rr(c,z.x,z.y,z.w,z.h,22);c.fill();c.strokeStyle=mix(a,"#ffffff",.35);c.lineWidth=3;c.setLineDash([12,9]);c.stroke();c.setLineDash([]);
+      c.font=`400 40px ${FT}`;const w=wid(c,s,1)+84,x=z.x-20,y=z.y-68,h=60;c.fillStyle=b;c.beginPath();c.moveTo(x,y+h);c.lineTo(x+20,y+h+14);c.lineTo(x+20,y+h);c.fill();
+      c.fillStyle=a;c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w-20,y+h/2);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();say(c,s,x+30,y+43,{al:"left",ls:1,fill:"#fff"})});
+    c.restore()}
 
   // ---------- Hình: sticker (tự thêm viền trắng nếu cần) và bảng dò chạm theo phần có hình ----------
   const IM=new Map();
@@ -3165,14 +3308,16 @@ const Card=(()=>{
     return o}
 
   // ---------- Nội dung thiệp ----------
-  // st = {ans: 3 câu trả lời, pic: 3 ảnh, ink: 3 lớp vẽ trong khung ảnh, it: các lớp chồng lên nhau từ dưới lên (sticker, thành tựu, chữ, nét vẽ)}.
+  // st = {ans: chữ trong từng ô, pic: ảnh từng khung, ink: lớp vẽ trong từng khung ảnh, it: các lớp chồng lên nhau từ dưới lên (sticker, thành tựu, chữ, nét vẽ), kd: vương quốc (mẫu cu)}.
   // Mỗi thay đổi tạo bản mới, không sửa bản cũ → hoàn tác chỉ là đổi lại bản trước.
   let P=null,st=null,U=[],V=[],seq=1,sel=0,act=-1; // sel: id đang chọn; act: khung ảnh đang chỉnh vị trí
-  const blank=()=>({ans:["","",""],pic:[null,null,null],ink:[null,null,null],it:[]});
-  const isEmpty=s=>!s.it.length&&!s.ans.some(Boolean)&&!s.pic.some(Boolean)&&!s.ink.some(Boolean);
+  const blank=t=>{const d=TPL[t];return {ans:d.ask.map(()=>""),pic:d.pic.map(()=>null),ink:d.pic.map(()=>null),it:[],kd:0}};
+  const isEmpty=s=>!s.it.length&&!s.ans.some(Boolean)&&!s.pic.some(Boolean)&&!s.ink.some(Boolean)&&!s.kd;
+  // Mỗi mẫu giữ riêng nội dung + lịch sử hoàn tác; swap(t): cất mẫu đang mở, lấy mẫu t ra
+  const S={},swap=t=>{S[T]={st,U,V};use(t);({st,U,V}=S[t])},withT=(t,f)=>{const a=T;swap(t);try{f()}finally{swap(a)}};
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),r1=v=>Math.round(v*10)/10,item=id=>st.it.find(i=>i.id===id),at3=(l,n,v)=>l.map((x,i)=>i===n?v:x);
   const commit=(next,from=st)=>{U.push(from);if(U.length>60)U.shift();V.length=0;st=next;after()};
-  const after=()=>{INKS.forEach((_,k)=>{if(!st.it.includes(k)&&!st.ink.includes(k))INKS.delete(k)});if(sel&&!item(sel))sel=0;if(act>=0&&!st.pic[act])act=-1;ui();need();save()};
+  const after=()=>{INKS.forEach((_,k)=>{if(!st.it.includes(k)&&!st.ink.includes(k))INKS.delete(k)});base=st.kd===baseK?base:null;if(sel&&!item(sel))sel=0;if(act>=0&&!st.pic[act])act=-1;ui();need();save()};
   const step=(a,b)=>{if(!a.length||g)return;b.push(st);st=a.pop();sel=0;after()};
 
   // Nét vẽ: mỗi lớp mực giữ danh sách nét (bút + tẩy theo thứ tự), vẽ sẵn ra 1 ảnh vừa khít phần có nét
@@ -3190,7 +3335,7 @@ const Card=(()=>{
 
   // Chữ: đậm / nghiêng / gạch chân tự vẽ vì 2 font của landing chỉ có 1 kiểu chữ
   const TS=64,TL=1.32,MC=mkc(1,1).getContext("2d");
-  const meas=o=>{MC.font=fnt(o.f,TS);const L=wrap(MC,o.s,840);return {...o,L,w:Math.max(...L.map(s=>MC.measureText(s).width))+28,h:L.length*TS*TL+14}};
+  const meas=o=>{MC.font=fnt(o.f,TS);const L=wrap(MC,o.s,TPL[T].tw||840);return {...o,L,w:Math.max(...L.map(s=>MC.measureText(s).width))+28,h:L.length*TS*TL+14}};
   function drawText(c,i){c.font=fnt(i.f,TS);c.textAlign="left";c.textBaseline="alphabetic";c.lineJoin="round";if(i.i)c.transform(1,0,-.2,1,0,0);
     const each=f=>i.L.forEach((s,n)=>{const w=c.measureText(s).width;f(s,i.al==="l"?-i.w/2+14:i.al==="r"?i.w/2-14-w:-w/2,-i.h/2+7+TS*TL*n+TS*.98,w)});
     if(i.o){c.strokeStyle=i.c==="#ffffff"?"#ff6996":"#fff";c.lineWidth=TS*(i.b?.3:.25);each((s,x,y,w)=>{c.strokeText(s,x,y);if(i.u)c.strokeRect(x,y+TS*.15,w,TS*.02)})}
@@ -3201,47 +3346,59 @@ const Card=(()=>{
   const box=i=>{if(i.t==="t")return i;if(i.t==="b")return badge(i.s);const o=stk(i.s);if(!o.ok)return null;const k=(o.h>o.w*1.5?440:310)/Math.max(o.w,o.h);return {w:o.w*k,h:o.h*k,cv:o.cv,mask:o.mask}};
   function drawIt(c,i){if(i.t==="i")return blit(c,i);const b=box(i);if(!b)return;c.save();c.translate(i.x,i.y);c.rotate(i.r);c.scale(i.k*(i.fl?-1:1),i.k);if(i.t==="t")drawText(c,i);else c.drawImage(b.cv,-b.w/2,-b.h/2,b.w,b.h);c.restore()}
   const cover=(p,a)=>Math.max(a.w/p.w,a.h/p.h)*p.z;
-  const keep=(n,p)=>{const a=PAN[n],k=cover(p,a),mx=(p.w*k-a.w)/2,my=(p.h*k-a.h)/2;return {...p,ox:clamp(p.ox,-mx,mx),oy:clamp(p.oy,-my,my)}};
+  const keep=(n,p,a=PAN[n])=>{const k=cover(p,a),mx=(p.w*k-a.w)/2,my=(p.h*k-a.h)/2;return {...p,ox:clamp(p.ox,-mx,mx),oy:clamp(p.oy,-my,my)}};
 
-  // Vẽ cả thiệp. ui=true: thêm phần chỉ có trên màn hình (biểu tượng máy ảnh, "[nhập nội dung]"…)
+  // Vẽ cả thiệp. ui=true: thêm phần chỉ có trên màn hình (biểu tượng máy ảnh, "[nhập nội dung]", gợi ý ở khoảng trống…)
+  const glyph=(c,d,x,y,s,col)=>{c.save();c.translate(x-12*s,y-12*s);c.scale(s,s);c.strokeStyle=col;c.lineWidth=2.1;c.lineCap=c.lineJoin="round";c.stroke(new Path2D(d));c.restore()};
+  const inZone=(z,m=0)=>st.it.some(i=>{if(i.t!=="i")return i.x>z.x-m&&i.x<z.x+z.w+m&&i.y>z.y-m&&i.y<z.y+z.h+m;const k=inkOf(i);return k.x<z.x+z.w&&k.x+k.w>z.x&&k.y<z.y+z.h&&k.y+k.h>z.y});
+  const slot=(c,p,a)=>{c.beginPath();if(p.round)c.arc(0,0,a.w/2,0,7);else if(p.rad)rr(c,a.x,a.y,a.w,a.h,p.rad);else c.rect(a.x,a.y,a.w,a.h)};
   function paint(c,{ui=false,base=null}={}){
-    if(base)c.drawImage(base,0,0,PW,PH);else paintBase(c);
+    if(base)c.drawImage(base,0,0,PW,PH);else TPL[T].base(c);
     PIC.forEach((p,n)=>{const a=PAN[n],ph=st.pic[n],ink=st.ink[n],lv=live&&live.to===n&&!live.s.e;
       put(c,p,()=>{
-        if(ph||ink||lv){c.save();c.beginPath();c.rect(a.x,a.y,a.w,a.h);c.clip();
+        if(ph||ink||lv||p.bg&&to===n){c.save();slot(c,p,a);c.clip();
+          if(!ph&&p.bg){c.fillStyle=p.bg;c.fillRect(a.x,a.y,a.w,a.h)}
           if(ph){const k=cover(ph,a);c.drawImage(ph.cv,a.x+a.w/2+ph.ox-ph.w*k/2,a.y+a.h/2+ph.oy-ph.h*k/2,ph.w*k,ph.h*k)}
-          c.rotate(-p.r*DEG);c.translate(-p.x,-p.y);if(ink)blit(c,ink);if(lv)stroke(c,live.s);c.restore()}
-        else if(ui&&to!==n){cam(c);c.font=`400 33px ${FT}`;say(c,"Thêm ảnh hoặc tự vẽ",0,52,{fill:ROSE})}
-        if(ui&&(act===n||to===n)){c.strokeStyle="#ff6996";c.lineWidth=3/vw.k;c.setLineDash([9/vw.k,6/vw.k]);c.strokeRect(a.x,a.y,a.w,a.h);c.setLineDash([])}});
-      tape(c,p.tape)});
-    ASK.forEach((a,n)=>{const t=st.ans[n],N=a.ln.length;if(!t&&!ui)return;put(c,a,()=>{
-      if(!t){c.font=`400 32px ${FT}`;say(c,"[nhập nội dung]",0,a.ln[1]-10,{fill:"#a58d98"});return}
+          c.rotate(-(p.r||0)*DEG);c.translate(-p.x,-p.y);if(ink)blit(c,ink);if(lv)stroke(c,live.s);c.restore()}
+        else if(ui&&to!==n){c.save();c.scale(p.z||1,p.z||1);cam(c);c.font=`400 33px ${FT}`;const s=p.in?"Thêm ảnh":"Thêm ảnh hoặc tự vẽ";say(c,s,0,52,p.in?{st:[["#fff",9]],fill:ROSE}:{fill:ROSE});c.restore()}
+        if(ui&&(act===n||to===n)){c.strokeStyle="#ff6996";c.lineWidth=3/vw.k;c.setLineDash([9/vw.k,6/vw.k]);slot(c,p,a);c.stroke();c.setLineDash([])}});
+      if(p.tape)tape(c,p.tape)});
+    ASK.forEach((a,n)=>{const t=st.ans[n];if(!t&&!ui)return;put(c,a,()=>{
+      if(a.bio){if(t)bio(c,a,t,T==="cu"?(KDC[st.kd]||KDC[0])[1]:DARK);else{c.font=`400 ${a.px*.86}px ${FT}`;say(c,"Chạm để viết tiểu sử",-a.w/2+a.pad,a.px*.28,{al:"left",fill:"#a58d98"})}return}
+      const N=a.ln.length;if(!t){c.font=`400 32px ${FT}`;say(c,"[nhập nội dung]",0,a.ln[1]-10,{fill:"#a58d98"});return}
       let px=46,L;for(;px>=20;px-=2){c.font=`400 ${px}px ${FH}`;L=wrap(c,t,a.w-62);if(L.length<=N)break}
       L=L.slice(0,N);const s=Math.floor((N-L.length)/2);L.forEach((x,k)=>say(c,x,0,a.ln[s+k]-9,{st:[["#c2336b",px*.03]],fill:"#c2336b"}))})});
+    if(ui)(TPL[T].zone||[]).forEach(z=>{if(inZone(z)||live)return;const x=z.x+z.w/2,y=z.y+z.h/2,f=z.t==="feat";put(c,{x,y},()=>{c.fillStyle=SHD;c.beginPath();c.arc(2,-22,38,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(0,-26,37,0,7);c.fill();c.strokeStyle=LINE;c.lineWidth=2.5;c.stroke();
+      glyph(c,f?"M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.5c0 3 1.3 4.7 3.7 5M16 5.5h3.5c0 3-1.3 4.7-3.7 5M12 13v4M8.5 20h7":"M4 20l1-4.5L16.2 4.3a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5",0,-26,1.7,ROSE);
+      c.font=`400 33px ${FT}`;say(c,f?"Chạm để dán thành tựu":"Chạm để viết, vẽ hoặc dán sticker",0,54,{fill:ROSE})})});
     st.it.forEach(i=>drawIt(c,i));
     if(live&&live.to<0&&!live.s.e)stroke(c,live.s);
   }
 
   // ---------- Màn hình ----------
-  let root,cv,cx,W=1,H=1,D=1,k0=1,vw={k:1,x:0,y:0},base=null,bq=0,raf=0,anim=0,live=null,mode="",to=-1,nb=[],hk=[],sb; // vw: phần thiệp đang nhìn; k0: cỡ vừa khung; mode "pen": đang vẽ (to ≥0: vẽ trong khung ảnh thứ to)
+  let root,cv,cx,W=1,H=1,D=1,k0=1,vw={k:1,x:0,y:0},base=null,baseK=0,bq=0,raf=0,anim=0,live=null,mode="",to=-1,nb=[],hk=[],hot=[],sb; // vw: phần thiệp đang nhìn; k0: cỡ vừa khung; mode "pen": đang vẽ (to ≥0: vẽ trong khung ảnh thứ to)
+  let pk=true; // đang ở màn chọn mẫu
   const pen={c:"#ff5c93",w:12,e:0};
   const here=()=>Nav.cur==="frameCard"&&!!cv&&cv.isConnected;
   const need=()=>{if(!raf&&here())raf=requestAnimationFrame(draw)};
   const whole=()=>({k:k0,x:(W-PW*k0)/2,y:(H-PH*k0)/2});
-  function draw(){raf=0;if(!here())return;const c=cx;c.save();c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);
+  function draw(){raf=0;if(!here())return;if(pk)return thumbs();const c=cx;c.save();c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);
     c.fillStyle="#f6cfdb";c.fillRect(vw.x+3,vw.y+4,PW*vw.k,PH*vw.k);c.translate(vw.x,vw.y);c.scale(vw.k,vw.k);c.beginPath();c.rect(0,0,PW,PH);c.clip();
-    if(!base){base=mkc(PW*bq,PH*bq);const b=base.getContext("2d");b.scale(bq,bq);paintBase(b)}
+    if(!base){const v=mkc(PW*bq,PH*bq),b=v.getContext("2d");b.scale(bq,bq);TPL[T].base(b);base=v;baseK=st.kd}
     paint(c,{ui:true,base});c.restore();place()}
   // đặt nút, khung chọn theo vị trí đang nhìn
   function place(){
-    const z=clamp(vw.k/k0,1,1.5)*clamp(k0/.31,.8,1);nb.forEach((e,n)=>e.style.transform=`translate(${vw.x+PIC[n].bx*vw.k}px,${vw.y+PIC[n].by*vw.k}px) translate(-50%,-50%) scale(${z})`);
+    const z=clamp(vw.k/k0,1,1.5)*clamp(k0/TPL[T].uk,.8,1);nb.forEach((e,n)=>{e.hidden=T!=="nk"&&!st.pic[n]&&!st.ink[n];e.style.transform=`translate(${vw.x+PIC[n].bx*vw.k}px,${vw.y+PIC[n].by*vw.k}px) translate(-50%,-50%) scale(${z})`});
+    if(hot.length)[PIC[0],ASK[0],{x:152,y:150,w:210,h:210}].forEach((r,n)=>{const e=hot[n];e.hidden=!n&&!!st.pic[0];e.style.width=r.w*vw.k+"px";e.style.height=r.h*vw.k+"px";e.style.transform=`translate(${vw.x+(r.x-r.w/2)*vw.k}px,${vw.y+(r.y-r.h/2)*vw.k}px)`});
     $("#cdfit").hidden=vw.k<k0*1.03||mode==="pen"&&to>=0;
     const i=sel&&item(sel),b=i&&box(i);$("#cdv").classList.toggle("sel",!!b);sb.hidden=!b;hk.forEach((h,n)=>h.hidden=!b||n===2&&i.t==="b");if(!b)return;
     const tx=i.t==="t";if(hk[2].tx!==tx){hk[2].tx=tx;hk[2].innerHTML=ic(tx?I.pen:I.flip);hk[2].setAttribute("aria-label",tx?"Sửa chữ":"Lật hình")} // nút thứ 3: chữ thì sửa, sticker thì lật
     const w=b.w*i.k*vw.k+12,h=b.h*i.k*vw.k+12,x=vw.x+i.x*vw.k,y=vw.y+i.y*vw.k,hw=Math.max(w,66)/2,hh=Math.max(h,66)/2,cs=Math.cos(i.r),sn=Math.sin(i.r);
     sb.style.width=w+"px";sb.style.height=h+"px";sb.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${i.r}rad)`;
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,d],n)=>hk[n].style.transform=`translate(${clamp(x+a*hw*cs-d*hh*sn,16,W-16)}px,${clamp(y+a*hw*sn+d*hh*cs,16,H-16)}px)`)}
-  function layout(){const v=$("#cdv"),was=!W||Math.abs(vw.k-k0)<k0*.02;W=v.clientWidth||1;H=v.clientHeight||1;D=Math.min(3,(devicePixelRatio||1)*Fit.s);cv.width=Math.round(W*D);cv.height=Math.round(H*D);
+  // Màn chọn mẫu: 3 hình nhỏ vẽ từ chính nội dung đang có của từng mẫu
+  function thumbs(){$("#cdpk").querySelectorAll("[data-p]").forEach(b=>{const v=b.querySelector("canvas"),w=v.clientWidth,q=Math.min(3,(devicePixelRatio||1)*Fit.s);if(!w)return;withT(b.dataset.p,()=>{v.width=Math.round(w*q);v.height=Math.round(w*q*PH/PW);const c=v.getContext("2d");c.scale(v.width/PW,v.height/PH);paint(c)})})}
+  function layout(){if(pk)return need();const v=$("#cdv"),was=!W||Math.abs(vw.k-k0)<k0*.02;W=v.clientWidth||1;H=v.clientHeight||1;D=Math.min(3,(devicePixelRatio||1)*Fit.s);cv.width=Math.round(W*D);cv.height=Math.round(H*D);
     k0=Math.min((W-18)/PW,(H-14)/PH);const q=clamp(D*k0*1.7,1,1.5);if(Math.abs(q-bq)>.08){bq=q;base=null}
     if(mode==="pen"&&to>=0)vw=onSlot(to);else if(was)vw=whole();else bound();draw()}
   const bound=()=>{const w=PW*vw.k,h=PH*vw.k,m=26;vw.x=w+m*2>W?clamp(vw.x,W-w-m,m):(W-w)/2;vw.y=h+m*2>H?clamp(vw.y,H-h-m,m):(H-h)/2};
@@ -3259,7 +3416,8 @@ const Card=(()=>{
     for(let a=Math.floor(v)-rv;a<=v+rv;a++)for(let q=Math.floor(u)-ru;q<=u+ru;q++)if(a>=0&&a<40&&q>=0&&q<40&&b.mask[a*40+q])return true;return false};
   const topIt=(x,y)=>{for(let n=st.it.length-1;n>=0;n--)if(onIt(st.it[n],x,y))return st.it[n].id;return 0};
   const inside=(o,x,y)=>{const [a,b]=loc(o,o.r*DEG,x,y);return Math.abs(a)<o.w/2&&Math.abs(b)<o.h/2};
-  const hit=(x,y)=>{const s=sel&&item(sel);if(s&&onIt(s,x,y,true))return {id:sel};const id=topIt(x,y);if(id)return {id};const p=PIC.findIndex(o=>inside(o,x,y));if(p>=0)return {pic:p};const q=ASK.findIndex(o=>inside(o,x,y));return q>=0?{ask:q}:{}};
+  const hit=(x,y)=>{const s=sel&&item(sel);if(s&&onIt(s,x,y,true))return {id:sel};const id=topIt(x,y);if(id)return {id};const p=PIC.findIndex(o=>inside(o,x,y));if(p>=0)return {pic:p};const q=ASK.findIndex(o=>inside(o,x,y));if(q>=0)return {ask:q};if(T==="cu"&&Math.hypot(x-152,y-150)<115)return {kd:1};
+    const z=(TPL[T].zone||[]).findIndex(o=>x>o.x&&x<o.x+o.w&&y>o.y&&y<o.y+o.h&&!inZone(o));return z>=0?{zone:z}:{}};
   const busy=on=>$("#cdv").classList.toggle("busy",on);
   const snap=r=>{r=Math.atan2(Math.sin(r),Math.cos(r));const q=Math.round(r/(Math.PI/2))*Math.PI/2;return Math.abs(r-q)<3.5*DEG?q:r}; // gần thẳng thì hút về thẳng
   const limK=(i,k)=>{const b=box(i)||{w:300,h:300},m=Math.max(b.w,b.h);return clamp(k,70/m,1500/m)};
@@ -3277,6 +3435,7 @@ const Card=(()=>{
     const o={two:1,a0:a,b0:b,s0:g&&g.s0||st};busy(true);
     if(mode!=="pen"&&sel&&item(sel))g={...o,t:"pi",i0:item(sel)};
     else if(mode!=="pen"&&act>=0&&st.pic[act])g={...o,t:"pp",q0:st.pic[act],h:{pic:act}};
+    else if(T==="cu")g=null; // thẻ cư dân không cần phóng to
     else g={...o,t:"zm",v0:{...vw}}}
   function move(e){if(!pts.has(e.pointerId))return;const p=cp(e);pts.set(e.pointerId,p);if(!g)return;
     if(g.t==="ink"){let L=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!L.length)L=[e];
@@ -3302,10 +3461,11 @@ const Card=(()=>{
   function tap(G){const h=G.h,[x,y]=pg(G.p);
     if(h.id){const t=topIt(x,y);if(G.was&&t&&t!==h.id)sel=t;else if(G.was&&G.i0.t==="t")return textDlg(G.i0);return need()}
     if(sel||act>=0&&h.pic!==act){sel=0;act=-1;return need()} // chạm ra ngoài: bỏ chọn trước, chưa mở gì
-    if(h.pic>=0){if(!st.pic[h.pic])return slotSheet(h.pic);if(act<0){act=h.pic;tip("Kéo để chỉnh vị trí ảnh, chụm 2 ngón để phóng to.")}else act=-1;return need()}
-    if(h.ask>=0)askDlg(h.ask)}
+    if(h.pic>=0){if(!st.pic[h.pic])return PIC[h.pic].only&&!st.ink[h.pic]?pick(h.pic):slotSheet(h.pic);if(act<0){act=h.pic;tip("Kéo để chỉnh vị trí ảnh, chụm 2 ngón để phóng to.")}else act=-1;return need()}
+    if(h.ask>=0)return askDlg(h.ask);if(h.kd)return callKd();
+    if(h.zone>=0)TPL[T].zone[h.zone].t==="feat"?featSheet(h.zone):freeSheet(h.zone)}
   function wheel(e){if(!st)return;e.preventDefault();const q=Math.exp(-e.deltaY*.0016);if(mode!=="pen"&&act>=0&&st.pic[act]){st={...st,pic:at3(st.pic,act,keep(act,{...st.pic[act],z:clamp(st.pic[act].z*q,1,4)}))};save();return need()}
-    const p=cp(e),k=clamp(vw.k*q,k0,k0*5),f=k/vw.k;vw={k,x:p[0]-(p[0]-vw.x)*f,y:p[1]-(p[1]-vw.y)*f};if(k<=k0*1.02)vw=whole();else bound();need()}
+    if(T==="cu")return;const p=cp(e),k=clamp(vw.k*q,k0,k0*5),f=k/vw.k;vw={k,x:p[0]-(p[0]-vw.x)*f,y:p[1]-(p[1]-vw.y)*f};if(k<=k0*1.02)vw=whole();else bound();need()}
 
   // Tẩy: xoá ngay trên ảnh của các lớp mực đang có; thả tay mới ghi vào danh sách nét
   const inks=()=>to<0?st.it.filter(i=>i.t==="i"):[st.ink[to]].filter(Boolean);
@@ -3326,7 +3486,8 @@ const Card=(()=>{
     bin:'<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',up:'<path d="M12 4l8 4.5-8 4.5-8-4.5z"/><path d="M4 13l8 4.5 8-4.5"/>',flip:'<path d="M12 4v16M9 7.5L4 17h5zM15 7.5L20 17h-5z"/>',
     turn:'<path d="M19 12a7 7 0 1 1-2.3-5.2"/><path d="M19.5 3.5v4.3h-4.3"/>',l:'<path d="M5 6h14M5 11h9M5 16h12"/>',c:'<path d="M5 6h14M8 11h8M6 16h12"/>',r:'<path d="M5 6h14M10 11h9M7 16h12"/>',dl:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/>'};
   let tt=0;const tip=(t,ms=3200)=>{const e=$("#cdhint");clearTimeout(tt);if(!t){e.classList.remove("on");return}e.textContent=t;e.classList.add("on");tt=setTimeout(()=>e.classList.remove("on"),ms)};
-  const ui=()=>{if(!here())return;$("#cdU").disabled=!U.length;$("#cdR").disabled=!V.length;$("#cdX").disabled=isEmpty(st);nb.forEach((e,n)=>e.querySelector(".del").disabled=!st.pic[n]&&!st.ink[n])};
+  const ui=()=>{if(!here())return;$("#cdU").disabled=!U.length;$("#cdR").disabled=!V.length;$("#cdX").disabled=isEmpty(st);nb.forEach((e,n)=>e.querySelector(".del").disabled=!st.pic[n]&&!st.ink[n]);if(T!=="cu")return;$("#cdkl").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===st.kd));
+    [["img",st.pic[0]?"Đổi ảnh":"Thêm ảnh"],["bio",st.ans[0]?"Sửa tiểu sử":"Viết tiểu sử"]].forEach(([k,t])=>$(`#cdm [data-t=${k}]`).lastChild.data=t)};
   const setPen=(on,n=-1)=>{mode=on?"pen":"";to=on?n:-1;sel=0;act=-1;$("#cdv").classList.toggle("pen",on);$("#cdm").hidden=on;$("#cdp").hidden=!on;penUI();
     if(on&&n>=0)goView(onSlot(n));else if(!on||vw.k<k0*1.03)goView(whole());
     if(on)tip(n>=0?`Vẽ vào khung “${PIC[n].cap}”, xong thì bấm Xong nha.`:"Vẽ thỏa thích nha, chụm 2 ngón để phóng to.");else tip();need()};
@@ -3339,14 +3500,25 @@ const Card=(()=>{
 
   const sheet=()=>root.querySelector("#cdsh"),shut=()=>root.querySelectorAll(".sheet.on").forEach(s=>{s.classList.remove("on");if(s.contains(document.activeElement))document.activeElement.blur()});
   const show=(cls,html)=>{const s=sheet();s.className="sheet cdsh "+cls;$("#cdshb").innerHTML=html;void s.offsetWidth;s.classList.add("on");tip();return $("#cdshb")};
-  const add=o=>{if(st.it.filter(i=>i.t!=="i").length>=MAX)return tip("Thiệp đầy rồi, bớt vài sticker rồi thêm tiếp nha.");
-    const c=pg([W/2,H/2]),n=st.it.length%5-2,i={id:seq++,r:0,k:o.t==="t"?1:.88,...o,x:clamp(c[0]+n*24,130,PW-130),y:clamp(c[1]+n*28,150,PH-150)};commit({...st,it:[...st.it,i]});sel=i.id;act=-1;need()};
-  function stkSheet(){const b=show("",`<h3>Sticker</h3><p class="sub">Chạm để dán lên thiệp.</p><div class="cdg">${STICKERS.map(([f,n],i)=>`<button type="button" data-i="${i}" aria-label="${n}"><img loading="lazy" alt="" src="assets/stickers/${f}"></button>`).join("")}</div>`);
-    b.onclick=e=>{const x=e.target.closest("[data-i]");if(!x)return;const f=STICKERS[x.dataset.i][0];shut();stk(f).p.then(()=>need());add({t:"s",s:f})}}
-  function featSheet(){const L=feats(),b=show("",`<h3></h3><p class="sub">${L.length?"Chạm vào thành tựu để dán lên thiệp.":"Năm nay chưa có thành tựu để dán, hẹn bạn năm sau nha~"}</p><div class="cdg ft"></div>`);b.querySelector("h3").textContent="Thành tựu của "+P.name;
+  // Chỗ đặt hình mới trong khoảng z mà không đè lên hình đã dán: thành tựu xếp thành 2 hàng ngay ngắn; hết hàng (hoặc là sticker, chữ) thì
+  // tìm chỗ trống đầu tiên từ trái sang phải, trên xuống dưới, chật thì thu nhỏ dần; không vừa thì null
+  const spot=(i,z)=>{const g=6,sz=x=>box(x)||{w:300,h:300},b=sz(i),R=st.it.filter(x=>x.t!=="i").map(x=>{const b=sz(x),c=Math.abs(Math.cos(x.r)),s=Math.abs(Math.sin(x.r)),a=(b.w*c+b.h*s)*x.k/2,e=(b.w*s+b.h*c)*x.k/2;return [x.x-a-g,x.y-e-g,x.x+a+g,x.y+e+g]});
+    const X0=z.x+18,X1=z.x+z.w-12,ok=(x,y,w,h)=>!R.some(q=>x<q[2]&&x+w>q[0]&&y<q[3]&&y+h>q[1]);
+    if(z.t==="feat"){const H=(z.h-8)/2,k=Math.min(i.k,(H-6)/b.h),w=b.w*k,h=b.h*k;for(let r=0;r<2;r++){const cy=z.y+6+H*(r+.5);for(let x=X0;x+w<=X1;x+=6)if(ok(x,cy-h/2,w,h))return {k,x:x+w/2,y:cy}}}
+    for(const f of [1,.88,.76,.64]){const k=i.k*f,w=b.w*k,h=b.h*k;for(let y=z.y+14;y+h<=z.y+z.h-4;y+=8)for(let x=X0;x+w<=X1;x+=8)if(ok(x,y,w,h))return {k,x:x+w/2,y:y+h/2}}
+    return null};
+  const add=(o,z)=>{if(st.it.filter(i=>i.t!=="i").length>=MAX)return tip((T==="cv"?"Hồ sơ":"Thiệp")+" đầy rồi, bớt vài sticker rồi thêm tiếp nha.");
+    const c=pg([W/2,H/2]),n=st.it.length%5-2,d=TPL[T],i={id:seq++,r:0,k:(d.k||{b:.88,s:.88,t:1})[o.t],...o,x:clamp(c[0]+n*24,130,PW-130),y:clamp(c[1]+n*28,150,PH-150)};
+    if(d.zone&&(z>=0||vw.k<k0*1.03)){const a=z>=0?z:o.t==="b"?0:1,Z=d.zone[a];Object.assign(i,spot(i,Z)||spot(i,d.zone[1-a])||{x:Z.x+Z.w/2+n*24,y:Z.y+Z.h/2+n*18})} // khoảng này hết chỗ thì sang khoảng kia
+    commit({...st,it:[...st.it,i]});sel=i.id;act=-1;need()};
+  const freeSheet=z=>{const b=show("",`<h3>Kinh Nghiệm Cá Nhân</h3><p class="sub">Kể chiến tích của bạn theo cách nào cũng được nha~</p><div class="cd2 cd3"><button type="button" data-a="text">${ic('<path d="M5 7V5h14v2M12 5v14M9 19h6"/>')}Viết chữ</button><button type="button" data-a="pen">${ic(I.pen)}Vẽ</button><button type="button" data-a="stk">${ic('<path d="M13.5 20.5A8.6 8.6 0 1 1 20.5 13.5c-3.8-.2-7.2 3.2-7 7z"/><path d="M13.5 20.5c2.8-.7 6.3-4.2 7-7"/>')}Sticker</button></div>`);
+    b.onclick=e=>{const a=e.target.closest("[data-a]");if(!a)return;shut();({text:()=>textDlg(null,z),pen:()=>setPen(true),stk:()=>stkSheet(z)})[a.dataset.a]()}};
+  function stkSheet(z){const b=show("",`<h3>Sticker</h3><p class="sub">Chạm để dán lên ${TPL[T].noun}.</p><div class="cdg">${STICKERS.map(([f,n],i)=>`<button type="button" data-i="${i}" aria-label="${n}"><img loading="lazy" alt="" src="assets/stickers/${f}"></button>`).join("")}</div>`);
+    b.onclick=e=>{const x=e.target.closest("[data-i]");if(!x)return;const f=STICKERS[x.dataset.i][0];shut();stk(f).p.then(o=>{if(here()&&!pk)o.ok?add({t:"s",s:f},z):tip("Chưa tải được hình này, bạn thử lại nha.")})}}
+  function featSheet(z){const L=feats(),b=show("",`<h3></h3><p class="sub">${L.length?`Chạm vào thành tựu để dán lên ${TPL[T].noun}.`:"Năm nay chưa có thành tựu để dán, hẹn bạn năm sau nha~"}</p><div class="cdg ft"></div>`);b.querySelector("h3").textContent="Thành tựu của "+P.name;
     const gd=b.querySelector(".cdg");let last="";L.forEach(f=>{if(f.grp!==last){const h=document.createElement("h4");h.textContent=last=f.grp;gd.append(h)}
       const x=document.createElement("button"),t=mkBadge(f,.85);x.type="button";x.dataset.k=f.k;x.setAttribute("aria-label",`${f.big} ${f.cap.replace("|"," ")}`);if(st.it.some(i=>i.t==="b"&&i.s===f.k))x.className="used";t.cv.style.setProperty("--h",(t.h>400?124:t.h>300?96:59)+"px");x.append(t.cv);gd.append(x)});
-    b.onclick=e=>{const x=e.target.closest("[data-k]");if(x){shut();add({t:"b",s:x.dataset.k})}}}
+    b.onclick=e=>{const x=e.target.closest("[data-k]");if(x){shut();add({t:"b",s:x.dataset.k},z)}}}
   let pickTo=0;const pick=n=>{pickTo=n;const f=$("#cdfile");f.value="";f.click()};
   function slotSheet(n){const b=show("",`<h3></h3><div class="cd2"><button type="button" data-a="img">${ic(I.img)}Chọn ảnh</button><button type="button" data-a="pen">${ic(I.pen)}Tự vẽ</button></div>`);b.querySelector("h3").textContent=PIC[n].cap[0].toUpperCase()+PIC[n].cap.slice(1);
     b.onclick=e=>{const a=e.target.closest("[data-a]");if(!a)return;shut();a.dataset.a==="img"?pick(n):setPen(true,n)}}
@@ -3358,9 +3530,9 @@ const Card=(()=>{
 
   // Hộp nhập chữ: dùng cho câu trả lời (chỉ ô nhập) và công cụ Chữ (thêm kiểu chữ, đậm/nghiêng/gạch chân/viền, canh lề, màu)
   let ts={f:"a",c:"#ff5c93",b:0,i:0,u:0,o:1,al:"c"};
-  function dialog({title,value="",max,style,hint="Nhập nội dung…",done}){const s=$("#cdtx"),a=$("#cdta"),bar=$("#cdts"),cnt=$("#cdcnt");$("#cdtxh").textContent=title;a.value=value;a.maxLength=max;a.placeholder=hint;
+  function dialog({title,value="",max,style,css,hint="Nhập nội dung…",done}){const s=$("#cdtx"),a=$("#cdta"),bar=$("#cdts"),cnt=$("#cdcnt");$("#cdtxh").textContent=title;a.value=value;a.maxLength=max;a.placeholder=hint;
     const count=()=>cnt.textContent=`${[...a.value].length}/${max}`;a.oninput=count;count();let o={...ts};
-    const look=()=>{a.style.cssText=style?`font-family:${FONTS[o.f][1]};font-weight:${FONTS[o.f][0]};color:${o.c==="#ffffff"?"#ff6996":o.c};text-align:${{l:"left",c:"center",r:"right"}[o.al]};font-style:${o.i?"italic":"normal"};font-synthesis:style;text-decoration:${o.u?"underline":"none"};-webkit-text-stroke:${o.b?".045em":"0"}`:`text-align:center;font-family:${FH};font-size:26px;color:#c2336b`;
+    const look=()=>{a.style.cssText=style?`font-family:${FONTS[o.f][1]};font-weight:${FONTS[o.f][0]};color:${o.c==="#ffffff"?"#ff6996":o.c};text-align:${{l:"left",c:"center",r:"right"}[o.al]};font-style:${o.i?"italic":"normal"};font-synthesis:style;text-decoration:${o.u?"underline":"none"};-webkit-text-stroke:${o.b?".045em":"0"}`:css||`text-align:center;font-family:${FH};font-size:26px;color:#c2336b`;
       bar.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===o.f));bar.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",!!o[b.dataset.t]));bar.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===o.al));
       bar.querySelectorAll(".cdcol [data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===o.c))};
     bar.innerHTML=style?`<div class="row">${Object.keys(FONTS).map(k=>`<button type="button" data-f="${k}" style="font-family:${FONTS[k][1].replace(/"/g,"'")};font-weight:${FONTS[k][0]}" aria-label="Kiểu chữ ${k}">Nikki</button>`).join("")}</div>
@@ -3372,71 +3544,86 @@ const Card=(()=>{
     else bar.onclick=bar.onpointerdown=null;
     look();$("#cdtok").onclick=()=>{const t=a.value.replace(/[ \t]+\n/g,"\n").trim();shut();if(style)ts={f:o.f,c:o.c,b:o.b,i:o.i,u:o.u,o:o.o,al:o.al};done(t,o)};
     s.classList.add("on");tip();a.focus({preventScroll:true});const n=a.value.length;a.setSelectionRange(n,n)}
-  const askDlg=n=>dialog({title:ASK[n].q.join(" "),value:st.ans[n],max:90,done:t=>{t=t.replace(/\s*\n\s*/g," ");if(t!==st.ans[n])commit({...st,ans:at3(st.ans,n,t)})}});
-  const textDlg=i=>dialog({title:i?"Sửa chữ":"Thêm chữ",value:i?i.s:"",max:120,style:i||{},done:async(t,o)=>{if(!t){if(i)commit({...st,it:st.it.filter(x=>x!==i)});return}
+  const askDlg=n=>ASK[n].bio?dialog({title:"Tiểu sử của bạn",value:st.ans[n],max:120,css:"color:#4a1f38",hint:"Giới thiệu đôi nét về bạn…",done:t=>{t=t.replace(/\n{2,}/g,"\n");if(t!==st.ans[n])commit({...st,ans:at3(st.ans,n,t)})}}):dialog({title:ASK[n].q.join(" "),value:st.ans[n],max:90,done:t=>{t=t.replace(/\s*\n\s*/g," ");if(t!==st.ans[n])commit({...st,ans:at3(st.ans,n,t)})}});
+  const textDlg=(i,z)=>dialog({title:i?"Sửa chữ":"Thêm chữ",value:i?i.s:"",max:120,style:i||{},done:async(t,o)=>{if(!t){if(i)commit({...st,it:st.it.filter(x=>x!==i)});return}
     const v={s:t,f:o.f,c:o.c,b:o.b,i:o.i,u:o.u,o:o.o,al:o.al};try{await Promise.race([document.fonts.load(fnt(v.f,TS),t),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-    if(!here())return;const m=meas(v);if(i&&item(i.id)){commit(upd(st,i.id,m));need()}else add({t:"t",...m})}});
+    if(!here())return;const m=meas(v);if(i&&item(i.id)){commit(upd(st,i.id,m));need()}else add({t:"t",...m},z)}});
+
+  // ---------- Thẻ Cư Dân: dãy 7 vương quốc dưới thẻ, chạm logo nào thẻ đổi màu theo vương quốc đó ----------
+  const kdBar=()=>{const l=$("#cdkl");l.innerHTML=KINGDOMS.map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${glogo(k)}</button>`).join("");
+    l.onclick=e=>{const b=e.target.closest("button"),k=b&&+b.dataset.k;if(k&&k!==st.kd){commit({...st,kd:k});tip()}}};
+  const callKd=()=>{const l=$("#cdkd");l.classList.remove("call");void l.offsetWidth;l.classList.add("call");tip("Chạm vào một vương quốc bên dưới thẻ để chọn nơi ở nha~")};
 
   // ---------- Lưu thiệp ----------
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,TOUCH=matchMedia("(hover:none)").matches;
   let url="";
-  async function picture(){ // chờ font và hình tải đủ rồi vẽ ra ảnh 1440×2160
-    await Promise.race([warm(),new Promise(r=>setTimeout(r,6000))]);await Promise.all(st.it.map(i=>i.t==="s"?stk(i.s).p:i.t==="b"&&badge(i.s)?badge(i.s).p:0));const q=4/3,v=mkc(PW*q,PH*q),c=v.getContext("2d");c.scale(q,q);paint(c);
+  async function picture(){ // chờ font và hình tải đủ rồi vẽ ra ảnh gấp 4/3 khổ mẫu (1440×2160, thẻ cư dân 2160×1235)
+    await Promise.race([warm(),new Promise(r=>setTimeout(r,6000))]);await Promise.all([...st.it.map(i=>i.t==="s"?stk(i.s).p:i.t==="b"&&badge(i.s)?badge(i.s).p:0),...T==="cu"?[raw(LOGO).p,st.kd&&raw(`assets/genre/${GLOGO[st.kd]}.png`).p]:[]]);const q=4/3,v=mkc(PW*q,PH*q),c=v.getContext("2d");c.scale(q,q);paint(c);
     const b=await new Promise((ok,no)=>v.toBlob(x=>x?ok(x):no(new Error("toBlob")),"image/jpeg",.93));v.width=v.height=1;return b}
-  async function saveIt(){const b=$("#cdsv");if(b.disabled)return;b.disabled=true;b.textContent="Đang lưu…";sel=0;act=-1;need();
-    try{const f=await picture();if(!here())return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
-      const nm="Thiep-Hanh-Trinh-2026-"+(String(P.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^\w-]+/g,"")||P.id)+".jpg";
-      const e=show("save",`<h3>Thiệp của bạn xong rồi nè!</h3><img class="pv" alt="Thiệp Hành Trình 2026" src="${url}"><p class="tip">${TOUCH||IOS?"Nhấn giữ vào ảnh rồi chọn Lưu ảnh để cất vào máy nha.":"Bấm nút bên dưới để tải ảnh về máy nha."}</p><a class="cddl" href="${url}">${ic(I.dl)}Tải ảnh về máy</a>`);e.querySelector("a").download=nm;e.onclick=null}
-    catch(e){tip("Chưa lưu được ảnh, bạn thử lại nha.")}finally{if(here()){b.disabled=false;b.textContent="Lưu thiệp"}}}
+  async function saveIt(){const b=$("#cdsv"),t=TPL[T];if(b.disabled)return;if(T==="cu"&&!st.kd)return callKd();b.disabled=true;b.textContent="Đang lưu…";sel=0;act=-1;need();
+    try{const f=await picture();if(!here()||pk||TPL[T]!==t)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+      const nm=t.file+(String(P.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^\w-]+/g,"")||P.id)+".jpg";
+      const e=show("save",`<h3>${t.done}</h3><img class="pv" alt="${t.alt}" src="${url}"><p class="tip">${TOUCH||IOS?"Nhấn giữ vào ảnh rồi chọn Lưu ảnh để cất vào máy nha.":"Bấm nút bên dưới để tải ảnh về máy nha."}</p><a class="cddl" href="${url}">${ic(I.dl)}Tải ảnh về máy</a>`);e.querySelector("a").download=nm;e.onclick=null}
+    catch(e){tip("Chưa lưu được ảnh, bạn thử lại nha.")}finally{if(here()){b.disabled=false;b.textContent=TPL[T].save}}}
 
   // ---------- Bản nháp (chỉ trong tab đang mở) ----------
-  let sv=0;const key=()=>"stg26_card_"+P.id;
-  const save=()=>{clearTimeout(sv);const k=key(),s=st;sv=setTimeout(()=>{const o={v:1,ans:s.ans,it:s.it,ink:s.ink.map(x=>x&&{s:x.s}),pic:s.pic.map(p=>p&&{d:p.d,z:p.z,ox:p.ox,oy:p.oy})};
-    try{isEmpty(s)?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(o))}catch(e){try{sessionStorage.setItem(k,JSON.stringify({...o,pic:[null,null,null]}))}catch(_){}}},500)};
-  async function draft(){const s=blank();let o=null;try{o=JSON.parse(sessionStorage.getItem(key())||"null")}catch(e){}if(!o||o.v!==1)return s;
+  let sv=0;const key=t=>"stg26_card_"+P.id+(t==="nk"?"":"_"+t),flush=()=>{if(sv){clearTimeout(sv);sv=0;write()}},save=()=>{clearTimeout(sv);sv=setTimeout(flush,500)};
+  const write=()=>{const k=key(T),s=st,o={v:1,kd:s.kd,ans:s.ans,it:s.it,ink:s.ink.map(x=>x&&{s:x.s}),pic:s.pic.map(p=>p&&{d:p.d,z:p.z,ox:p.ox,oy:p.oy})};
+    try{isEmpty(s)?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(o))}catch(e){try{sessionStorage.setItem(k,JSON.stringify({...o,pic:s.pic.map(()=>null)}))}catch(_){}}};
+  async function draft(t){const s=blank(t);let o=null;try{o=JSON.parse(sessionStorage.getItem(key(t))||"null")}catch(e){}if(!o||o.v!==1)return s;
+    if(t==="cu"&&KINGDOMS.includes(o.kd))s.kd=o.kd;
     s.ans=s.ans.map((_,n)=>String(o.ans[n]||""));s.ink=s.ink.map((_,n)=>o.ink[n]&&{id:seq++,t:"i",s:o.ink[n].s});
     s.it=o.it.filter(i=>i.t==="i"||i.t==="t"||i.t==="s"&&STICKERS.some(x=>x[0]===i.s)||i.t==="b"&&feats().some(f=>f.k===i.s)).map(i=>({...i,id:seq++}));
-    s.pic=await Promise.all(s.pic.map(async(_,n)=>{const p=o.pic[n];if(!p)return null;try{return keep(n,{...await toPic(p.d),z:p.z,ox:p.ox,oy:p.oy})}catch(e){return null}}));return s}
+    s.pic=await Promise.all(s.pic.map(async(_,n)=>{const p=o.pic[n];if(!p)return null;try{return keep(n,{...await toPic(p.d),z:p.z,ox:p.ox,oy:p.oy},TPL[t].pan[n])}catch(e){return null}}));return s}
 
   // ---------- Vào trang ----------
   // Tải sẵn font vẽ trên thiệp (trang kết gọi trước để vào trang này là có ngay)
   let warming=null,fontOk=false;const warm=()=>warming||(warming=Promise.all([`400 40px ${FT}`,`400 40px ${FN}`,`400 40px ${FH}`,`800 40px "Baloo 2"`].map(f=>document.fonts.load(f,"Thiệp Hành Trình 2026 ăâđêôơưẠ").catch(()=>{}))));
+  // bind: gắn nút chung khi vào trang; rig: dựng nút của mẫu vừa mở (khung ảnh, khung chọn, 4 nút góc)
   function bind(){root=$("#fc");if(cv)cv.width=cv.height=1;cv=$("#cdc");cx=cv.getContext("2d");pts.clear();g=null;live=null;raf=0;mode="";to=-1;sel=0;act=-1;W=0;
     cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=up;cv.addEventListener("wheel",wheel,{passive:false});cv.oncontextmenu=e=>e.preventDefault();
-    // nút của 3 khung ảnh, khung chọn, 4 nút góc
-    const o=$("#cdo");o.innerHTML=PIC.map((p,n)=>`<div class="cdn" data-n="${n}"><button type="button" data-a="img" aria-label="Chọn ảnh cho khung ${p.cap}">${ic(I.img)}</button><button type="button" data-a="pen" aria-label="Tự vẽ vào khung ${p.cap}">${ic(I.pen)}</button><button type="button" class="del" data-a="del" aria-label="Xoá khung ${p.cap}">${ic(I.bin)}</button></div>`).join("")
-      +`<div class="cdsel" hidden></div>`+[["del","x","Xoá"],["","up","Đưa lên trên hoặc xuống dưới"],["","flip","Lật hình"],["","turn","Kéo để xoay, phóng to, thu nhỏ"]].map(([c,i,t])=>`<button type="button" class="cdk ${c}" aria-label="${t}" hidden>${ic(I[i])}</button>`).join("")
-      +`<div class="sro">${ASK.map((a,n)=>`<button type="button" data-q="${n}">Trả lời: ${a.q.join(" ")}</button>`).join("")}</div>`;
-    nb=[...o.querySelectorAll(".cdn")];sb=o.querySelector(".cdsel");hk=[...o.querySelectorAll(".cdk")];
-    o.onclick=e=>{const b=e.target.closest(".cdn button"),q=e.target.closest("[data-q]");if(b)slotDo(+b.closest(".cdn").dataset.n,b.dataset.a);else if(q)askDlg(+q.dataset.q)};
-    hk[0].onclick=()=>commit({...st,it:st.it.filter(i=>i.id!==sel)});
-    hk[1].onclick=()=>{const i=item(sel),r=st.it.filter(x=>x!==i),t=st.it[st.it.length-1]===i;if(!r.length)return;commit({...st,it:t?[i,...r]:[...r,i]});tip(t?"Đã đưa xuống dưới cùng":"Đã đưa lên trên cùng",1400)};
-    hk[2].onclick=()=>{const i=item(sel);if(i.t==="t")textDlg(i);else commit(upd(st,i.id,{fl:i.fl?0:1}))};
-    {const h=hk[3];let q=null;h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);const i=item(sel),p=cp(e),c=[vw.x+i.x*vw.k,vw.y+i.y*vw.k];q={i,c,s0:st,d:Math.max(12,Math.hypot(p[0]-c[0],p[1]-c[1])),a:Math.atan2(p[1]-c[1],p[0]-c[0])};h.classList.add("hold");busy(true)};
-      h.onpointermove=e=>{if(!q)return;const p=cp(e),dx=p[0]-q.c[0],dy=p[1]-q.c[1];st=upd(q.s0,q.i.id,{k:limK(q.i,q.i.k*Math.hypot(dx,dy)/q.d),r:snap(q.i.r+Math.atan2(dy,dx)-q.a)});need()};
-      h.onpointerup=h.onpointercancel=()=>{if(!q)return;const s=q.s0,n=st;q=null;h.classList.remove("hold");busy(false);if(n!==s){st=s;commit(n,s)}}}
+    $("#cdpk").onclick=e=>{const b=e.target.closest("[data-p]");if(b)start(b.dataset.p)};$("#cdT").onclick=gallery;kdBar();
     $("#cdU").onclick=()=>step(U,V);$("#cdR").onclick=()=>step(V,U);
-    $("#cdX").onclick=()=>{if(isEmpty(st))return;commit(blank());if(mode==="pen")setPen(false);tip("Đã xoá hết. Bấm mũi tên hoàn tác ở trên để lấy lại nha.",4200)};
+    $("#cdX").onclick=()=>{if(isEmpty(st))return;commit(blank(T));if(mode==="pen")setPen(false);tip("Đã xoá hết. Bấm mũi tên hoàn tác ở trên để lấy lại nha.",4200)};
     $("#cdfit").onclick=()=>goView(whole());
-    $("#cdm").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;sel=0;act=-1;need();({pen:()=>setPen(true),text:()=>textDlg(null),stk:stkSheet,feat:featSheet})[b.dataset.t]()};
+    $("#cdm").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;sel=0;act=-1;need();({pen:()=>setPen(true),text:()=>textDlg(null),stk:()=>stkSheet(),feat:()=>featSheet(),img:()=>pick(0),bio:()=>askDlg(0)})[b.dataset.t]()};
     $("#cdsv").onclick=saveIt;$("#cdpx").onclick=()=>setPen(false);
     $("#cdseg").onclick=e=>{const b=e.target.closest("button");if(b){pen.e=+b.dataset.e;penUI()}};$("#cdw").oninput=e=>{pen.w=+e.target.value;penUI()};
     swatches($("#cdcol"),pen.c,c=>{pen.c=c;pen.e=0;penUI()});
     $("#cdfile").onchange=e=>gotFile(e.target.files[0]);
     root.querySelectorAll(".sheet").forEach(s=>s.onclick=e=>{if(e.target===s||e.target.closest("[data-x]"))shut()})}
+  function rig(){const o=$("#cdo");o.innerHTML=PIC.map((p,n)=>`<div class="cdn" data-n="${n}"><button type="button" data-a="img" aria-label="Chọn ảnh cho khung ${p.cap}">${ic(I.img)}</button>${p.only?"":`<button type="button" data-a="pen" aria-label="Tự vẽ vào khung ${p.cap}">${ic(I.pen)}</button>`}<button type="button" class="del" data-a="del" aria-label="Xoá khung ${p.cap}">${ic(I.bin)}</button></div>`).join("")
+      +`<div class="cdsel" hidden></div>`+[["del","x","Xoá"],["","up","Đưa lên trên hoặc xuống dưới"],["","flip","Lật hình"],["","turn","Kéo để xoay, phóng to, thu nhỏ"]].map(([c,i,t])=>`<button type="button" class="cdk ${c}" aria-label="${t}" hidden>${ic(I[i])}</button>`).join("")
+      +`<div class="sro">${(T==="cu"?[]:ASK).map((a,n)=>`<button type="button" data-q="${n}">${a.bio?"Viết tiểu sử":"Trả lời: "+a.q.join(" ")}</button>`).join("")}</div>`
+      // thẻ cư dân: nút trong suốt đè lên ô ảnh (khi chưa có ảnh), ô tiểu sử, con dấu. Dùng nút thật để điện thoại cho mở kho ảnh, bật bàn phím ngay
+      +(T==="cu"?[["pic","Thêm ảnh đại diện"],["bio","Viết tiểu sử"],["kd","Chọn vương quốc"]].map(([k,t])=>`<button type="button" class="cdhot" data-h="${k}" aria-label="${t}"></button>`).join(""):"");
+    nb=[...o.querySelectorAll(".cdn")];sb=o.querySelector(".cdsel");hk=[...o.querySelectorAll(".cdk")];hot=[...o.querySelectorAll(".cdhot")];
+    o.onclick=e=>{const b=e.target.closest(".cdn button"),q=e.target.closest("[data-q]"),h=e.target.closest("[data-h]");if(b)slotDo(+b.closest(".cdn").dataset.n,b.dataset.a);else if(q)askDlg(+q.dataset.q);else if(h){act=-1;need();({pic:()=>pick(0),bio:()=>askDlg(0),kd:callKd})[h.dataset.h]()}};
+    hk[0].onclick=()=>commit({...st,it:st.it.filter(i=>i.id!==sel)});
+    hk[1].onclick=()=>{const i=item(sel),r=st.it.filter(x=>x!==i),t=st.it[st.it.length-1]===i;if(!r.length)return;commit({...st,it:t?[i,...r]:[...r,i]});tip(t?"Đã đưa xuống dưới cùng":"Đã đưa lên trên cùng",1400)};
+    hk[2].onclick=()=>{const i=item(sel);if(i.t==="t")textDlg(i);else commit(upd(st,i.id,{fl:i.fl?0:1}))};
+    {const h=hk[3];let q=null;h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);const i=item(sel),p=cp(e),c=[vw.x+i.x*vw.k,vw.y+i.y*vw.k];q={i,c,s0:st,d:Math.max(12,Math.hypot(p[0]-c[0],p[1]-c[1])),a:Math.atan2(p[1]-c[1],p[0]-c[0])};h.classList.add("hold");busy(true)};
+      h.onpointermove=e=>{if(!q)return;const p=cp(e),dx=p[0]-q.c[0],dy=p[1]-q.c[1];st=upd(q.s0,q.i.id,{k:limK(q.i,q.i.k*Math.hypot(dx,dy)/q.d),r:snap(q.i.r+Math.atan2(dy,dx)-q.a)});need()};
+      h.onpointerup=h.onpointercancel=()=>{if(!q)return;const s=q.s0,n=st;q=null;h.classList.remove("hold");busy(false);if(n!==s){st=s;commit(n,s)}}}}
+  // Màn chọn mẫu ⇄ màn trang trí. Đổi mẫu không mất nội dung: mỗi mẫu giữ riêng trong S và bản nháp
+  const face=c=>{cancelAnimationFrame(anim);root.classList.remove("pk",...Object.keys(TPL));root.classList.add(c);pk=c==="pk";base=null;Nav.at("frameCard")}; // Nav.at: cập nhật nút góc trái và bảng DEV
+  function gallery(){if(mode==="pen")setPen(false);flush();shut();tip();sel=0;act=-1;face("pk");need()}
+  function start(t){swap(t);face(t);rig();const d=TPL[t];cv.setAttribute("aria-label",d.alt);$("#cdsv").textContent=d.save;sel=0;act=-1;W=0;layout();ui();penUI();
+    const g0=Gen;setTimeout(()=>{if(g0===Gen&&!pk&&T===t&&isEmpty(st)&&!U.length)tip(d.tip,5200)},700)}
   async function enter(){const g0=Gen,p=player,fresh=!P||P.id!==p.id;
-    if(fresh){P={id:p.id,name:p.name};FT0=null;BD.clear();INKS.clear();base=null;st=blank();U=[];V=[]}
-    bind();root.hidden=false;Progress.set(stepOf("frameCard"),600);clearWhite();layout();ui();penUI();hold(false);
-    if(!fontOk)warm().then(()=>{fontOk=true;base=null;BD.clear();st={...st,it:st.it.map(i=>i.t==="t"?meas(i):i)};need()}); // font tải xong thì vẽ lại, chữ không kẹt ở font thay thế
-    if(fresh){const old=await draft();if(g0!==Gen)return;if(!isEmpty(old)&&isEmpty(st)&&!U.length){st=old;ui()}need()}
-    setTimeout(()=>{if(g0===Gen&&isEmpty(st)&&!U.length)tip("Chạm vào từng ô để viết hoặc thêm ảnh, rồi trang trí tùy thích nha~",5200)},900)}
+    if(fresh){P={id:p.id,name:p.name,vip:p.vip,collect:p.collect,first:p.first};FT0=null;BD.clear();INKS.clear();for(const t in TPL)S[t]={st:blank(t),U:[],V:[]};({st,U,V}=S[T])}
+    bind();root.hidden=false;Progress.set(stepOf("frameCard"),600);clearWhite();face("pk");need();hold(false);
+    if(!fontOk)warm().then(()=>{fontOk=true;base=null;BD.clear();for(const t in TPL)withT(t,()=>{st={...st,it:st.it.map(i=>i.t==="t"?meas(i):i)}});need()}); // font tải xong thì vẽ lại, chữ không kẹt ở font thay thế
+    if(Card.next){const t=Card.next;Card.next="";if(TPL[t])start(t)} // bảng DEV mở thẳng 1 mẫu
+    if(fresh)for(const t in TPL){const old=await draft(t);if(g0!==Gen)return;if(!isEmpty(old))withT(t,()=>{if(isEmpty(st)&&!U.length)st=old});if(t===T&&!pk){base=null;ui()}need()}}
   addEventListener("resize",()=>{if(here())layout()});
-  addEventListener("keydown",e=>{if(!here())return;const on=root.querySelector(".sheet.on"),typing=e.target.closest&&e.target.closest("input,textarea,select");
+  addEventListener("keydown",e=>{if(!here()||pk)return;const on=root.querySelector(".sheet.on"),typing=e.target.closest&&e.target.closest("input,textarea,select");
     if(e.key==="Escape"){if(on)shut();else if(mode==="pen")setPen(false);else if(sel||act>=0){sel=0;act=-1;need()}return}
     if(on||typing)return;
     if((e.key==="Delete"||e.key==="Backspace")&&sel){e.preventDefault();hk[0].onclick()}
     else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();/y/i.test(e.key)||e.shiftKey?step(V,U):step(U,V)}});
-  return {enter,warm,draw,picture,feats,get st(){return st},get vw(){return vw},get sel(){return sel}};
+  // back(): đang trang trí thì nút ‹ đưa về màn chọn mẫu (true), đang ở màn chọn mẫu thì để Nav lùi trang
+  return {enter,warm,draw,picture,feats,start,gallery,TPL,next:"",back:()=>pk?false:(gallery(),true),get tpl(){return pk?"":T},get st(){return st},get vw(){return vw},get sel(){return sel}};
 })();
 async function frameCard(){Nav.at("frameCard");return Card.enter()}
 
@@ -3478,6 +3665,10 @@ if(q.has("dev")){
         Object.entries(SLOTS).forEach(([k,s])=>{const b=document.createElement("button"),real=!!player&&k===player.slot0;
           b.type="button";b.textContent=s.name+(real?" •":"");b.title=s.hours+(real?" · buổi thật của ID này":"");b.classList.toggle("on",!!player&&k===player.slot);
           b.onclick=async()=>{if(!player&&!await load(inp.value))return;player.slot=k;open("frame4")};d.append(b)});
+        li.append(d)}
+      if(n==="frameCard"){const d=document.createElement("div");d.className="dvsl"; // 3 mẫu thiệp
+        Object.entries(Card.TPL).forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.textContent=t.name;b.classList.toggle("on",Nav.cur===n&&Card.tpl===k);
+          b.onclick=async()=>{if(!player&&!await load(inp.value))return;Card.next=k;open(n)};d.append(b)});
         li.append(d)}});
     info.textContent=player?`${player.name} · ${Nav.order().length}/${DEV.length} frame`:"chưa tải ID";sizeUI();
   };
