@@ -1,4 +1,4 @@
-# Sách Thời Gian 2026 – Nikki Recap
+# Ngôi Sao Thời Gian 2026 – Nikki Recap
 
 Landing recap cuối năm dạng "cuốn sổ" cho người chơi Ngôi Sao Thời Trang. Trang tĩnh, không cần backend.
 
