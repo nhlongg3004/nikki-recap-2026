@@ -467,23 +467,23 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Màn rất hẹp: số nhỏ lại chút để nhường chỗ cho logo */
 @media (max-width:349px){.chips{--gl:calc(((100*var(--vw) - 87px)/3 - 3px - var(--nd,2)*8.8px)/3.03)}.chips span{gap:3px}.chips span b{font-size:12.8px}}
 
-/* ---------- Frame 9: tài nguyên đã tiêu trong năm 2026 (Kim Cương, Tim, Vàng, Thẻ Sao) ---------- */
+/* ---------- Frame 9: tài nguyên đã tiêu trong năm 2026 (Kim Cương, Tim, Vàng, Thẻ Sao, Đá Sao) ---------- */
 .f9{background:var(--paper);align-items:center;justify-content:center;text-align:center}
 .tw9{margin:0;padding:0 6px;font:600 17px/1.4 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:4.2em}
 .tw9 .nm{font-weight:800;color:var(--c2)}
-.res9{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:min(calc(3*var(--vh)),20px)}
-.rs{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:#fff;border:1.5px solid var(--c1);box-shadow:0 6px 18px #c7375c12;
+.res9{display:grid;grid-auto-rows:1fr;gap:10px;width:100%;max-width:340px;margin-top:min(calc(3*var(--vh)),20px)} /* các dòng cao bằng nhau, dù có nhãn hạng hay không */
+.rs{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 14px;border-radius:16px;background:#fff;border:1.5px solid var(--c1);box-shadow:0 6px 18px #c7375c12;
   opacity:0;transform:translateX(-14px);transition:opacity 1s var(--ease),transform 1s var(--soft-out)}
 .rs.on{opacity:1;transform:none}
-.rs svg{flex:none;width:40px;height:40px}
+/* Icon tiền tệ: ảnh vuông có chừa quầng sáng quanh vật phẩm nên vẽ to hơn khung .ri (vật phẩm chiếm khoảng 64% bề ngang ảnh) */
+.rs .ri{position:relative;flex:none;width:46px;height:44px}
+.rs .ri img{position:absolute;left:50%;top:50%;width:156%;height:auto;max-width:none;transform:translate(-50%,-50%);pointer-events:none}
 .rs .lb{flex:1;text-align:left;font:700 15px/1.2 var(--f-txt);color:var(--soft)}
 .rs .vl{text-align:right}
 .rs b{display:block;font:800 26px/1 var(--f-ttl);color:var(--c4);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rs .rk{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:999px;background:var(--c3);font:700 11.5px/1.4 var(--f-txt);color:var(--c2);
   opacity:0;transform:translateY(4px);transition:opacity .8s var(--ease),transform .8s var(--soft-out)}
 .rs .rk.on{opacity:1;transform:none}
-.end9{margin-top:min(calc(3*var(--vh)),20px);padding:0 10px;font:600 15px/1.6 var(--f-txt);color:var(--ink);text-wrap:balance;opacity:0;transition:opacity 1.4s var(--ease)}
-.end9.on{opacity:1}
 
 /* ---------- Frame Nhà Nhỏ: số liệu Nhà Nhỏ 2026 (houseflow + Vé Tâm Ý việc mỗi ngày) ---------- */
 .fh{background:var(--paper);align-items:center;justify-content:center;text-align:center}
@@ -516,6 +516,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .nt:nth-child(odd){--r:-.8deg}.nt:nth-child(even){--r:.7deg}
 .nt::before{content:"";position:absolute;left:50%;top:-7px;width:46px;height:14px;margin-left:-23px;background:#f9c6d8b3;border-radius:2px;transform:rotate(-2deg)}
 .nt .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c3);font-size:20px}
+.nt .ic img{width:44px;height:44px;margin:-4px;pointer-events:none}
 .nt b{font:800 19px/1 var(--f-ttl);color:var(--c4);white-space:nowrap}
 .nt .gn{font-weight:800;color:var(--c2)}
 /* Nút ẩn từng dòng (con mắt) – dòng ẩn bị làm mờ, để người chơi giấu bớt trước khi chụp màn hình */
@@ -837,7 +838,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .grid8{max-width:288px;gap:10px}
 .fr8 .nm8{min-height:2.2em}
 .sum7,.sum8,.w5suit{font-size:18px}
-.end8,.end9{font-size:16.5px}
+.end8{font-size:16.5px}
 /* Thẻ kiểu Hỏi đáp: giấy trắng trơn (đã bỏ kẻ dòng), viền hồng, bóng khối lệch */
 .top3,.w5top,.boxg,.mt,.rs,.big,.slot4 span,.bub2,.bub3,.bub4,.bube,.nt,.hm,.suits6 li{
   background:#fff;border:2px solid #ffb3c9;box-shadow:4px 5px 0 #ffd6e2}
@@ -848,13 +849,22 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .suits6 li.rk2{border-color:#cfd3dc;background:#f8f9fb;box-shadow:3px 3px 0 #e3e6ec}
 .suits6 li.rk3{border-color:#e3b48e;background:#fff6ef;box-shadow:3px 3px 0 #f1d5bf}
 .mt{border-color:var(--pk)}
-/* Frame Tài nguyên trên màn thấp: thu gọn để câu kết không chạm nút Tiếp tục */
-@media (max-height:680px) and (max-width:519px){
+/* Frame Tài nguyên (5 dòng) trên màn thấp: thu gọn dần theo chiều cao để dòng cuối không chạm nút Tiếp tục */
+@media (max-height:690px) and (max-width:519px){
   .f9{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
   .tw9{padding:0 26px;font-size:17px;line-height:1.4;min-height:4.2em}
+  .res9{gap:8px;margin-top:12px}
+  .rs{padding:9px 15px 9px 13px}.rs .ri{width:42px;height:40px}.rs b{font-size:25px}
+}
+@media (max-height:620px) and (max-width:519px){
   .res9{gap:7px;margin-top:10px}
-  .rs{padding:8px 14px}.rs svg{width:34px;height:34px}.rs b{font-size:23px}
-  .end9{margin-top:12px;font-size:15px;line-height:1.5}
+  .rs{padding:7px 14px 7px 12px}.rs .ri{width:38px;height:36px}.rs b{font-size:23px}
+}
+@media (max-height:560px) and (max-width:519px){
+  .res9{gap:6px;margin-top:8px}.rs{padding:4px 14px 4px 12px}.rs .rk{margin-top:3px;padding:1px 9px}
+}
+@media (max-height:500px) and (max-width:519px){
+  .res9{gap:4px;margin-top:6px}.rs{padding:3px 14px 3px 12px}.rs .ri{width:34px;height:32px}.rs b{font-size:20px}.rs .rk{margin-top:2px;font-size:11px}
 }
 /* Đố vui 10 trang phục trên màn thấp vừa (iPhone mở Safari 390×664, 375×667…): đủ chỗ cho câu hỏi, 10 thẻ và nút Xem đáp án */
 @media (max-height:740px) and (max-width:519px){
@@ -911,11 +921,9 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .chips .glg{height:min(21px,var(--gl))}
   .mt{margin-top:6px;padding:6px 10px}.mt .pc{width:54px;height:54px}.mt .pc b{font-size:14.5px}.mt .tx{font-size:11.5px;line-height:1.35}
 }
-/* Thấp hơn nữa (máy 360×640 mở trong app, còn chừng 512): thu gọn thêm frame Gu và Tài nguyên */
+/* Thấp hơn nữa (máy 360×640 mở trong app, còn chừng 512): thu gọn thêm frame Gu */
 @media (max-height:560px) and (max-width:519px){
   .boxg{margin-top:4px}.mt{margin-top:4px}
-  .res9{gap:5px;margin-top:7px}.rs{padding:5px 14px}.rs .rk{margin-top:3px;padding:1px 9px}
-  .end9{margin-top:8px;line-height:1.45}
 }
 .nt.off{background:#fbf6f7}
 .suits6 .t,.big .nm7,.boxg h3,.fr8.own .nm8{color:var(--pk2)}
@@ -1352,11 +1360,10 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
     <div class="mt" id="mt"><div class="pc"><b>0%</b><small>ăn ý</small></div><div class="tx">STAR đồng điệu nhất với bạn<span class="who"></span><span class="cm"></span></div></div>
   </section>
 
-  <!-- Frame 9 (ai cũng xem): tài nguyên đã tiêu năm 2026 – moneyflow, add_or_reduce = 1; Vàng 0, Kim Cương 1, Thẻ Sao 5, Tim 23 -->
+  <!-- Frame 9 (ai cũng xem): tài nguyên đã tiêu năm 2026 – moneyflow, add_or_reduce = 1; Vàng 0, Kim Cương 1, Thẻ Sao 5, Tim 23, Đá Sao 166 -->
   <section class="frame f9" id="f9" hidden>
     <p class="tw9" id="tw9" aria-live="polite"></p>
     <div class="res9" id="res9"></div>
-    <p class="end9" id="end9"></p>
   </section>
 
   <!-- Frame 10 (ai cũng xem): ngày tiêu Kim Cương nhiều nhất, Khu Thi Đấu (thắng, chuỗi thắng dài nhất, số lần mất chuỗi), hội ở trọn năm -->
@@ -2741,33 +2748,30 @@ async function frameGu(){Nav.at("frameGu");
   await toWhite();fg.hidden=true;goNext("frameGu");
 }
 
-// Biểu tượng tài nguyên (vẽ tạm bằng SVG, có ảnh icon thật thì thay)
-const RES_ICON={
-  kc:`<svg viewBox="0 0 40 40"><path d="M10 8h20l7 9-17 17L3 17z" fill="#8fd3f4"/><path d="M10 8l4 9h12l4-9M3 17h34M14 17l6 17 6-17" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
-  tim:`<svg viewBox="0 0 40 40"><path d="M20 34S5 25 5 14.5C5 9.8 8.6 6 13 6c3 0 5.5 1.7 7 4.2C21.5 7.7 24 6 27 6c4.4 0 8 3.8 8 8.5C35 25 20 34 20 34z" fill="#f26d8f"/><path d="M11 12.5c.8-2 2.6-3 4.4-2.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>`,
-  vang:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#f2c14e"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="#fff3c4" stroke-width="2"/><path d="M20 13.5v13M16.5 16.5h7" stroke="#c9963c" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-  sao:`<svg viewBox="0 0 40 40"><rect x="6" y="5" width="28" height="30" rx="5" fill="#c9b6f2"/><path d="M20 11l2.6 5.6 6.1.7-4.5 4.2 1.2 6L20 24.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" fill="#fff"/></svg>`};
-const RES=[{k:"kc",name:"Kim Cương"},{k:"tim",name:"Tim"},{k:"vang",name:"Vàng"},{k:"sao",name:"Thẻ Sao"}];
+// Icon tiền tệ gốc của game (nguồn: design-src/Icon, giữ nguyên màu), tên file = mã trong player.spent
+const CUR=k=>`assets/currency/${k}.webp`,curImg=k=>`<img src="${CUR(k)}" alt="" width="240" height="240" draggable="false">`;
+const RES=[{k:"kc",name:"Kim Cương"},{k:"tim",name:"Tim"},{k:"vang",name:"Vàng"},{k:"sao",name:"Thẻ Sao"},{k:"dasao",name:"Đá Sao"}]; // Đá Sao: nhận khi nạp Kim Cương lúc Đảo Kỳ Duyên mở, dùng đổi bộ nạp
 
-// Frame 9: câu dẫn → 4 loại tài nguyên đã tiêu trong năm, đếm số lần lượt
+// Frame 9: câu dẫn → 5 loại tài nguyên đã tiêu trong năm, đếm số lần lượt
 async function frame9(){Nav.at("frame9");
-  const f9=$("#f9"),name=player.name,sp=player.spent||{},box=$("#res9"),end=$("#end9");
-  box.innerHTML="";end.classList.remove("on");end.textContent="";$("#tw9").textContent="";
-  f9.hidden=false;Progress.set(stepOf("frame9"),12000);clearWhite();
-  await sleep(1200);
-  await typewrite($("#tw9"),[{text:"Để sở hữu ngần ấy trang phục năm 2026, số tài nguyên khủng lồ mà "},{text:name,cls:"nm"},{text:" đã bỏ ra là:"}],{scale:1.3});
-  await sleep(600);
-  for(const r of RES){
+  const f9=$("#f9"),name=player.name,sp=player.spent||{},box=$("#res9"),ready=preloadImgs(RES.map(r=>CUR(r.k)));
+  box.innerHTML="";$("#tw9").textContent="";
+  // Dựng sẵn cả 5 dòng (đang ẩn) để lúc từng dòng hiện ra, câu dẫn không bị đẩy lên
+  const rows=RES.map(r=>{
     const el=document.createElement("div");el.className="rs";
     // player.spentRank[k] = [hạng, số người có tiêu loại này trong năm]
     const rk=(player.spentRank||{})[r.k];
-    el.innerHTML=`${RES_ICON[r.k]}<span class="lb">${r.name}</span><span class="vl"><b>0</b>${rk?`<span class="rk">${rankText(rk[0],rk[1])} toàn server</span>`:""}</span>`;box.append(el);
-    void el.offsetWidth;el.classList.add("on");
+    el.innerHTML=`<span class="ri">${curImg(r.k)}</span><span class="lb">${r.name}</span><span class="vl"><b>0</b>${rk?`<span class="rk">${rankText(rk[0],rk[1])} toàn server</span>`:""}</span>`;box.append(el);return el});
+  f9.hidden=false;Progress.set(stepOf("frame9"),7200+900*RES.length);clearWhite();
+  await sleep(1200);
+  await typewrite($("#tw9"),[{text:"Để sở hữu ngần ấy trang phục năm 2026, số tài nguyên khủng lồ mà "},{text:name,cls:"nm"},{text:" đã bỏ ra là:"}],{scale:1.3});
+  await sleep(600);
+  {const g=Gen;await ready;if(g!==Gen)return} // icon tải xong rồi mới hiện (chờ tối đa 2,5 giây)
+  for(const [i,r] of RES.entries()){
+    const el=rows[i];el.classList.add("on");
     countUp(el.querySelector("b"),sp[r.k]||0,1400,fmtN).then(()=>{const t=el.querySelector(".rk");if(t)t.classList.add("on")});
     await sleep(900);
   }
-  await sleep(1200);
-  end.textContent="Mỗi viên Kim Cương, mỗi trái Tim đều đã hoá thành những bộ trang phục thật lộng lẫy~";end.classList.add("on");
   await sleep(1200);
   if(!await hold(hasNext("frame9")))return;
   await toWhite();f9.hidden=true;goNext("frame9");
@@ -2786,7 +2790,7 @@ async function frame9(){Nav.at("frame9");
 //    Trọn năm → "trọn 365 ngày"; đổi hội trong năm → "đã đồng hành cùng Hội A X ngày…". Rời hội / không có hội → null
 function funNotes(){
   const fun=player.fun||{},a=fun.arena,v=fun.vote,notes=[];
-  if(fun.kcDay)notes.push({k:"kc",ic:"💎",html:`Ngày <b>${fun.kcDay.slice(0,5)}</b> là ngày bạn tiêu nhiều Kim Cương nhất năm: <b>${fmtN(fun.kcMax)}</b> Kim Cương.`});
+  if(fun.kcDay)notes.push({k:"kc",ic:curImg("kc"),html:`Ngày <b>${fun.kcDay.slice(0,5)}</b> là ngày bạn tiêu nhiều Kim Cương nhất năm: <b>${fmtN(fun.kcMax)}</b> Kim Cương.`});
   if(a&&a.wins)notes.push({k:"arena",ic:"🏆",html:`Năm 2026 bạn đã thắng <b>${fmtN(a.wins)}</b> trận Khu Thi Đấu, chuỗi thắng dài nhất <b>${fmtN(a.longest)}</b> trận.`});
   if(a&&a.broken)notes.push({k:"broken",ic:"💔",html:`Nhưng cũng có <b>${fmtN(a.broken)}</b> lần lỡ mất chuỗi thắng ở Khu Thi Đấu~`});
   if(v&&v.n)notes.push({k:"vote",ic:"💗",html:`Trong năm 2026 bạn đã bình chọn <b>${fmtN(v.n)}</b> lượt.`});
@@ -3115,8 +3119,8 @@ function cardFeats(){
   BIGS.forEach((b,i)=>{if(full[i])add(C,"b"+i,"v","",`${b.suits.length}/${b.suits.length}`,b.name,{img:`assets/big/big-${String(i+1).padStart(2,"0")}.jpg`})});
   num(h.v_in,D,"vin","m","🔔","lượt khách|ghé Nhà Nhỏ");num(h.v_out,D,"vout","m","👣","lần ghé nhà bạn bè");num(h.fur,D,"fur","m","🛋️","món nội thất");rk(h.fur_rank,h.fur_n,D,"furrk","m","🏡","nội thất toàn server");
   num(h.t_mumu,D,"mumu","m","🐱","lần chăm sóc|Mumu");num(h.lottery,D,"lot","m","🎐","lượt quay lầu|Nhà Nhỏ");num(h.deco,D,"deco","m","🎨","lần trang trí|Nhà Nhỏ");
-  RES.forEach(r=>{const ic={kc:"💎",tim:"💖",vang:"💰",sao:"🌟"}[r.k];num(sp[r.k],E,"sp"+r.k,"b",ic,r.name+" đã tiêu");
-    const q=(p.spentRank||{})[r.k];if(q&&n(q[0])<1000&&n(q[0]))add(E,"rk"+r.k,"b",ic,rankText(q[0],q[1]),`tiêu ${r.name}|toàn server`)});
+  RES.forEach(r=>{const o={icon:CUR(r.k)};if(n(sp[r.k])>0)add(E,"sp"+r.k,"b","",fmtN(n(sp[r.k])),r.name+" đã tiêu",o);
+    const q=(p.spentRank||{})[r.k];if(q&&n(q[0])<1000&&n(q[0]))add(E,"rk"+r.k,"b","",rankText(q[0],q[1]),`tiêu ${r.name}|toàn server`,o)});
   const a=fun.arena||{},v=fun.vote||{},c=fun.contest||{},vp=fun.vip||{};
   num(a.wins,F,"wins","v","🏆","trận thắng|Khu Thi Đấu");if(n(a.longest)>1)num(a.longest,F,"streak","v","🔥","chuỗi thắng dài nhất");
   if(n(c.prank))add(F,"contest","v","🥇",n(c.prank)<1000?"Hạng "+fmtN(c.prank):rankText(c.prank,c.ptotal),"Khu Bình Chọn:|"+c.ptheme);
@@ -3326,14 +3330,16 @@ const Card=(()=>{
     const kind=f.img?"photo":f.big.length<=5?"round":"tick",[w,h]={photo:[300,404],round:[300,318],tick:[440,186]}[kind],[a,b,d]=TONE[f.tone];
     const v=mkc(w*S,h*S),c=v.getContext("2d");c.scale(S,S);c.translate(w/2,h/2);const o={cv:v,w,h};
     const shadow=on=>{c.shadowColor=on?"#8a3a584d":"transparent";c.shadowBlur=on?7*S:0;c.shadowOffsetX=on?3*S:0;c.shadowOffsetY=on?4*S:0};
+    // Biểu tượng ở (x,y): f.icon = ảnh gốc của game vẽ cỡ s (chưa tải xong thì vẽ bù sau), không có thì emoji cỡ fs, chân chữ ở by
+    const mark=(x,y,s,fs,by)=>{if(!f.icon){c.font=`${fs}px ${FE}`;say(c,f.ic,x,by);return}const q=raw(f.icon),put=()=>q.im&&c.drawImage(q.im,x-s/2,y-s/2,s,s);if(q.im)put();else o.p=q.p.then(()=>{put();need()})};
     if(kind==="round"){c.translate(0,-10);shadow(1);scallop(c,126,18,"#fff");shadow(0);scallop(c,115,18,grad(c,-130,130,a,b));c.strokeStyle="#ffffffd0";c.lineWidth=2.6;c.setLineDash([8,6]);c.beginPath();c.arc(0,0,104,0,7);c.stroke();c.setLineDash([]);
-      c.font=`46px ${FE}`;say(c,f.ic,0,-52);const px=fit(c,f.big,94,184,s=>`400 ${s}px ${FN}`,.04);say(c,f.big,0,14+px*.35,{ls:px*.04,st:[[d,px*.17]],fill:"#fff"});
+      if(f.icon){c.fillStyle="#fff";c.beginPath();c.arc(0,-62,37,0,7);c.fill()}mark(0,-62,80,46,-52);const px=fit(c,f.big,94,184,s=>`400 ${s}px ${FN}`,.04);say(c,f.big,0,14+px*.35,{ls:px*.04,st:[[d,px*.17]],fill:"#fff"});
       let cz=31,L;for(;cz>20;cz--){c.font=`400 ${cz}px ${FT}`;L=bal(c,f.cap,190);if(Math.max(...L.map(s=>c.measureText(s).width))<=236)break}
       const lw=Math.max(...L.map(s=>c.measureText(s).width)),bh=L.length*33+15,y0=66;shadow(1);c.fillStyle="#fff";rr(c,-lw/2-22,y0,lw+44,bh,bh/2>26?24:bh/2);c.fill();shadow(0);c.strokeStyle=b;c.lineWidth=3;c.stroke();
       L.forEach((s,i)=>say(c,s,0,y0+33+i*33,{fill:d}))}
     else if(kind==="tick"){const W=w-14,Hh=h-18;c.translate(-2,-3);shadow(1);c.fillStyle="#fff";rr(c,-W/2,-Hh/2,W,Hh,36);c.fill();shadow(0);c.fillStyle=grad(c,-Hh/2,Hh/2,a,b);rr(c,-W/2+9,-Hh/2+9,W-18,Hh-18,28);c.fill();
       c.strokeStyle="#ffffffd0";c.lineWidth=2.6;c.setLineDash([8,6]);rr(c,-W/2+17,-Hh/2+17,W-34,Hh-34,21);c.stroke();c.setLineDash([]);
-      c.fillStyle="#fff";c.beginPath();c.arc(-W/2+72,0,43,0,7);c.fill();c.font=`50px ${FE}`;say(c,f.ic,-W/2+72,18);
+      c.fillStyle="#fff";c.beginPath();c.arc(-W/2+72,0,43,0,7);c.fill();mark(-W/2+72,0,98,50,18);
       const x=48,mw=W-162;let cp=31,L;for(;cp>20;cp--){c.font=`400 ${cp}px ${FT}`;L=bal(c,f.cap,mw);if(Math.max(...L.map(s=>c.measureText(s).width))<=mw)break}if(L.length>1)cp=Math.min(cp,28);
       const px=fit(c,f.big,L.length>1?58:74,mw,s=>`400 ${s}px ${FN}`,.04),gp=px*.2,tot=px*.72+gp+L.length*(cp+3)+4,y0=-tot/2;say(c,f.big,x,y0+px*.72,{ls:px*.04,st:[[d,px*.17]],fill:"#fff"});
       c.font=`400 ${cp}px ${FT}`;L.forEach((s,i)=>say(c,s,x,y0+px*.72+gp+cp+i*(cp+3),{fill:d}))}
