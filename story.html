@@ -1360,7 +1360,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   <section class="frame fg" id="fg" hidden>
     <p class="twg" id="twg" aria-live="polite"></p>
     <div class="boxg" id="kdg"><h3>7 Vương Quốc <span><b id="kdn">0</b><small>bộ</small></span></h3><div class="chips" id="kdl"></div></div>
-    <div class="boxg" id="ctg"><h3>Big Event &amp; Linh Cảm Không Gian <span><b id="ctn">0</b><small>bộ</small></span></h3><div class="chips"><span><img class="glg" src="assets/genre/co-tich.png" alt="Bộ Cổ Tích"></span></div></div>
+    <div class="boxg" id="ctg"><h3>Big Event &amp; Linh Cảm Không Gian <span><b id="ctn">0</b><small>bộ</small></span></h3><div class="chips" id="ctl"></div></div>
     <div class="boxg" id="otg"><h3>Khác <span><b id="otn">0</b><small>bộ</small></span></h3><div class="chips" id="otl"></div></div>
     <div class="mt" id="mt"><div class="pc"><b>0%</b><small>ăn ý</small></div><div class="tx">STAR đồng điệu nhất với bạn<span class="who"></span><span class="cm"></span></div></div>
   </section>
@@ -2713,15 +2713,16 @@ async function frameGu(){Nav.at("frameGu");
   const kdTot=KINGDOMS.reduce((a,k)=>a+n(k),0);
   ["#kdg","#ctg","#otg","#mt"].forEach(s=>$(s).classList.remove("on"));
   ["#kdn","#ctn","#otn"].forEach(s=>$(s).textContent="0");$("#twg").textContent="";
+  // Xếp từ nhiều bộ tới ít (bằng nhau thì giữ thứ tự gốc); vương quốc chưa có bộ nào nằm cuối, logo mờ
+  const fill=(el,a)=>{el.innerHTML="";el.style.setProperty("--nd",Math.max(2,...a.map(o=>String(o.c).length)));
+    a.sort((x,y)=>y.c-x.c).forEach(o=>{const s=document.createElement("span");if(!o.c)s.className="zero";s.innerHTML=`${glogo(o.k)}<b>${o.c}</b>`;el.append(s)})};
+  fill($("#ctl"),[{k:FAIRY,c:ft}]);
   fg.hidden=false;Progress.set(stepOf("frameGu"),12000);clearWhite();
   await sleep(1200);
 
   await typewrite($("#twg"),[{text:"Ú òa! Mumu biết nhiều về gu trang phục của "},{text:name,cls:"nm"},{text:" hơn bạn nghĩ đó nha~"}],{scale:1.3});
   await sleep(500);
 
-  // Xếp từ nhiều bộ tới ít (bằng nhau thì giữ thứ tự gốc); vương quốc chưa có bộ nào nằm cuối, logo mờ
-  const fill=(el,a)=>{el.innerHTML="";el.style.setProperty("--nd",Math.max(2,...a.map(o=>String(o.c).length)));
-    a.sort((x,y)=>y.c-x.c).forEach(o=>{const s=document.createElement("span");if(!o.c)s.className="zero";s.innerHTML=`${glogo(o.k)}<b>${o.c}</b>`;el.append(s)})};
   fill($("#kdl"),KINGDOMS.map(k=>({k,c:n(k)})));
   $("#kdg").classList.add("on");
   await sleep(300);
