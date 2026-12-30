@@ -1042,7 +1042,10 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .fvtk p{margin:0;text-align:center;font:600 clamp(17px,calc(5.2*var(--vw)),21px)/1.45 var(--f-txt);color:#2b5d95;text-wrap:balance}
 .fvtk .tkt{display:block;margin-bottom:5px;font:400 clamp(28px,calc(10*var(--vw)),43px)/1.16 var(--f-ttl);color:#1c6fb8;
   text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,1.5px 1.5px #fff,-1.5px 1.5px #fff,1.5px -1.5px #fff,-1.5px -1.5px #fff}
-.fvch{flex:0 1 calc(120*var(--vw));min-height:0;z-index:-3;margin:0 6px;background:url(assets/bg/fv-trang-phuc.webp) 50% 100%/contain no-repeat}
+.fvch{flex:0 1 calc(120*var(--vw));min-height:0;z-index:-3;margin:0 6px;background:url(assets/bg/fv-trang-phuc.webp) 50% 100%/contain no-repeat;
+  animation:fvBob 2.3s ease-in-out infinite alternate}
+/* bộ đồ bay lên xuống nhẹ; biên độ tính theo chiều cao hình nên màn thấp nhún ít hơn, không chạm chữ ở trên và nút ở dưới */
+@keyframes fvBob{from{transform:translateY(1.8%)}to{transform:translateY(-1.2%)}}
 
 /* ---------- Frame Bộ Phối Mở Màn: bộ đồ đầu tiên người chơi lưu vào ô phối sẵn năm 2026 (SuitFlow) ---------- */
 .fo{padding-bottom:calc(86px + env(safe-area-inset-bottom));align-items:center;justify-content:center;text-align:center}
