@@ -1021,6 +1021,18 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .mwait .dots{display:flex;justify-content:center;margin-bottom:12px}.mwait .dots i{background:var(--pk)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ---------- Frame Gấm Hoa Sắc Việt: bìa của bộ đồ phủ kín màn hình (nguồn: design-src/ghsv/Bìa Lớn.png, giữ nguyên màu), chữ nằm trên tà áo ở phần dưới ---------- */
+.fv{isolation:isolate;background:#2f78b8}
+.fvkv{position:absolute;inset:0;z-index:-2;background:url(assets/bg/fv-gam-hoa.webp) 50% 50%/cover no-repeat;transform-origin:56% 38%;animation:fvIn 7s var(--soft-out) both}
+@keyframes fvIn{from{transform:scale(1.14)}to{transform:none}}
+/* chỉ tối nhẹ ở đáy cho chữ trắng nổi, phần trên để nguyên */
+.fv::after{content:"";position:absolute;inset:62% 0 0;z-index:-2;pointer-events:none;background:linear-gradient(#0a356e00,#0a356e8c 48%,#0a356eb3)}
+.fvtx{position:absolute;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;color:#fff}
+.fvtx .lead{margin:0;font:600 18px/1.45 var(--f-txt);text-shadow:0 1px 2px #06264f,0 0 12px #06264fcc}
+.fvtx h2{margin:4px 0 0;font:400 clamp(42px,calc(13.2*var(--vw)),56px)/1.12 var(--f-ttl);white-space:nowrap;text-shadow:0 2px 3px #06264f,0 0 18px #06264fcc;
+  opacity:0;transform:translateY(12px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.fvtx h2.on{opacity:1;transform:none}
+
 /* ---------- Frame Bộ Phối Mở Màn: bộ đồ đầu tiên người chơi lưu vào ô phối sẵn năm 2026 (SuitFlow) ---------- */
 .fo{padding-bottom:calc(86px + env(safe-area-inset-bottom));align-items:center;justify-content:center;text-align:center}
 .fo .lead{margin:0;padding:0 8px;min-height:2.8em;white-space:pre-line;font:600 17px/1.4 var(--f-txt);color:var(--ink);text-wrap:balance}
@@ -1367,6 +1379,12 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
     <div class="boxg" id="ctg"><h3>Big Event &amp; Linh Cảm Không Gian <span><b id="ctn">0</b><small>bộ</small></span></h3><div class="chips" id="ctl"></div></div>
     <div class="boxg" id="otg"><h3>Khác <span><b id="otn">0</b><small>bộ</small></span></h3><div class="chips" id="otl"></div></div>
     <div class="mt" id="mt"><div class="pc"><b>0%</b><small>ăn ý</small></div><div class="tx">STAR đồng điệu nhất với bạn<span class="who"></span><span class="cm"></span></div></div>
+  </section>
+
+  <!-- Frame Gấm Hoa Sắc Việt (sau Gu, trước Tủ đồ; chỉ người có đủ bộ 4373, player.ghsv): lời cảm ơn trên nền bìa của bộ, có nhạc riêng (SongVN) -->
+  <section class="frame fv" id="fv" hidden>
+    <div class="fvkv" aria-hidden="true"></div>
+    <div class="fvtx"><p class="lead" id="lead_v" aria-live="polite"></p><h2 id="ttl_v">Gấm Hoa Sắc Việt!</h2></div>
   </section>
 
   <!-- Frame 9 (ai cũng xem): tài nguyên đã tiêu năm 2026 – moneyflow, add_or_reduce = 1; Vàng 0, Kim Cương 1, Thẻ Sao 5, Tim 23, Đá Sao 166 -->
@@ -1940,6 +1958,10 @@ const Music={
     e2.currentTime=0;e2.play().catch(()=>{});
     this.to(1,inMs,this.gain2);
   },
+  // Tắt tiếng nhạc đang phát để nhường bài riêng (SongVN). Nhạc 2 vẫn chạy ở âm lượng 0, không dừng hẳn: iPhone đang gạt nút im lặng vẫn nghe được bài riêng như mọi trang khác
+  hush(ms){if(!this.on2)this.next(ms,ms);this.to(0,ms,this.gain2)},
+  // Phát tiếp nhạc 2 từ giây `at`, lớn dần
+  resume2(at,ms){const e2=this.el2;if(!e2)return;e2.currentTime=at;e2.play().catch(()=>{});this.to(1,ms,this.gain2)},
   start(at=this.from,fadeMs=1200){ // phát từ giây `at`, âm lượng lớn dần trong fadeMs
     if(!this.ctx||this.started)return;this.started=true;
     if(this.ctx.state==="suspended")this.ctx.resume();
@@ -1950,6 +1972,30 @@ const Music={
     if(!gn)return;
     const g=gn.gain,t=this.ctx.currentTime;
     g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(vol,t+ms/1000);
+  }
+};
+
+// Bài riêng của trang Gấm Hoa Sắc Việt: "Chi Em" từ 2:15 tới hết bài, hết thì lặp lại từ 2:15 (file đã cắt sẵn đúng đoạn này; nguồn: Chi Em - Master(4) (1).wav).
+// Chỉ người có bộ này mới tải file. Rời trang → nhạc 2 phát tiếp từ BACK = 1:37 (đúng phách đầu một đoạn nhạc).
+// Chưa tải xong thì nhạc đang phát cứ phát tiếp, tải xong mới chuyển.
+const SongVN={
+  src:"assets/audio/chi-em.mp3",VOL:1,BACK:97,on:false,buf:null,p:null,node:null,gain:null, // VOL 1: file gốc đã ngang độ lớn với nhạc 2 (điệp khúc -14,8 LUFS, nhạc 2 -15,7)
+  load(){const c=Music.ctx;if(!c||this.p)return;
+    this.p=fetch(this.src).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{this.buf=b;if(this.on)this.play()}).catch(()=>{this.p=null})},
+  enter(){if(!Music.ctx)return;this.on=true;this.fade(.25);this.buf?this.play():this.load()}, // mở lại trang này: hát lại từ 2:15
+  fade(s){const n=this.node;if(!n)return false;this.node=null; // bài đang phát nhỏ dần trong s giây rồi dừng
+    const g=this.gain.gain,t=Music.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+s);n.stop(t+s+.05);return true},
+  play(){
+    const c=Music.ctx;
+    if(c.state!=="running")c.resume().catch(()=>{});
+    Music.hush(700);
+    const n=this.node=c.createBufferSource(),g=this.gain=c.createGain(),t=c.currentTime+.25;
+    n.buffer=this.buf;n.loop=true;n.connect(g).connect(Music.master);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(this.VOL,t+.3);n.start(t);
+  },
+  leave(){ // Nav.at gọi khi vào bất kỳ trang nào khác
+    if(!this.on)return;this.on=false;
+    if(this.fade(.8))setTimeout(()=>{if(!this.on)Music.resume2(this.BACK,450)},500);
   }
 };
 
@@ -2277,7 +2323,7 @@ const NO_TAP="button,a,input,.sheet,.car7,.suits6,.notes10,.sec10,.tabs10";
 
 // Mục lục: sau khi xem hết 1 lượt (tới trang kết), nút ☰ cạnh nút quay lại mở danh sách trang để nhảy thẳng tới, khỏi chạy lại từ đầu.
 // Nhớ theo ID nhân vật trên máy này (localStorage), lần sau mở lại vẫn dùng được ngay.
-const TOC_NAME={frame2:"Ngày đầu tiên",frame3:"Số ngày ghé",frame4:"Khung giờ online",frame5:"Tủ đồ 2026",frame6:"Trang phục đầu tiên",frameGu:"Gu trang phục",
+const TOC_NAME={frame2:"Ngày đầu tiên",frame3:"Số ngày ghé",frame4:"Khung giờ online",frame5:"Tủ đồ 2026",frame6:"Trang phục đầu tiên",frameGu:"Gu trang phục",frameGhsv:"Gấm Hoa Sắc Việt",
   frame7:"Big Event",frame8:"Top 200",frameNha:"Nhà Nhỏ",frame9:"Tài nguyên",frameOutfit:"Bộ phối mở màn",frame10:"Điều thú vị",frameEnd:"Trang kết",frameCard:"Thiệp Hành Trình"};
 const Toc={KEY:"stg26_done",
   list(){try{return JSON.parse(localStorage.getItem(this.KEY)||"[]")}catch(e){return []}},
@@ -2303,16 +2349,16 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#tocs").classList.contain
 
 // Điều hướng giữa các frame: Quay lại (nút ‹) và Xem lại từ đầu.
 // Mỗi frame lưu sẵn HTML gốc; vào lại frame nào thì trả frame đó về HTML gốc rồi chạy lại hàm frame từ đầu.
-const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frame9:"f9",frameNha:"fh",frameOutfit:"fo",frame10:"f10",frameEnd:"fe",frameIt:"fn",frameCard:"fc"};
+const FRAME_ID={frame2:"f2",frame3:"f3",frame4:"f4",frame5:"f5",frame6:"f6",frame7:"f7",frame8:"f8",frameGu:"fg",frameGhsv:"fv",frame9:"f9",frameNha:"fh",frameOutfit:"fo",frame10:"f10",frameEnd:"fe",frameIt:"fn",frameCard:"fc"};
 const SNAP={};Object.values(FRAME_ID).forEach(id=>SNAP[id]=document.getElementById(id).innerHTML);
 const Nav={cur:null,
   order(){if(isThin())return ["frame2","frameIt","frameCard"];return ["frame2","frame3",...FLOW.filter(f=>f[1]()).map(f=>f[0])]},
-  at(name){this.cur=name;Toc.ui();
+  at(name){this.cur=name;Toc.ui();if(name!=="frameGhsv")SongVN.leave();
     // tải trước nền KV của trang kết từ trang ngay trước nó
     {const o=this.order();if(o[o.indexOf("frameEnd")-1]===name&&!this.kv){this.kv=1;new Image().src="assets/bg/fe-kv-poster.webp";fetch("assets/video/fe-kv.mp4").catch(()=>{})}}
     // cánh hoa rơi nhẹ sau nội dung, số lượng tuỳ nền (0 = không có)
     // frame 7 / 10 (nền mặt nước) không rơi cánh hoa mà dùng mặt nước động
-    const n={frame3:8,frame5:10,frame6:12,frame8:8,frame9:6,frameNha:8,frameOutfit:8,frameEnd:6,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
+    const n={frame3:8,frame5:10,frame6:12,frame8:8,frame9:6,frameNha:8,frameOutfit:8,frameGhsv:10,frameEnd:6,frameIt:12}[name],sec=document.getElementById(FRAME_ID[name]);
     if(WATER[name]&&sec&&!sec.querySelector(".wtr"))makeWater(sec,...WATER[name]);
     if(n&&sec&&!sec.querySelector(".ffx")){const c=document.createElement("canvas");c.className="ffx";c.setAttribute("aria-hidden","true");sec.prepend(c);makeFx(c,sec,{petals:n,bugs:0})}
   },
@@ -2689,13 +2735,14 @@ async function frame7(){Nav.at("frame7");
 }
 
 // Thứ tự các frame sau frame 3 (Ngày đầu tiên → Số ngày ghé luôn đứng đầu), mỗi frame kèm điều kiện có dữ liệu để hiện (không có thì bỏ qua, sang frame kế).
-// Khung giờ online → 10 trang phục đầu tiên → Bộ phối mở màn → Big Event → Gu → Tủ đồ → Nhà Nhỏ → Tài nguyên đã tiêu → Điều thú vị → Trang kết → Thiệp Hành Trình.
+// Khung giờ online → 10 trang phục đầu tiên → Bộ phối mở màn → Big Event → Gu → (Gấm Hoa Sắc Việt) → Tủ đồ → Nhà Nhỏ → Tài nguyên đã tiêu → Điều thú vị → Trang kết → Thiệp Hành Trình.
 const FLOW=[
   ["frame4",()=>!!SLOTS[player.slot]],
   ["frame6",()=>(player.firstSuits||[]).length>=3], // quiz cần ít nhất 3 bộ đầu tiên của năm
   ["frameOutfit",()=>outfitItems().length>0],
   ["frame7",()=>true],
   ["frameGu",()=>Object.values(player.genres||{}).some(v=>v>0)],
+  ["frameGhsv",()=>!!player.ghsv], // chỉ người có đủ bộ Gấm Hoa Sắc Việt (set 4373)
   ["frame5",()=>true],
   ["frameNha",()=>homeRows().length>0],
   ["frame9",()=>Object.values(player.spent||{}).some(v=>v>0)],
@@ -2747,6 +2794,7 @@ async function frameGu(){Nav.at("frameGu");
     mt.querySelector(".cm").innerHTML=`Cả hai cùng sở hữu <b>${m.common}</b> bộ trang phục giống nhau~ Thật tuyệt!`;
   }
   fg.hidden=false;Progress.set(stepOf("frameGu"),12000);clearWhite();
+  if(player.ghsv){new Image().src=GHSV_BG;SongVN.load()} // tải sẵn nền + nhạc của trang kế
   await sleep(1200);
 
   await typewrite($("#twg"),[{text:"Ú òa! Mumu biết nhiều về gu trang phục của "},{text:name,cls:"nm"},{text:" hơn bạn nghĩ đó nha~"}],{scale:1.3});
@@ -2774,6 +2822,21 @@ async function frameGu(){Nav.at("frameGu");
   await sleep(800);
   if(!await hold(hasNext("frameGu")))return;
   await toWhite();fg.hidden=true;goNext("frameGu");
+}
+
+// Frame Gấm Hoa Sắc Việt (chỉ người có đủ bộ): bìa của bộ đồ lùi nhẹ ra → gõ lời cảm ơn → tên bộ hiện ra đúng lúc điệp khúc vào (khoảng 2 giây sau khi mở trang)
+const GHSV_BG="assets/bg/fv-gam-hoa.webp";
+async function frameGhsv(){Nav.at("frameGhsv");
+  const fv=$("#fv");SongVN.load();
+  {const g=Gen;await preloadImgs([GHSV_BG]);if(g!==Gen)return} // có nền rồi mới mở cảnh (chờ tối đa 2,5 giây)
+  fv.hidden=false;SongVN.enter();Progress.set(stepOf("frameGhsv"),7000);clearWhite();
+  await sleep(1200);
+  await typewrite($("#lead_v"),[{text:"Cảm ơn STAR vì đã sở hữu"}],{scale:2.2});
+  await sleep(1100); // đợi đúng nhịp điệp khúc
+  $("#ttl_v").classList.add("on");
+  await sleep(3200);
+  if(!await hold(hasNext("frameGhsv")))return;
+  await toWhite();fv.hidden=true;goNext("frameGhsv");
 }
 
 // Icon tiền tệ gốc của game (nguồn: design-src/Icon, giữ nguyên màu), tên file = mã trong player.spent
@@ -3812,7 +3875,7 @@ if(q.has("dev")){
     "Có thanh trình duyệt":[[390,664,"iPhone 12–14, Safari"],[430,740,"iPhone Pro Max, Safari"],[393,727,"Android, Chrome"]],
     "Máy tính bảng, máy tính":[[768,1024,"iPad"],[820,1180,"iPad Air"],[1366,768,"Laptop"],[1920,1080,"Màn hình lớn"]]};
   const DEV=[["frameHome","Trang chủ (nhập ID)"],["frame2","Ngày đầu tiên"],["frame3","Đoạn dẫn + Số ngày ghé"],["frame4","Khung giờ online"],["frame6","10 trang phục đầu tiên"],["frameOutfit","Bộ phối mở màn"],
-    ["frame7","Big Event"],["frameGu","Gu trang phục"],["frame5","Tủ đồ 2026"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameCard","Thiệp Hành Trình"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
+    ["frame7","Big Event"],["frameGu","Gu trang phục"],["frameGhsv","Gấm Hoa Sắc Việt"],["frame5","Tủ đồ 2026"],["frameNha","Nhà Nhỏ"],["frame9","Tài nguyên đã tiêu"],["frame10","Điều thú vị"],["frameEnd","Trang kết"],["frameCard","Thiệp Hành Trình"],["frameIt","Hẹn năm sau (chơi ≤1 ngày)"]];
   const has=n=>{const f=FLOW.find(f=>f[0]===n);return !f||f[1]()};
   const box=document.createElement("aside");box.className="dev";
   box.innerHTML=`<div class="dvh"><b>DEV</b><span class="dvp"></span><button type="button" class="dvm" title="Thu gọn (D)">–</button></div>
@@ -3870,9 +3933,11 @@ if(q.has("dev")){
     ["#f1","#bg1","#clip","#greet","#load"].forEach(s=>$(s).hidden=true);
     render();return true;
   };
-  const open=n=>{if(!player&&n!=="frameHome")return;if(n!=="frameHome")["#f1","#bg1"].forEach(s=>$(s).hidden=true);Nav.go(n);render()};
+  const open=n=>{if(!player&&n!=="frameHome")return;if(n!=="frameHome")["#f1","#bg1"].forEach(s=>$(s).hidden=true);
+    if(n==="frameGhsv")Music.unlock(); // nhảy thẳng tới trang này (chưa bấm Bắt đầu) vẫn nghe được bài riêng
+    Nav.go(n);render()};
   // Trang chủ: hiện lại màn nhập ID (frame 1); bấm Mở sổ sẽ chạy đúng luồng thật (lời chào, clip mở đầu, frame 2…)
-  window.frameHome=()=>{Nav.cur="frameHome";["#clip","#greet","#load"].forEach(s=>$(s).hidden=true);$("#f1").hidden=false;$("#bg1").hidden=false;
+  window.frameHome=()=>{Nav.cur="frameHome";SongVN.leave();["#clip","#greet","#load"].forEach(s=>$(s).hidden=true);$("#f1").hidden=false;$("#bg1").hidden=false;
     Progress.el.classList.remove("on");$("#bk").classList.remove("on");rid.value=player?player.id:inp.value;render()};
   const step=d=>{if(!player)return;const i=DEV.findIndex(f=>f[0]===Nav.cur);
     for(let j=i+d;j>=0&&j<DEV.length;j+=d)if(has(DEV[j][0]))return open(DEV[j][0])};
@@ -3935,6 +4000,8 @@ if(q.has("dev")){
   wrap(Sfx,"key",()=>{if(Sfx.ctx&&!keys++)log("sound","Tiếng “píp” phím (tạo bằng code, không phải file)")});
   wrap(Music,"start",(at=Music.from,ms=1200)=>log("sound",`Nhạc nền ${Music.el.dataset.src} phát từ giây ${(+at).toFixed(1)}, lớn dần ${ms}ms`));
   wrap(Music,"next",(o=1600,i=2400)=>log("sound",`Chuyển nhạc: nhạc 1 nhỏ dần ${o}ms → ${($("#bgm2").dataset.src)} lớn dần ${i}ms`));
+  wrap(SongVN,"play",()=>log("sound",`Chuyển sang ${SongVN.src} (Chi Em từ 2:15), lớn dần 300ms`));
+  wrap(Music,"resume2",(at,ms)=>log("sound",`Quay lại ${$("#bgm2").dataset.src} từ giây ${at}, lớn dần ${ms}ms`));
   wrap(Music,"to",(v,ms,gn)=>log("sound",`${gn&&gn===Music.gain2?"Nhạc 2":"Nhạc nền"}: âm lượng → ${v} trong ${ms}ms`));
   const mname=e=>(e.currentSrc||e.src||e.dataset.src||"").split("/").slice(-2).join("/");
   ["play","pause","ended","ratechange"].forEach(ev=>document.addEventListener(ev,e=>{const m=e.target;if(!(m instanceof HTMLMediaElement))return;
@@ -4014,6 +4081,8 @@ if(q.has("dev")){
           <div class="lb">vị trí ${m.currentTime.toFixed(1)}s${m.duration?" / "+m.duration.toFixed(1)+"s":""}${g?` · âm lượng ${g.gain.value.toFixed(2)}`:""}${m.dataset.from?` · lặp lại từ giây ${m.dataset.from}`:""}${m.dataset.sync?` · lệch với clip ${m.dataset.sync}s`:""}${m.dataset.rate?` · tốc độ ×${m.dataset.rate}`:""}</div>`)});
       row(`<div class="lb"><b>Nhạc trang chủ (frame 1)</b><span class="x">${st(!!HomeMusic.node&&HomeMusic.ctx.state==="running",HomeMusic.node?(HomeMusic.ctx.state==="running"?"đang phát":"chờ chạm vào trang"):"im")}</span></div><div><code>${HomeMusic.src}</code></div>
         <div class="lb">${HomeMusic.buf?HomeMusic.buf.duration.toFixed(1)+"s, hết bài nghỉ "+HomeMusic.GAP+"s rồi phát lại":"đang tải"} · âm lượng ${HomeMusic.gain?HomeMusic.gain.gain.value.toFixed(2):"0"} (đặt ${HomeMusic.VOL})</div>`);
+      row(`<div class="lb"><b>Nhạc trang Gấm Hoa Sắc Việt</b><span class="x">${st(!!SongVN.node,SongVN.node?"đang phát":"im")}</span></div><div><code>${SongVN.src}</code></div>
+        <div class="lb">${SongVN.buf?SongVN.buf.duration.toFixed(1)+"s, hết thì lặp lại":SongVN.p?"đang tải":"chưa tải (chỉ tải cho người có bộ này)"} · âm lượng ${SongVN.node?SongVN.gain.gain.value.toFixed(2):"0"} (đặt ${SongVN.VOL}) · rời trang: nhạc nền 2 phát tiếp từ giây ${SongVN.BACK}</div>`);
       row(`<div class="lb"><b>Tiếng gõ phím</b><span class="x">${st(!!Sfx.cur,Sfx.cur?"đang phát":"im")}</span></div><div><code>${TYPE_SRC}</code></div>
         <div class="lb">Phát lặp khi chữ đang gõ (lời thoại NPC nhỏ hơn: 0.35, đoạn dẫn: 0.7). Không tải được file thì dùng tiếng “píp” tạo bằng code.</div>`);
       hd("Âm thanh đã phát trong frame này");
