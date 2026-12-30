@@ -215,7 +215,8 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 /* Đoạn đánh máy */
 .tw{margin:0;padding:0 14px;text-align:center;font:600 19px/1.4 var(--f-txt);color:var(--ink);transition:opacity .45s var(--ease),transform .45s var(--ease);will-change:opacity}
 .tw .hl{font:800 20px/1 var(--f-ttl);color:var(--c2)}
-.tw .caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--c2);vertical-align:-.15em;animation:blink 1.05s steps(1) infinite}
+.tw .caret{border-left:2px solid var(--c2);margin:0 -4px 0 2px;font-size:.84em;animation:blink 1.05s steps(1) infinite} /* không chiếm bề ngang, để chữ không xê dịch theo con trỏ */
+.tb{visibility:hidden} /* phần câu chưa gõ tới (xem typewrite) */
 @keyframes blink{50%{opacity:0}}
 .tw.out{opacity:0;transform:translateY(-6px)}
 /* Tiêu đề + ngày đầu tiên ở đầu frame, hiện dần sau khi đoạn chữ mờ đi */
@@ -546,6 +547,9 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .f10 .hint10{margin:4px 0 0}
 .hint10{margin:12px 0 0;font:600 12px/1.4 var(--f-txt);color:var(--soft);opacity:0;transition:opacity .8s var(--ease)}
 .hint10.on{opacity:1}
+/* Lúc đang gõ câu dẫn: thanh mục + các dòng đã nằm sẵn đúng chỗ nhưng chưa hiện */
+.f10 .tabs10{transition:opacity .8s var(--ease)}.f10.pre .tabs10{opacity:0}
+.f10.pre :is(.tabs10,.sec10){visibility:hidden}.nt:not(.on){pointer-events:none}
 /* Lớp phủ cào */
 .nt .scr{position:absolute;inset:0;width:100%;height:100%;border-radius:13px;z-index:2;touch-action:none;cursor:grab;transition:opacity .5s var(--ease)}
 .nt .scr:active{cursor:grabbing}
@@ -2162,18 +2166,21 @@ function typewrite(el,parts,{speed=23,soft=false,scale=1}={}){ // scale: nhân t
   return new Promise(done=>{
     el.textContent="";
     const caret=document.createElement("span");caret.className="caret";
-    const chunks=parts.map(p=>{const s=document.createElement("span");if(p.cls)s.className=p.cls;el.append(s);return{s,text:p.text}});
-    el.append(caret);
+    // Cả câu được dàn sẵn từ đầu, phần chưa gõ tới thì ẩn (.tb): chữ nằm đúng chỗ ngay khi gõ, không nhảy dòng giữa chừng, không đẩy các phần xung quanh
+    const chunks=parts.map(p=>{const s=document.createElement("span"),a=new Text(""),b=document.createElement("span"),r=new Text(p.text);
+      if(p.cls)s.className=p.cls;b.className="tb";b.append(r);s.append(a,b);el.append(s);return{s,a,b,r,text:p.text}});
+    const full=()=>{chunks.forEach(c=>c.s.textContent=c.text);el.append(caret);caret.style.animation="none";caret.style.visibility="hidden";done(chunks)};
     let ci=0,i=0;
     const fast=REDUCED;
-    if(FF.active()){chunks.forEach(c=>c.s.textContent=c.text);caret.style.animation="none";caret.style.visibility="hidden";return done(chunks)} // tua nhanh: hiện đủ chữ ngay, không tiếng gõ
+    if(FF.active())return full(); // tua nhanh: hiện đủ chữ ngay, không tiếng gõ
     const looped=!fast&&Sfx.startLoop(soft); // có file ghi âm tiếng gõ thì phát lặp, không thì dùng tiếng "píp"
-    const finish=()=>{Sfx.stopLoop();chunks.forEach(c=>c.s.textContent=c.text);caret.style.animation="none";caret.style.visibility="hidden";done(chunks)}; // giữ chỗ con trỏ (ẩn đi) để chữ không nhảy dòng khi gõ xong
+    const finish=()=>{Sfx.stopLoop();full()};
     const step=()=>{
       if(g!==Gen)return; // đã chuyển frame: dừng gõ, không trả về
       if(FF.active())return finish();
       const c=chunks[ci];if(!c)return finish();
-      const ch=c.text[i++];c.s.textContent=c.text.slice(0,i);
+      if(!i)c.b.before(caret);
+      const ch=i<c.text.length?String.fromCodePoint(c.text.codePointAt(i)):"";i+=ch.length;c.a.data=c.text.slice(0,i);c.r.data=c.text.slice(i);
       const pause=/[.!?~]/.test(ch)?280:/[,:]/.test(ch)?150:0;
       if(looped)Sfx.loopOn(!pause);else if(ch&&ch.trim())Sfx.key(soft);
       if(i>=c.text.length){ci++;i=0}
@@ -2327,12 +2334,16 @@ function clearWhite(){const w=$("#wipe");if(FF.active()){w.className="wipe";retu
 function countUp(el,n,ms=1800,fmt=String){
   const g=Gen;
   return new Promise(done=>{
-    if(REDUCED||!n){el.textContent=fmt(n);return done()}
+    el.textContent=fmt(n);
+    if(REDUCED||!n||FF.active())return done();
+    // Trong lúc đếm, giữ sẵn đúng bề ngang của số cuối: chữ hai bên không xê dịch, không nhảy dòng theo số
+    const st=el.style,end=()=>{el.textContent=fmt(n);st.display=st.width=st.textAlign="";done()};
+    st.display="inline-block";st.textAlign="center";st.width=getComputedStyle(el).width;
     const t0=performance.now(),tick=()=>{
       if(g!==Gen)return;
-      if(FF.active()){el.textContent=fmt(n);return done()}
-      const p=Math.min(1,(performance.now()-t0)*Speed/ms),e=1-Math.pow(1-p,3);
-      el.textContent=fmt(Math.round(n*e));p<1?setTimeout(tick,30):done();
+      const p=FF.active()?1:Math.min(1,(performance.now()-t0)*Speed/ms),e=1-Math.pow(1-p,3);
+      if(p>=1)return end();
+      el.textContent=fmt(Math.round(n*e));setTimeout(tick,30);
     };tick();
   });
 }
@@ -2340,7 +2351,7 @@ function countUp(el,n,ms=1800,fmt=String){
 // Frame 3: đoạn dẫn "Năm 2026 đã khép lại…" → mờ đi → đánh máy câu mở → số ngày đếm lên → top % → Mumu + lời thoại
 async function frame3(){Nav.at("frame3");
   const f3=$("#f3"),name=player.name,days=+player.days||0;
-  f3.hidden=false;Progress.set(3,20000);clearWhite();loadSuitPool(); // tải sẵn kho tên bộ cho quiz frame 6
+  f3.hidden=false;Progress.set(3,20000);clearWhite();loadSuitPool();loadSuitIcons(); // tải sẵn kho tên bộ + hình cho quiz frame 6
   {const o=SLOTS[player.slot];if(o){new Image().src=slotBg(player.slot);new Image().src=`assets/npc/f4-${o.npc}.webp`}} // tải sẵn cảnh nền frame 4
   Music.next(); // đổi sang nhạc 2 ngay khi vào đoạn dẫn
   await sleep(1200);
@@ -2449,18 +2460,18 @@ async function frame5(){Nav.at("frame5");
   tw.hidden=true;
 
   // Số liệu tủ đồ, hiện lần lượt
-  ward.hidden=false;
   $("#w5head").innerHTML=`Với tổng <b>${fmtN(+player.suits||0)}</b> bộ đồ mới trong năm 2026, <span class="nm"></span> đã sở hữu thêm`;$("#w5head .nm").textContent=name;
+  // Điền sẵn cả dòng cuối (đang ẩn) để lúc nó hiện ra, phần trên không bị đẩy lên
+  const r5=rankText(player.wrank,player.wtotal);
+  if(r5){$("#w5top").innerHTML=`Tủ Đồ hiện tại của <span class="nm"></span> có <b>${fmtN(+player.collect||0)}</b> món, đạt <b>${r5.replace(/^H/,"h")}</b> toàn server.`;$("#w5top .nm").textContent=name}
+  $("#w5items").textContent=fmtN(+player.items||0); // xếp chỗ theo số cuối, lúc hiện ra countUp đếm lại từ 0
+  ward.hidden=false;
   $("#w5head").classList.add("on");
   await sleep(700);
   $("#w5big").classList.add("on");
   await countUp($("#w5items"),+player.items||0,2000,fmtN);
   await sleep(1000);
-  const r5=rankText(player.wrank,player.wtotal);
-  if(r5){
-    $("#w5top").innerHTML=`Tủ Đồ hiện tại của <span class="nm"></span> có <b>${fmtN(+player.collect||0)}</b> món, đạt <b>${r5.replace(/^H/,"h")}</b> toàn server.`;
-    $("#w5top .nm").textContent=name;$("#w5top").classList.add("on");
-  }
+  if(r5)$("#w5top").classList.add("on");
   await sleep(1000);
   if(!await hold(hasNext("frame5")))return;
 
@@ -2501,26 +2512,34 @@ async function frame6(){Nav.at("frame6");
     while(pick.length<7&&cand.length){pick.push(cand.splice(Math.random()*cand.length|0,1)[0])}
     return pick.length===7?pick:list.slice(3); // không tải được kho → dùng bộ 4–10 làm nhiễu
   });
+  // Có tên + hình các bộ rồi mới mở trang (chờ tối đa 2,5 giây) để dàn sẵn danh sách (đang ẩn), lúc hiện ra câu dẫn không bị đẩy lên
+  const data=Promise.all([iconP,quiz?decoyP:[]]);
+  let ic,decoyNames,items,decoys,order;
+  const take=v=>{[ic,decoyNames]=v};
+  {const g=Gen;await Promise.race([data.then(take),new Promise(r=>setTimeout(r,2500))]);if(g!==Gen)return}
+  const icSrc=t=>ic[t]?`assets/suits/${ic[t]}.webp`:"";
+  const pics=()=>preloadImgs([...[...list,...decoyNames].map(icSrc).filter(Boolean),...(quiz?[DB6]:[])]);
+  const mk=(t,i)=>{const li=document.createElement("li");li.dataset.i=i;
+    li.innerHTML=`<span class="n">${i+1}</span>${ic[t]?`<img class="si" src="${icSrc(t)}" alt="">`:""}<span class="t"></span><span class="ck"></span>`;li.querySelector(".t").textContent=t;return li};
+  const build=()=>{
+    ol.innerHTML="";items=list.map(mk);pics();
+    if(!quiz)return ol.append(...items);
+    // 3 bộ đúng + 7 bộ nhiễu, xáo trộn thứ tự hiển thị (Fisher–Yates)
+    decoys=decoyNames.map((t,k)=>mk(t,100+k));
+    order=[...items.slice(0,3),...decoys];for(let k=order.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[order[k],order[j]]=[order[j],order[k]]}
+    ol.classList.add("quiz");ol.append(...order)};
+  if(ic)build();
   f6.hidden=false;Progress.set(stepOf("frame6"),20000);clearWhite();
   await sleep(1200);
   await typewrite(tw,quiz
     ?[{text:"Thử thách trí nhớ cùng Deobby nè! "},{text:name,cls:"nm"},{text:" còn nhớ 3 trang phục đầu tiên mình sở hữu trong năm 2026 không?"}]
     :[{text:"Những trang phục đầu tiên mà "},{text:name,cls:"nm"},{text:" sở hữu trong năm 2026 là:"}],{scale:1.5});
   await sleep(800);
-  ol.innerHTML="";
-  const ic=await iconP,decoyNames=quiz?await decoyP:[];
-  const icSrc=t=>ic[t]?`assets/suits/${ic[t]}.webp`:"";
-  await preloadImgs([...[...list,...decoyNames].map(icSrc).filter(Boolean),...(quiz?[DB6]:[])]);
-  const mk=(t,i)=>{const li=document.createElement("li");li.dataset.i=i;
-    li.innerHTML=`<span class="n">${i+1}</span>${ic[t]?`<img class="si" src="${icSrc(t)}" alt="">`:""}<span class="t"></span><span class="ck"></span>`;li.querySelector(".t").textContent=t;return li};
-  const items=list.map(mk);
+  {const g=Gen;if(!items){take(await data);if(g!==Gen)return;build()}await pics();if(g!==Gen)return}
 
   if(quiz){
-    // 3 bộ đúng + 7 bộ nhiễu, xáo trộn thứ tự hiển thị (Fisher–Yates)
-    const decoys=decoyNames.map((t,k)=>mk(t,100+k));
-    const order=[...items.slice(0,3),...decoys];for(let k=order.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[order[k],order[j]]=[order[j],order[k]]}
-    ol.classList.add("quiz");ol.setAttribute("role","group");ol.setAttribute("aria-label","Chọn 3 trang phục");
-    order.forEach(li=>{li.setAttribute("role","checkbox");li.setAttribute("aria-checked","false");li.tabIndex=0;ol.append(li)});
+    ol.setAttribute("role","group");ol.setAttribute("aria-label","Chọn 3 trang phục");
+    order.forEach(li=>{li.setAttribute("role","checkbox");li.setAttribute("aria-checked","false");li.tabIndex=0});
     hint.textContent="Chọn 3 bộ nhé · 0/3";
     for(const li of order){li.classList.add("on");await sleep(250)}
     btn.classList.remove("gone");
@@ -2566,10 +2585,7 @@ async function frame6(){Nav.at("frame6");
     top3.forEach(li=>{li.style.transition="";li.style.transform=""});
     await sleep(1100);
     for(const li of items.slice(3)){li.classList.add("on");await sleep(300)}
-  }else{
-    items.forEach(li=>ol.append(li));
-    for(const li of items){li.classList.add("on");await sleep(400)}
-  }
+  }else for(const li of items){li.classList.add("on");await sleep(400)}
   // Top 3 đội vương miện
   for(let k=0;k<Math.min(3,items.length);k++){
     const li=items[k],n=li.querySelector(".n");n.classList.add("cr");n.innerHTML=CROWN(CROWN_C[k]);n.setAttribute("aria-label",`Hạng ${k+1}`);
@@ -2609,22 +2625,11 @@ async function frame7(){Nav.at("frame7");
   const list=BIGS.map((b,i)=>({...b,i,o:b.suits.map((_,j)=>(own[i]||"")[j]==="1")}));
   const got=list.reduce((s,b)=>s+b.o.filter(Boolean).length,0),all=list.reduce((s,b)=>s+b.suits.length,0);
   const nNew=BIGS.filter(b=>b.type==="new").length,nBack=BIGS.length-nNew;
-  f7.hidden=false;Progress.set(stepOf("frame7"),33000);clearWhite();
-  // Nút Bỏ qua: tua hết animation (câu dẫn, đếm số, tự lướt qua từng thẻ) tới thẻ cuối; sau đó vẫn vuốt xem lại các thẻ được
-  const sk=$("#skip7");sk.onclick=()=>{FF.start();sk.classList.remove("on")};
-  let done7=false;setTimeout(()=>{if(!done7&&!FF.active()&&!f7.hidden)sk.classList.add("on")},900);
-  await sleep(1200);
-
-  await typewrite($("#tw7"),[{text:`Năm 2026, Ngôi Sao Thời Trang có ${nNew} Big Event mới và ${nBack} Big Event mở lại.`}],{scale:1.5});
-  await sleep(600);
-  const sum=$("#sum7");
-  sum.innerHTML=`Cho đến hiện tại, <span class="nm"></span> đã sở hữu <b><span>0</span>/${all}</b> bộ trong tất cả ${BIGS.length} Big Event!`;
+  f7.hidden=false; // dựng thẻ cần đo khung
+  // Dựng sẵn dòng tổng + các thẻ (đang ẩn), để lúc hiện ra câu dẫn không bị đẩy lên
+  const sum=$("#sum7"),tw=$("#tw7"),lead=`Năm 2026, Ngôi Sao Thời Trang có ${nNew} Big Event mới và ${nBack} Big Event mở lại.`;
+  sum.innerHTML=`Cho đến hiện tại, <span class="nm"></span> đã sở hữu <b><span>${got}</span>/${all}</b> bộ trong tất cả ${BIGS.length} Big Event!`;
   sum.querySelector(".nm").textContent=name;
-  sum.classList.add("on");
-  await countUp(sum.querySelector("b span"),got,1400);
-  await sleep(600);
-
-  // Dựng thẻ
   track.innerHTML="";
   const cards=list.map((b,k)=>{
     const got=b.o.filter(Boolean).length,pct=Math.round(got/b.suits.length*100),[a1,a2]=BIG_TINTS[b.i%BIG_TINTS.length];
@@ -2641,8 +2646,21 @@ async function frame7(){Nav.at("frame7");
   const fit7=()=>{cards.forEach(c=>c.style.width="");let w=cards[0].offsetWidth,n=0;
     const H=()=>Math.max(...cards.map(c=>c.offsetHeight));
     while(H()>car.clientHeight+1&&w>140&&n++<60){w-=4;cards.forEach(c=>c.style.width=w+"px")}};
-  fit7();car.fit=()=>{fit7();go(cur)};
+  tw.textContent=lead;fit7();tw.textContent=""; // đo lúc đủ câu dẫn rồi mới gõ
+  Progress.set(stepOf("frame7"),33000);clearWhite();
+  // Nút Bỏ qua: tua hết animation (câu dẫn, đếm số, tự lướt qua từng thẻ) tới thẻ cuối; sau đó vẫn vuốt xem lại các thẻ được
+  const sk=$("#skip7");sk.onclick=()=>{FF.start();sk.classList.remove("on")};
+  let done7=false;setTimeout(()=>{if(!done7&&!FF.active()&&!f7.hidden)sk.classList.add("on")},900);
+  await sleep(1200);
+
+  await typewrite(tw,[{text:lead}],{scale:1.5});
+  await sleep(600);
+  sum.classList.add("on");
+  await countUp(sum.querySelector("b span"),got,1400);
+  await sleep(600);
+
   let cur=0,auto=true;
+  car.fit=()=>{fit7();go(cur)};
   const offset=k=>{const w=cards[0].offsetWidth;return (car.offsetWidth-w)/2-k*(w+14)};
   const go=k=>{
     cur=k=Math.max(0,Math.min(cards.length-1,k));const c=cards[k];
@@ -2661,7 +2679,7 @@ async function frame7(){Nav.at("frame7");
   car.onpointerup=car.onpointercancel=release;
   addEventListener("pointerup",release);addEventListener("pointercancel",release);
 
-  go(0);car.classList.add("on");
+  fit7();go(0);car.classList.add("on"); // đo lại, phòng khi khung đổi cỡ trong lúc đang gõ
   for(let k=1;k<cards.length&&auto;k++){await sleep(2800);if(auto)go(k)}
   done7=true;sk.classList.remove("on"); // hold() tự tắt tua nhanh
 
@@ -2713,17 +2731,27 @@ async function frameGu(){Nav.at("frameGu");
   const kdTot=KINGDOMS.reduce((a,k)=>a+n(k),0);
   ["#kdg","#ctg","#otg","#mt"].forEach(s=>$(s).classList.remove("on"));
   ["#kdn","#ctn","#otn"].forEach(s=>$(s).textContent="0");$("#twg").textContent="";
+  // Điền sẵn cả 4 thẻ (đang ẩn), để lúc từng thẻ hiện ra câu dẫn và các thẻ khác không bị nhích.
   // Xếp từ nhiều bộ tới ít (bằng nhau thì giữ thứ tự gốc); vương quốc chưa có bộ nào nằm cuối, logo mờ
   const fill=(el,a)=>{el.innerHTML="";el.style.setProperty("--nd",Math.max(2,...a.map(o=>String(o.c).length)));
     a.sort((x,y)=>y.c-x.c).forEach(o=>{const s=document.createElement("span");if(!o.c)s.className="zero";s.innerHTML=`${glogo(o.k)}<b>${o.c}</b>`;el.append(s)})};
-  fill($("#ctl"),[{k:FAIRY,c:ft}]);
+  fill($("#kdl"),KINGDOMS.map(k=>({k,c:n(k)})));fill($("#ctl"),[{k:FAIRY,c:ft}]);
+  // Gộp các nhóm dùng chung 1 logo, hiện đủ tất cả (không cắt bớt)
+  const og=new Map();others.forEach(k=>{const key=GLOGO[k]||("g"+k),o=og.get(key)||{k,c:0};o.c+=g[k];og.set(key,o)});
+  fill($("#otl"),[...og.values()]);
+  // Ghép đôi: player.match = {id,name,pct,common} – người chơi có bộ đồ 2026 trùng nhiều nhất
+  // (% ăn ý = số bộ chung / số bộ của cả hai gộp lại, chỉ số Jaccard)
+  const m=player.match,mt=$("#mt");
+  if(m){
+    mt.querySelector(".who").textContent=m.name;mt.querySelector(".who").insertAdjacentHTML("beforeend",`<small>ID ${m.id}</small>`);
+    mt.querySelector(".cm").innerHTML=`Cả hai cùng sở hữu <b>${m.common}</b> bộ trang phục giống nhau~ Thật tuyệt!`;
+  }
   fg.hidden=false;Progress.set(stepOf("frameGu"),12000);clearWhite();
   await sleep(1200);
 
   await typewrite($("#twg"),[{text:"Ú òa! Mumu biết nhiều về gu trang phục của "},{text:name,cls:"nm"},{text:" hơn bạn nghĩ đó nha~"}],{scale:1.3});
   await sleep(500);
 
-  fill($("#kdl"),KINGDOMS.map(k=>({k,c:n(k)})));
   $("#kdg").classList.add("on");
   await sleep(300);
   await countUp($("#kdn"),kdTot,1200);
@@ -2731,22 +2759,15 @@ async function frameGu(){Nav.at("frameGu");
 
   $("#ctg").classList.add("on");countUp($("#ctn"),ft,900);
   await sleep(700);
-  // Gộp các nhóm dùng chung 1 logo, hiện đủ tất cả (không cắt bớt)
-  const og=new Map();others.forEach(k=>{const key=GLOGO[k]||("g"+k),o=og.get(key)||{k,c:0};o.c+=g[k];og.set(key,o)});
-  fill($("#otl"),[...og.values()]);
   $("#otg").classList.add("on");await countUp($("#otn"),otTot,900);
   await sleep(1000);
 
-  // Ghép đôi: player.match = {id,name,pct,common} – người chơi có bộ đồ 2026 trùng nhiều nhất
-  // (% ăn ý = số bộ chung / số bộ của cả hai gộp lại, chỉ số Jaccard)
-  const m=player.match,mt=$("#mt");
   if(m){
     const pc=mt.querySelector(".pc");pc.style.setProperty("--p",0);
-    mt.querySelector(".who").textContent=m.name;mt.querySelector(".who").insertAdjacentHTML("beforeend",`<small>ID ${m.id}</small>`);
-    mt.querySelector(".cm").innerHTML=`Cả hai cùng sở hữu <b>${m.common}</b> bộ trang phục giống nhau~ Thật tuyệt!`;
     mt.classList.add("on");await sleep(400);
-    const pct=Math.round(m.pct),t0=performance.now();
-    await new Promise(done=>{const tick=()=>{const k=FF.active()?1:Math.min(1,(performance.now()-t0)/1400),e=1-Math.pow(1-k,3),v=Math.round(pct*e);
+    const pct=Math.round(m.pct),t0=performance.now(),g0=Gen;
+    await new Promise(done=>{const tick=()=>{if(g0!==Gen)return; // đã chuyển trang: dừng hẳn, không thì nút Tiếp tục của trang này hiện nhầm ở trang khác
+      const k=FF.active()?1:Math.min(1,(performance.now()-t0)/1400),e=1-Math.pow(1-k,3),v=Math.round(pct*e);
       pc.style.setProperty("--p",v);pc.querySelector("b").textContent=v+"%";k<1?setTimeout(tick,16):done()};tick()});
   }
 
@@ -2877,15 +2898,14 @@ function homeRows(){
 async function frameNha(){Nav.at("frameNha");
   const fh=$("#fh"),box=$("#homeh"),rows=homeRows();
   box.innerHTML="";$("#twh").textContent="";box.classList.toggle("dense",rows.length>5);
+  // Dựng sẵn đủ các dòng (đang ẩn) để lúc từng dòng hiện ra, câu dẫn và các dòng trên không bị đẩy lên
+  const els=rows.map(r=>{const el=document.createElement("div");el.className="hm";
+    el.innerHTML=`<span class="ic" aria-hidden="true">${r.ic}</span><span class="tx">${r.html}</span>`;box.append(el);return el});
   fh.hidden=false;Progress.set(stepOf("frameNha"),4000+900*rows.length);clearWhite();
   await sleep(1200);
   await typewrite($("#twh"),[{text:"Năm 2026, Nhà Nhỏ của "},{text:player.name,cls:"nm"},{text:" cũng nhộn nhịp không kém đâu nha~"}],{scale:1.3});
   await sleep(600);
-  for(const r of rows){
-    const el=document.createElement("div");el.className="hm";
-    el.innerHTML=`<span class="ic" aria-hidden="true">${r.ic}</span><span class="tx">${r.html}</span>`;box.append(el);
-    void el.offsetWidth;el.classList.add("on");await sleep(800);
-  }
+  for(const el of els){el.classList.add("on");await sleep(800)}
   await sleep(1000);
   if(!await hold(hasNext("frameNha")))return;
   await toWhite();fh.hidden=true;goNext("frameNha");
@@ -2915,27 +2935,25 @@ async function frameOutfit(){Nav.at("frameOutfit");
     (i<hero?gh:gr).append(li);return li};
   const lead=$("#lead_o"),sub=$("#sub_o"),ft=$("#foot_o"),many=(+o.saves||1)>1;
   const LEAD_END=" lưu bộ phối đầu\u00a0tiên\u00a0của\u00a0năm."; // khoảng trắng dính: xuống dòng thì cả cụm cùng xuống, không để chữ "năm." lẻ loi
-  const subT=`<b>${n}</b> món đồ, lưu vào ô phối số <b>${+o.slot||1}</b>`,footT=many?`Và đó mới là lần đầu tiên trong <b>0</b> lần<br>bạn phối và lưu đồ năm nay.`:`Và đó cũng là bộ phối duy nhất<br>bạn lưu lại trong năm nay.`;
-  // Màn thấp / nhiều món: dựng thử đủ nội dung rồi thu gọn dần tới khi vừa khung (màn trắng còn che nên người chơi không thấy)
-  {fo.style.setProperty("--ic","100%");it.forEach((_,i)=>card(i));sub.innerHTML=subT;ft.innerHTML=footT;lead.textContent=`${part} ${d}, lúc ${tm},\n${name}${LEAD_END}`;
+  const subT=`<b>${n}</b> món đồ, lưu vào ô phối số <b>${+o.slot||1}</b>`,footT=many?`Và đó mới là lần đầu tiên trong <b>${fmtN(+o.saves)}</b> lần<br>bạn phối và lưu đồ năm nay.`:`Và đó cũng là bộ phối duy nhất<br>bạn lưu lại trong năm nay.`;
+  // Dựng sẵn đủ nội dung (đang ẩn) để lúc từng phần hiện ra không đẩy phần trên. Màn thấp / nhiều món: thu gọn dần tới khi vừa khung (màn trắng còn che nên người chơi không thấy)
+  gh.innerHTML=gr.innerHTML="";const cards=it.map((_,i)=>card(i));
+  {fo.style.setProperty("--ic","100%");sub.innerHTML=subT;ft.innerHTML=footT;lead.textContent=`${part} ${d}, lúc ${tm},\n${name}${LEAD_END}`;
     const over=()=>{const c=getComputedStyle(fo);return ft.offsetTop+ft.offsetHeight-lead.offsetTop>fo.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)};
     let k=100;const cut=min=>{while(over()&&k>min)fo.style.setProperty("--ic",(k-=6)+"%")}; // co ô hình từng nấc 6%
     if(over()){fo.classList.add("tight");cut(52);if(over()){fo.classList.add("tiny");cut(40)}}
-    gh.innerHTML=gr.innerHTML=sub.innerHTML=ft.innerHTML=lead.textContent=""}
+    lead.textContent=""}
   Progress.set(stepOf("frameOutfit"),5200+180*n);clearWhite();
   await sleep(1000);
   await typewrite(lead,[{text:part+" "},{text:d,cls:"dt"},{text:`, lúc ${tm},\n`},{text:name,cls:"nm"},{text:LEAD_END}],{scale:1.2});
   await sleep(400);
   $("#ttl_o").classList.add("on");
   await sleep(500);
-  sub.innerHTML=subT;sub.classList.add("on");
+  sub.classList.add("on");
   await sleep(500);
-  for(let i=0;i<n;i++){
-    const li=card(i);void li.offsetWidth;li.classList.add("on");
-    await sleep(i<hero?260:120);
-  }
+  for(let i=0;i<n;i++){cards[i].classList.add("on");await sleep(i<hero?260:120)}
   await sleep(700);
-  ft.innerHTML=footT;ft.classList.add("on");
+  ft.classList.add("on");
   if(many)await countUp(ft.querySelector("b"),+o.saves,1200,fmtN);else await sleep(1200);
   await sleep(800);
   if(!await hold(hasNext("frameOutfit")))return;
@@ -2947,10 +2965,8 @@ async function frame10(){Nav.at("frame10");
   hint.classList.remove("on");tabs.innerHTML="";wrap.innerHTML="";$("#tw10").textContent="";
   // Còn dòng chưa cào → nhắc cào; mở hết → nhắc nút ẩn. Nhiều mục thì nhắc vuốt.
   const setHint=()=>{hint.textContent=(notes.every(n=>NoteOpen.has(n.k))?"Chạm con mắt để ẩn dòng trước khi chụp màn hình":"Cào từng ô để mở nhé ✦")+(secs.length>1?" · Vuốt để xem mục khác":"")};
-  f10.hidden=false;Progress.set(stepOf("frame10"),4000+400*notes.length);clearWhite();
-  await sleep(1200);
-  await typewrite($("#tw10"),[{text:"Những điều siêu đặc biệt về "},{text:player.name,cls:"nm"},{text:" mà Mumu ghi lại được:"}],{scale:1.3});
-  await sleep(400);
+  {const g=Gen;await Promise.race([document.fonts.load('16px "1FTV Naserra"',"Cào").catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(g!==Gen)return} // lớp phủ cào vẽ chữ bằng font này
+  f10.classList.add("pre");f10.hidden=false; // dựng sẵn rồi mới mở trang, để lúc hiện ra câu dẫn không bị đẩy lên
   // Tab + trang + chấm; chạm tab → cuộn tới trang; vuốt → đổi tab đang chọn
   const pick=i=>{[...tabs.children].forEach((t,j)=>{t.setAttribute("aria-selected",j===i);});
 };
@@ -2960,10 +2976,10 @@ async function frame10(){Nav.at("frame10");
     const pg=document.createElement("section");pg.className="pg10"+(x.notes.length>=5?" many":"");pg.setAttribute("aria-label",x.t);
     pg.innerHTML=`<div class="notes10"></div>`;wrap.append(pg);return pg});
   if(secs.length<2){tabs.hidden=true}
-  let cur=0;pick(0);setHint();hint.classList.add("on");
+  let cur=0;pick(0);setHint();
   wrap.onscroll=()=>{const i=Math.round(wrap.scrollLeft/Math.max(1,wrap.clientWidth));if(i!==cur){cur=i;pick(i)}};
-  // Dòng của mọi mục dựng sẵn (để cào ở trang nào cũng được); trang đầu hiện lần lượt
-  for(const [i,x] of secs.entries())for(const n of x.notes){
+  // Dòng của mọi mục dựng sẵn (để cào ở trang nào cũng được)
+  const rows=secs.map((x,i)=>x.notes.map(n=>{
     const el=document.createElement("div");el.className="nt";
     el.innerHTML=`<span class="ic" aria-hidden="true">${n.ic}</span><span class="tx">${n.html}</span><button type="button" class="eye"></button>`;
     const eb=el.querySelector(".eye"),paint=()=>{const off=NoteHidden.has(n.k);el.classList.toggle("off",off);eb.innerHTML=off?EYE_OFF:EYE;
@@ -2972,11 +2988,15 @@ async function frame10(){Nav.at("frame10");
     if(n.guild)el.querySelector(".gn").textContent=n.guild;
     pages[i].querySelector(".notes10").append(el);
     if(!NoteOpen.has(n.k))scratch(el,()=>{NoteOpen.add(n.k);setHint()});
-    void el.offsetWidth;el.classList.add("on");
-    if(i===0)await sleep(400);
-  }
+    return el}));
 
-  setHint();hint.classList.add("on");
+  Progress.set(stepOf("frame10"),4000+400*notes.length);clearWhite();
+  await sleep(1200);
+  await typewrite($("#tw10"),[{text:"Những điều siêu đặc biệt về "},{text:player.name,cls:"nm"},{text:" mà Mumu ghi lại được:"}],{scale:1.3});
+  await sleep(400);
+  f10.classList.remove("pre");hint.classList.add("on");
+  // Trang đầu hiện từng dòng, các trang sau hiện sẵn
+  for(const [i,r] of rows.entries())for(const el of r){el.classList.add("on");if(!i)await sleep(400)}
   if(!await hold(hasNext("frame10")))return;
   await toWhite();f10.hidden=true;goNext("frame10");
 }
