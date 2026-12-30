@@ -1021,17 +1021,28 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 .mwait .dots{display:flex;justify-content:center;margin-bottom:12px}.mwait .dots i{background:var(--pk)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-/* ---------- Frame Gấm Hoa Sắc Việt: bìa của bộ đồ phủ kín màn hình (nguồn: design-src/ghsv/Bìa Lớn.png, giữ nguyên màu), chữ nằm trên tà áo ở phần dưới ---------- */
-.fv{isolation:isolate;background:#2f78b8}
-.fvkv{position:absolute;inset:0;z-index:-2;background:url(assets/bg/fv-gam-hoa.webp) 50% 50%/cover no-repeat;transform-origin:56% 38%;animation:fvIn 7s var(--soft-out) both}
+/* ---------- Frame Gấm Hoa Sắc Việt, 2 cảnh nối nhau bằng nút Tiếp tục (nguồn: design-src/ghsv, chỉ cắt và thu nhỏ, giữ nguyên màu).
+   Cảnh 1: bìa của bộ đồ phủ kín màn hình, chữ nằm trên tà áo ở phần dưới. Cảnh 2 (.s2): nền giấy lụa + trang phục ingame, lời cảm ơn ở phía trên.
+   Cảnh 2 nằm sẵn bên dưới, bìa mờ đi là thấy: không có gì xê dịch lúc chuyển ---------- */
+.fv{isolation:isolate;background:#f3e2c4 url(assets/bg/fv-giay-lua.webp) 100% 100%/cover no-repeat}
+.fvkv{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#2f78b8;transition:opacity 1.1s var(--ease)}
+.fvkv::before{content:"";position:absolute;inset:0;background:url(assets/bg/fv-gam-hoa.webp) 50% 50%/cover no-repeat;transform-origin:56% 38%;animation:fvIn 7s var(--soft-out) both}
 @keyframes fvIn{from{transform:scale(1.14)}to{transform:none}}
 /* chỉ tối nhẹ ở đáy cho chữ trắng nổi, phần trên để nguyên */
-.fv::after{content:"";position:absolute;inset:62% 0 0;z-index:-2;pointer-events:none;background:linear-gradient(#0a356e00,#0a356e8c 48%,#0a356eb3)}
-.fvtx{position:absolute;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;color:#fff}
+.fvkv::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(#0a356e00,#0a356e8c 48%,#0a356eb3)}
+.fvtx{position:absolute;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;color:#fff;transition:opacity .45s var(--ease)}
 .fvtx .lead{margin:0;font:600 18px/1.45 var(--f-txt);text-shadow:0 1px 2px #06264f,0 0 12px #06264fcc}
 .fvtx h2{margin:4px 0 0;font:400 clamp(42px,calc(13.2*var(--vw)),56px)/1.12 var(--f-ttl);white-space:nowrap;text-shadow:0 2px 3px #06264f,0 0 18px #06264fcc;
   opacity:0;transform:translateY(12px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
 .fvtx h2.on{opacity:1;transform:none}
+.fv.s2 .fvkv,.fv.s2 .fvtx{opacity:0}
+/* Cảnh 2: trang phục to hết bề ngang (thấy đủ 2 con én), đứng ngay trên nút; lời cảm ơn canh giữa khoảng giấy còn lại phía trên. Màn thấp thì trang phục tự thu nhỏ, chữ không bị đè */
+.fv2{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(56px + env(safe-area-inset-top)) 0 calc(82px + env(safe-area-inset-bottom))}
+.fvtk{flex:1 0 auto;display:grid;align-content:center;padding:0 20px 8px}
+.fvtk p{margin:0;text-align:center;font:600 clamp(17px,calc(5.2*var(--vw)),21px)/1.45 var(--f-txt);color:#2b5d95;text-wrap:balance}
+.fvtk .tkt{display:block;margin-bottom:5px;font:400 clamp(28px,calc(10*var(--vw)),43px)/1.16 var(--f-ttl);color:#1c6fb8;
+  text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,1.5px 1.5px #fff,-1.5px 1.5px #fff,1.5px -1.5px #fff,-1.5px -1.5px #fff}
+.fvch{flex:0 1 calc(120*var(--vw));min-height:0;z-index:-3;margin:0 6px;background:url(assets/bg/fv-trang-phuc.webp) 50% 100%/contain no-repeat}
 
 /* ---------- Frame Bộ Phối Mở Màn: bộ đồ đầu tiên người chơi lưu vào ô phối sẵn năm 2026 (SuitFlow) ---------- */
 .fo{padding-bottom:calc(86px + env(safe-area-inset-bottom));align-items:center;justify-content:center;text-align:center}
@@ -1381,10 +1392,11 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
     <div class="mt" id="mt"><div class="pc"><b>0%</b><small>ăn ý</small></div><div class="tx">STAR đồng điệu nhất với bạn<span class="who"></span><span class="cm"></span></div></div>
   </section>
 
-  <!-- Frame Gấm Hoa Sắc Việt (sau Gu, trước Tủ đồ; chỉ người có đủ bộ 4373, player.ghsv): lời cảm ơn trên nền bìa của bộ, có nhạc riêng (SongVN) -->
+  <!-- Frame Gấm Hoa Sắc Việt (sau Gu, trước Tủ đồ; chỉ người có đủ bộ 4373, player.ghsv): bìa của bộ → Tiếp tục → trang phục + lời cảm ơn, có nhạc riêng (SongVN) -->
   <section class="frame fv" id="fv" hidden>
     <div class="fvkv" aria-hidden="true"></div>
-    <div class="fvtx"><p class="lead" id="lead_v" aria-live="polite"></p><h2 id="ttl_v">Gấm Hoa Sắc Việt!</h2></div>
+    <div class="fvtx"><p class="lead" id="lead_v" aria-live="polite"></p><h2 id="ttl_v">Gấm Hoa Sắc Việt</h2></div>
+    <div class="fv2"><div class="fvtk"><p id="tks_v" aria-live="polite"></p></div><div class="fvch" aria-hidden="true"></div></div>
   </section>
 
   <!-- Frame 9 (ai cũng xem): tài nguyên đã tiêu năm 2026 – moneyflow, add_or_reduce = 1; Vàng 0, Kim Cương 1, Thẻ Sao 5, Tim 23, Đá Sao 166 -->
@@ -2370,7 +2382,8 @@ const Nav={cur:null,
   },
   back(){const o=this.order(),i=o.indexOf(this.cur);if(i>0)this.go(o[i-1])}
 };
-$("#bk").onclick=()=>{if(Toc.on())Toc.open();else if(Nav.cur!=="frameCard"||!Card.back())Nav.back()};
+$("#bk").onclick=()=>{if(Toc.on())Toc.open();else if(Nav.cur==="frameGhsv"&&$("#fv").classList.contains("s2"))Nav.go("frameGhsv"); // đang ở cảnh lời cảm ơn: lùi về cảnh bìa
+  else if(Nav.cur!=="frameCard"||!Card.back())Nav.back()};
 
 async function toWhite(){$("#nxt").classList.remove("on","show");const w=$("#wipe");w.className="wipe";void w.offsetWidth;w.classList.add("go-in");await sleep(1300)}
 function clearWhite(){const w=$("#wipe");if(FF.active()){w.className="wipe";return} // tua nhanh: bỏ lớp trắng mờ dần
@@ -2794,7 +2807,7 @@ async function frameGu(){Nav.at("frameGu");
     mt.querySelector(".cm").innerHTML=`Cả hai cùng sở hữu <b>${m.common}</b> bộ trang phục giống nhau~ Thật tuyệt!`;
   }
   fg.hidden=false;Progress.set(stepOf("frameGu"),12000);clearWhite();
-  if(player.ghsv){new Image().src=GHSV_BG;SongVN.load()} // tải sẵn nền + nhạc của trang kế
+  if(player.ghsv){[GHSV_BG,...GHSV_BG2].forEach(u=>new Image().src=u);SongVN.load()} // tải sẵn nền + nhạc của trang kế
   await sleep(1200);
 
   await typewrite($("#twg"),[{text:"Ú òa! Mumu biết nhiều về gu trang phục của "},{text:name,cls:"nm"},{text:" hơn bạn nghĩ đó nha~"}],{scale:1.3});
@@ -2824,17 +2837,31 @@ async function frameGu(){Nav.at("frameGu");
   await toWhite();fg.hidden=true;goNext("frameGu");
 }
 
-// Frame Gấm Hoa Sắc Việt (chỉ người có đủ bộ): bìa của bộ đồ lùi nhẹ ra → gõ lời cảm ơn → tên bộ hiện ra đúng lúc điệp khúc vào (khoảng 2 giây sau khi mở trang)
-const GHSV_BG="assets/bg/fv-gam-hoa.webp";
+// Frame Gấm Hoa Sắc Việt (chỉ người có đủ bộ), 2 cảnh, bài hát chạy suốt:
+// 1. bìa của bộ đồ lùi nhẹ ra → gõ dòng đầu → tên bộ hiện ra đúng lúc điệp khúc vào (khoảng 2 giây sau khi mở trang)
+// 2. bấm Tiếp tục: bìa mờ đi, lộ nền giấy lụa + trang phục ingame → gõ lời cảm ơn
+const GHSV_BG="assets/bg/fv-gam-hoa.webp",GHSV_BG2=["assets/bg/fv-giay-lua.webp","assets/bg/fv-trang-phuc.webp"];
+const GHSV_TKS=[{text:"Cảm ơn STAR thật nhiều",cls:"tkt"}, // "_" = dấu cách không ngắt dòng, để không cắt đôi cụm từ (bộ trang | phục)
+  {text:" vì đã_thương, đã_tự_hào, đã_nâng_niu bộ_trang_phục quý_giá_này của_cộng_đồng chúng_mình~".replace(/_/g,"\u00a0")}];
 async function frameGhsv(){Nav.at("frameGhsv");
-  const fv=$("#fv");SongVN.load();
+  const fv=$("#fv"),tk=$("#tks_v"),quick=FF.active();SongVN.load(); // quick: mở từ mục lục, cả 2 cảnh hiện thẳng đủ chữ
+  fv.classList.remove("s2");
+  // dàn sẵn lời cảm ơn (đang ẩn) để trang phục đứng đúng chỗ ngay từ đầu, lúc gõ chữ không bị nhích
+  tk.style.visibility="hidden";tk.innerHTML=GHSV_TKS.map(p=>`<span class="${p.cls||""}">${p.text}</span>`).join("");
   {const g=Gen;await preloadImgs([GHSV_BG]);if(g!==Gen)return} // có nền rồi mới mở cảnh (chờ tối đa 2,5 giây)
+  const im2=preloadImgs(GHSV_BG2);
   fv.hidden=false;SongVN.enter();Progress.set(stepOf("frameGhsv"),7000);clearWhite();
   await sleep(1200);
-  await typewrite($("#lead_v"),[{text:"Cảm ơn STAR vì đã sở hữu"}],{scale:2.2});
-  await sleep(1100); // đợi đúng nhịp điệp khúc
+  await typewrite($("#lead_v"),[{text:"Dành riêng cho STAR đã sở hữu"}],{scale:2.2});
+  await sleep(920); // đợi đúng nhịp điệp khúc
   $("#ttl_v").classList.add("on");
   await sleep(3200);
+  if(!await hold())return;
+
+  {const g=Gen;await im2;if(g!==Gen)return}
+  fv.classList.add("s2");
+  if(quick){tk.style.visibility="";tk.animate([{opacity:0},{opacity:1}],{duration:900,delay:300,fill:"backwards",easing:"ease"});await sleep(1800)}
+  else{await sleep(1900);tk.style.visibility="";await typewrite(tk,GHSV_TKS,{scale:1.6});await sleep(1200)}
   if(!await hold(hasNext("frameGhsv")))return;
   await toWhite();fv.hidden=true;goNext("frameGhsv");
 }
