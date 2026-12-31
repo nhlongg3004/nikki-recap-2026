@@ -1,12 +1,12 @@
 // Đo lượt xem Ngôi Sao Thời Gian 2026. Phần server và cách lấy số: xem TRACKING.md (gửi riêng cho dev).
 //
 // Gắn vào trang: đặt dòng này SAU đoạn <script> chính, điền địa chỉ API vào data-url. Để trống thì không gửi gì.
-//   <script src="assets/track.js" data-url="/duong-dan/recap-visit"></script>
+//   <script src="assets/track.js" data-url="api/visit"></script>
 //
 // Mỗi lượt có một mã riêng (sid). Trang gửi lên lúc mở trang chủ, lúc bấm Bắt đầu và vào được hành trình,
 // mỗi khi tới một trang xa hơn, và khi lưu thiệp. Lần nào cũng gửi trạng thái mới nhất của cả lượt,
 // nên lỡ mất một lần thì lần sau tự bù. Server giữ 1 dòng cho mỗi sid.
-// Không gửi UID: server tự lấy UID từ phiên đăng nhập. Mở bằng ?dev=1 thì không ghi.
+// Không gửi UID và RoleID: server tự lấy từ phiên đăng nhập. Mở bằng ?dev=1 thì không ghi.
 (() => {
   const url = document.currentScript.dataset.url, q = new URLSearchParams(location.search);
   if (!url || q.has("dev")) return;
@@ -16,7 +16,8 @@
   // nên thêm, bớt hay đổi thứ tự trang thì số tự khớp. Ai không có trang nào thì nhảy qua số đó.
   // Người chơi từ 1 ngày trở xuống đi từ trang 2 thẳng tới "Hẹn năm sau" (frameIt), tính như trang kết của họ.
   const PAGE = {}, ids = FLOW.map(f => f[0]);
-  ["frame2", "frame3", ...(ids.includes("frame4") ? [] : ["frame4", "frame5", "frame6"]), ...ids].forEach((name, i) => PAGE[name] = i + 2); // bản giữa tháng 12 để 3 trang này ngoài FLOW
+  const first = ["frame2", "frame3", "frame4", "frame5", "frame6"].filter(name => !ids.includes(name)); // những trang luôn đi trước FLOW, tuỳ bản source
+  [...first, ...ids].forEach((name, i) => PAGE[name] = i + 2);
   const END = PAGE.frameIt = PAGE.frameEnd;
   const label = name => name === "frameIt" ? "Hẹn năm sau" : typeof TOC_NAME === "object" && TOC_NAME[name] || name;
 
@@ -26,22 +27,23 @@
   // Nguồn vào: utm_source trên link, không có thì lấy tên miền của trang dẫn tới
   const source = () => {
     let s = q.get("utm_source") || "";
-    if (!s) try { const h = new URL(document.referrer).hostname; if (h !== location.hostname) s = h } catch (e) {}
+    if (!s) try { const h = new URL(document.referrer).hostname; if (h !== location.hostname) s = h.replace(/^(www|m|l|lm|web)\./, "") } catch (e) {}
     return s.slice(0, 40);
   };
-  const fresh = src => ({sid: newId(), role_id: "", frame: 0, page: "Trang chủ", short: 0, done: 0, card: "", src, os});
+  const fresh = src => ({sid: newId(), frame: 0, page: "Trang chủ", short: 0, done: 0, card: "", src, os});
 
-  // Đăng nhập xong trang có thể tải lại. Lượt chưa bấm Bắt đầu thì dùng tiếp mã và nguồn vào cũ, không tính thành lượt mới
-  const KEY = "stg26_visit";
-  const keep = () => { try { visit.frame ? sessionStorage.removeItem(KEY) : sessionStorage.setItem(KEY, JSON.stringify(visit)) } catch (e) {} };
+  // Đăng nhập VGA xong trang tải lại, có máy còn mở sang tab khác. Lượt chưa bấm Bắt đầu trong 30 phút gần nhất
+  // thì dùng tiếp mã và nguồn vào cũ, không tính thành lượt mới. Chỉ lưu mã ngẫu nhiên và nguồn vào, không có UID
+  const KEY = "stg26_visit", WAIT = 30 * 60 * 1000;
+  const keep = () => { try { visit.frame ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, JSON.stringify({visit, at: Date.now()})) } catch (e) {} };
   let visit = null;
-  try { visit = JSON.parse(sessionStorage.getItem(KEY)) } catch (e) {}
+  try { const old = JSON.parse(localStorage.getItem(KEY)); if (old && Date.now() - old.at < WAIT) visit = old.visit } catch (e) {}
   visit = visit || fresh(source());
 
   // ---------- Gửi ----------
   const RETRY = [3000, 10000, 30000]; // mạng lỗi thì thử lại 3 lần, giãn dần; vẫn lỗi thì đợi tới lần gửi kế tiếp
   let pending = false, sending = false;
-  const body = () => new URLSearchParams(visit);
+  const JSON_TYPE = "application/json", body = () => JSON.stringify(visit);
   async function flush() {
     if (sending) return;
     sending = true;
@@ -49,7 +51,7 @@
       pending = false;
       let status = 0;
       try {
-        status = (await fetch(url, {method: "POST", body: body(), credentials: "include", keepalive: true,
+        status = (await fetch(url, {method: "POST", headers: {"Content-Type": JSON_TYPE}, body: body(), credentials: "include", keepalive: true,
           signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined})).status;
       } catch (e) {}
       if (status >= 200 && status < 300) { fail = 0; continue }
@@ -64,8 +66,9 @@
   // Rời trang mà còn dữ liệu chưa gửi được: gửi nốt lần cuối
   let sent = "";
   const last = () => {
-    const now = body().toString();
-    if (pending && now !== sent && navigator.sendBeacon && navigator.sendBeacon(url, body())) sent = now;
+    const now = body();
+    if (!pending || now === sent || !navigator.sendBeacon) return;
+    try { if (navigator.sendBeacon(url, new Blob([now], {type: JSON_TYPE}))) sent = now } catch (e) {} // máy đời cũ không cho gửi kiểu JSON lúc rời trang
   };
   addEventListener("pagehide", last);
   document.addEventListener("visibilitychange", () => { if (document.hidden) last() });
@@ -73,7 +76,7 @@
   // ---------- Ghi nhận ----------
   const begin = () => {
     if (visit.frame) visit = fresh(visit.src); // bấm Bắt đầu lần nữa mà chưa tải lại trang: lượt mới
-    Object.assign(visit, {role_id: String(player.id), short: isThin() ? 1 : 0, frame: 1, page: "Lời chào, clip mở đầu"});
+    Object.assign(visit, {short: isThin() ? 1 : 0, frame: 1, page: "Lời chào, clip mở đầu"});
     push();
   };
   const reach = name => {
