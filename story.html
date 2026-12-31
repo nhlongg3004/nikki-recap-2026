@@ -425,7 +425,7 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .big li small{font:700 8.5px/1 var(--f-txt);color:var(--c4);background:#fff;padding:1px 3px;border-radius:4px}
 
 /* ---------- Frame Gu: trang phục 2026 theo vương quốc / Big Event & Linh Cảm Không Gian (Bộ Cổ Tích) / nhóm khác + gu giống bao nhiêu % STAR ---------- */
-.fg{background:var(--paper);align-items:center;justify-content:center;text-align:center}
+.fg{background:var(--paper);align-items:center;justify-content:center;text-align:center;padding-top:calc(56px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .twg{margin:0;padding:0 6px;font:600 17px/1.4 var(--f-txt);color:var(--ink);text-wrap:balance;min-height:2.8em}
 .twg .nm{font-weight:800;color:var(--c2)}.twg .x{font:800 22px/1 var(--f-ttl);color:var(--c4)}
 .boxg{width:100%;max-width:350px;margin-top:10px;padding:10px 14px 12px;background:#fff;border:1.5px solid var(--c1);border-radius:16px;text-align:left;
@@ -457,11 +457,28 @@ body{background:#3a2228;font-family:var(--f-txt);font-synthesis:none;color:var(-
 .mt .tx .who{display:block;margin:1px 0 2px;font:800 18px/1.25 var(--f-ttl);color:var(--c2);word-break:break-word}
 .mt .tx .who small{font:600 11px var(--f-txt);color:var(--soft);margin-left:4px}
 .mt .tx b{color:var(--c4)}
+.fg>*{flex:none} /* thiếu chiều cao thì chỉ ảnh Mumu nhỏ lại (fitMug), câu dẫn và các thẻ không bị ép */
+/* Mumu nói: ảnh tròn có tên bên dưới, ô thoại bên phải (cùng kiểu với Deobby ở trang 10 trang phục). --av: cỡ ảnh, fitMug() tính theo chỗ còn trống */
+.mug{display:flex;align-items:center;gap:13px;width:100%;max-width:350px;margin-top:12px;padding-left:3px;text-align:left;
+  opacity:0;transform:translateY(10px);transition:opacity 1s var(--ease),transform 1s var(--soft-out)}
+.mug[hidden]{display:none}
+.mug.on{opacity:1;transform:none}
+.muga{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+.muga .pf{width:var(--av,80px);height:var(--av,80px);border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #ffc2d4}
+.muga img{display:block;width:100%;height:100%}
+.muga .who{font:400 17px/1 var(--f-ttl);color:var(--pk);letter-spacing:.03em}
+.mugb{flex:1;min-width:0;margin:0;padding:10px 14px 11px;border-radius:14px;background:#fff;box-shadow:0 0 0 2px #ffd6e2;font:600 max(14px,min(calc(4.5*var(--vw)),18px))/1.4 var(--f-txt);color:var(--ink)}
+.mugb b{font-weight:400;color:var(--pk2)}
+/* Màn cao vừa (Android 412 × 780 mở Chrome): các thẻ mỏng lại chút để đủ chỗ cho Mumu */
+@media (max-height:800px) and (max-width:519px){
+  .boxg{margin-top:8px;padding:8px 14px 10px}.mug{margin-top:10px}.mt{margin-top:9px;padding:10px 14px}
+}
 /* Màn thấp (vd 375×667): thu gọn frame Gu để đủ chỗ khi người chơi có nhiều loại trang phục */
 @media (max-height:740px){
   .twg{font-size:15px;line-height:1.4;min-height:2.8em}
   .boxg{margin-top:6px;padding:7px 12px 8px}.boxg h3{margin-bottom:4px}
   .chips{gap:6px}
+  .mug{margin-top:8px}
   .mt{margin-top:8px;padding:8px 12px;gap:10px}.mt .pc{width:60px;height:60px}.mt .pc::before{inset:6px}.mt .pc b{font-size:16px}
   .mt .tx{font-size:12px;line-height:1.4}.mt .tx .who{font-size:16px}
 }
@@ -885,7 +902,7 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 }
 @media (max-height:655px) and (max-width:519px){
   .homeh.dense{gap:6px}.homeh.dense .hm{padding:6px 11px}
-  .boxg{margin-top:5px}.mt{margin-top:6px}
+  .boxg{margin-top:5px;padding:6px 12px 7px}.mt{margin-top:6px}
   .f6.done .suits6 li{padding-top:3px;padding-bottom:3px}
   .db6t{padding-top:4px;padding-bottom:4px}
   .ln6{margin-top:9px;line-height:1.55}
@@ -917,9 +934,18 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   .ln6{margin-top:7px;line-height:1.5}
 }
 @media (max-width:359px){.tw7{padding:0 50px}} /* chừa chỗ cho hai nút tròn ở góc (frame này không có lề hai bên) */
+/* Frame Gu trên màn thấp (iPhone mở Safari 390×664, 375×667, máy 360×640): câu dẫn nằm giữa hai nút tròn ở góc, nhường chỗ cho phần Mumu nói */
+@media (max-height:740px) and (max-width:519px){
+  .fg{padding-top:calc(34px + env(safe-area-inset-top))}
+  .twg{padding:0 28px;font-size:min(17px,calc(4.4*var(--vw)))}
+  .muga{gap:4px}.muga .who{font-size:15px}
+  .mugb{padding:7px 12px 8px;font-size:max(14px,min(calc(4.4*var(--vw)),17px))}
+}
 /* Frame Gu trên màn rất thấp (320×568, trình duyệt trong app): thu gọn để thẻ cuối không chạm nút Tiếp tục */
-@media (max-height:620px) and (max-width:519px){
-  .fg{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+@media (max-height:634px) and (max-width:519px){
+  .fg{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .mug{margin-top:6px}.muga{gap:3px}.muga .who{font-size:13px}
+  .mugb{padding:4px 11px 5px;font-size:max(14px,min(calc(4.3*var(--vw)),15.5px));line-height:1.35}
   .twg{font-size:15px;line-height:1.4;min-height:0;padding:0 30px}
   .boxg{margin-top:5px;padding:5px 11px 6px}.boxg h3{margin-bottom:3px}
   .chips{gap:4px 6px}
@@ -929,6 +955,18 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
 /* Thấp hơn nữa (máy 360×640 mở trong app, còn chừng 512): thu gọn thêm frame Gu */
 @media (max-height:560px) and (max-width:519px){
   .boxg{margin-top:4px}.mt{margin-top:4px}
+}
+/* Vẫn thiếu chỗ (người chơi có nhiều loại trang phục, tên dài): fitMug() thêm .tight, các thẻ mỏng lại thay vì để ảnh Mumu bé xíu */
+@media (min-height:635px) and (max-width:519px){
+  .tight .boxg{margin-top:5px;padding:5px 12px 6px}.tight .boxg h3{margin-bottom:3px}.tight .chips{gap:4px 6px}
+  .tight .mug{margin-top:6px}.tight .mugb{padding:5px 12px 6px}
+  .tight .mt{margin-top:6px;padding:6px 12px}
+}
+@media (max-height:634px) and (max-width:519px){
+  .tight .boxg{padding:3px 11px 4px}.tight .boxg h3{margin-bottom:1px}
+  .tight .chips{gap:3px 6px}.tight .chips .glg{height:min(19px,var(--gl))}
+  .tight .mug{margin-top:5px}.tight .muga{gap:2px}.tight .muga .who{font-size:12px}.tight .mugb{padding:2px 11px 3px;font-size:14px}
+  .tight .mt{padding:4px 10px}
 }
 .nt.off{background:#fbf6f7}
 .suits6 .t,.big .nm7,.boxg h3,.fr8.own .nm8{color:var(--pk2)}
@@ -1390,6 +1428,8 @@ body:has(.dvi:not([hidden])) .dvz{left:424px}
   <section class="frame fg" id="fg" hidden>
     <p class="twg" id="twg" aria-live="polite"></p>
     <div class="boxg" id="kdg"><h3>7 Vương Quốc <span><b id="kdn">0</b><small>bộ</small></span></h3><div class="chips" id="kdl"></div></div>
+    <!-- Mumu nói: vương quốc người chơi có nhiều bộ nhất. Chưa có bộ nào của 7 vương quốc thì bỏ phần này -->
+    <div class="mug" id="mug" hidden><div class="muga"><span class="pf"><img src="assets/npc/gu-mumu.webp" alt="" width="264" height="264" draggable="false"></span><span class="who">Mumu</span></div><p class="mugb" id="mug_t"></p></div>
     <div class="boxg" id="ctg"><h3>Big Event &amp; Linh Cảm Không Gian <span><b id="ctn">0</b><small>bộ</small></span></h3><div class="chips" id="ctl"></div></div>
     <div class="boxg" id="otg"><h3>Khác <span><b id="otn">0</b><small>bộ</small></span></h3><div class="chips" id="otl"></div></div>
     <div class="mt" id="mt"><div class="pc"><b>0%</b><small>ăn ý</small></div><div class="tx">STAR đồng điệu nhất với bạn<span class="who"></span><span class="cm"></span></div></div>
@@ -2788,17 +2828,31 @@ const GLOGO_NAME={"bao-tang":"Bảo Tàng Kỳ Diệu","quy-gia":"Vô Cùng Quý
 const glogo=(k,cls="")=>{const key=GLOGO[k],alt=GLOGO_NAME[key]||GENRE[k]||("Nhóm "+k);
   return key?`<img class="glg ${cls}" src="assets/genre/${key}.png" alt="${alt}" title="${alt}">`:`<span class="glt">${alt}</span>`};
 
-// Frame Gu: câu dẫn → 7 vương quốc → Bộ Cổ Tích + nhóm khác → ghép đôi với người chơi ăn ý nhất. Logo trong mỗi thẻ xếp từ nhiều bộ tới ít theo từng người chơi
+// Ảnh Mumu ở frame Gu to nhất có thể trong chỗ còn trống (tối đa 80px). Thiếu nhiều chỗ thì thu mỏng các thẻ trước (.tight),
+// vẫn thiếu mới cho ảnh nhỏ lại, tới khi cột ảnh + tên chỉ còn cao bằng ô thoại
+function fitMug(){
+  const fg=$("#fg"),m=$("#mug");fg.classList.remove("tight");if(fg.hidden||m.hidden)return;
+  const set=v=>m.style.setProperty("--av",v+"px"),max=Math.min(80,fg.clientWidth*.22);
+  const lack=()=>{set(max);const c=getComputedStyle(fg),k=[...fg.children].filter(e=>e.offsetHeight),z=k[k.length-1];
+    return z.offsetTop+z.offsetHeight-k[0].offsetTop-(fg.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))};
+  let v=lack();if(v>max/4){fg.classList.add("tight");v=lack()}
+  if(v>0)set(Math.max(34,max-v,max-m.firstElementChild.offsetHeight+m.lastElementChild.offsetHeight));
+}
+addEventListener("resize",fitMug);
+
+// Frame Gu: câu dẫn → 7 vương quốc → Mumu gọi tên vương quốc nhiều bộ nhất → Bộ Cổ Tích + nhóm khác → ghép đôi với người chơi ăn ý nhất. Logo trong mỗi thẻ xếp từ nhiều bộ tới ít theo từng người chơi
 async function frameGu(){Nav.at("frameGu");
   const fg=$("#fg"),name=player.name,{g,n,total,ft,others,otTot}=guStats();
   const kdTot=KINGDOMS.reduce((a,k)=>a+n(k),0);
-  ["#kdg","#ctg","#otg","#mt"].forEach(s=>$(s).classList.remove("on"));
+  ["#kdg","#mug","#ctg","#otg","#mt"].forEach(s=>$(s).classList.remove("on"));
   ["#kdn","#ctn","#otn"].forEach(s=>$(s).textContent="0");$("#twg").textContent="";
   // Điền sẵn cả 4 thẻ (đang ẩn), để lúc từng thẻ hiện ra câu dẫn và các thẻ khác không bị nhích.
   // Xếp từ nhiều bộ tới ít (bằng nhau thì giữ thứ tự gốc); vương quốc chưa có bộ nào nằm cuối, logo mờ
   const fill=(el,a)=>{el.innerHTML="";el.style.setProperty("--nd",Math.max(2,...a.map(o=>String(o.c).length)));
     a.sort((x,y)=>y.c-x.c).forEach(o=>{const s=document.createElement("span");if(!o.c)s.className="zero";s.innerHTML=`${glogo(o.k)}<b>${o.c}</b>`;el.append(s)})};
-  fill($("#kdl"),KINGDOMS.map(k=>({k,c:n(k)})));fill($("#ctl"),[{k:FAIRY,c:ft}]);
+  const kd=KINGDOMS.map(k=>({k,c:n(k)})),mug=$("#mug");fill($("#kdl"),kd);fill($("#ctl"),[{k:FAIRY,c:ft}]);
+  // Mumu gọi tên vương quốc nhiều bộ nhất, cũng là logo đứng đầu thẻ vừa xếp ở trên (bằng nhau thì theo thứ tự gốc)
+  mug.hidden=!kd[0].c;$("#mug_t").innerHTML=`Cư dân của <br><b>${GENRE[kd[0].k].replace(/ /g,"\u00a0")}</b> đây\u00a0rồi!`;
   // Gộp các nhóm dùng chung 1 logo, hiện đủ tất cả (không cắt bớt)
   const og=new Map();others.forEach(k=>{const key=GLOGO[k]||("g"+k),o=og.get(key)||{k,c:0};o.c+=g[k];og.set(key,o)});
   fill($("#otl"),[...og.values()]);
@@ -2813,13 +2867,16 @@ async function frameGu(){Nav.at("frameGu");
   if(player.ghsv){[GHSV_BG,...GHSV_BG2].forEach(u=>new Image().src=u);SongVN.load()} // tải sẵn nền + nhạc của trang kế
   await sleep(1200);
 
-  await typewrite($("#twg"),[{text:"Ú òa! Mumu biết nhiều về gu trang phục của "},{text:name,cls:"nm"},{text:" hơn bạn nghĩ đó nha~"}],{scale:1.3});
+  const tw=typewrite($("#twg"),[{text:"Ú òa! Mumu biết nhiều về gu trang phục của "},{text:name,cls:"nm"},{text:" hơn bạn nghĩ đó nha~"}],{scale:1.3});
+  fitMug(); // câu dẫn đã chiếm đủ chỗ (chữ còn ẩn) → biết còn trống bao nhiêu cho ảnh Mumu
+  await tw;
   await sleep(500);
 
   $("#kdg").classList.add("on");
   await sleep(300);
   await countUp($("#kdn"),kdTot,1200);
   await sleep(500);
+  if(!mug.hidden){mug.classList.add("on");await sleep(1800)} // Mumu và lời thoại hiện cùng lúc
 
   $("#ctg").classList.add("on");countUp($("#ctn"),ft,900);
   await sleep(700);
